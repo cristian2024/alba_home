@@ -762,6 +762,43 @@ void main() {
       });
     }
 
+    testWidgets('AppSavedChip sin duración no deja hueco a la derecha', (WidgetTester tester) async {
+      await pumpOnDevice(
+        tester,
+        Center(child: AppSavedChip(label: 'Campana', duration: '', onTap: () {})),
+      );
+      expect(find.byType(Text), findsOneWidget);
+    });
+
+    testWidgets('AppWheelPicker agranda poco a poco el valor que llega al centro', (WidgetTester tester) async {
+      int selected = 5;
+      await pumpOnDevice(
+        tester,
+        Center(
+          child: StatefulBuilder(
+            builder: (BuildContext context, StateSetter setState) => AppWheelPicker(
+              values: <String>[for (int i = 0; i < 24; i++) i.toString().padLeft(2, '0')],
+              selectedIndex: selected,
+              semanticLabel: 'Horas',
+              loop: true,
+              onChanged: (int value) => setState(() => selected = value),
+            ),
+          ),
+        ),
+      );
+      double sizeOf(String value) => tester.widget<Text>(find.text(value)).style!.fontSize!;
+      expect(sizeOf('05'), AppTypography.clockMedium.fontSize);
+      expect(sizeOf('06'), AppTypography.title.fontSize);
+
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppWheelPicker)));
+      await gesture.moveBy(const Offset(0, -AppWheelPicker.itemExtent / 2));
+      await tester.pump();
+      expect(sizeOf('06'), greaterThan(AppTypography.title.fontSize!));
+      expect(sizeOf('06'), lessThan(AppTypography.clockMedium.fontSize!));
+      await gesture.up();
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('AppEmptyState con y sin acción', (WidgetTester tester) async {
       int taps = 0;
       await pumpOnDevice(

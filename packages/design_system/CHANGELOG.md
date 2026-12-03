@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.0 - 2026-12-02
+
+### Añadido
+
+- `AppViewport`: ajusta toda la app al espacio útil de la pantalla. El diseño es de 891 × 411 dp y un teléfono con su densidad de fábrica da menos (el Mate 20 Lite, unos 750 × 330); encoge todo con un solo factor (sin bajar de 0,875, la densidad para la que está pensado el diseño) y las pantallas reciben el espacio que queda.
+
+### Cambiado
+
+- `AppWheelPicker`: el tamaño y el color de cada valor pasan poco a poco de los de los vecinos a los del elegido mientras gira; antes el elegido saltaba de golpe de 28 a 96.
+
+### Corregido
+
+- `AppSavedChip` sin duración ya no deja un hueco a la derecha.
+
 ## 0.1.3 - 2026-11-26
 
 ### Añadido
