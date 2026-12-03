@@ -64,4 +64,79 @@ void main() {
     expect(AppThemeColors.light.lerp(AppThemeColors.dark, 1).bgCanvas, AppThemeColors.dark.bgCanvas);
     expect(AppThemeColors.light.lerp(null, 0.5), same(AppThemeColors.light));
   });
+
+  group('AppViewport', () {
+    test('el factor hace caber el diseño, entre 0,875 y 1', () {
+      expect(AppViewport.factorFor(const Size(891, 411)), 1);
+      expect(AppViewport.factorFor(const Size(1200, 600)), 1);
+      expect(AppViewport.factorFor(const Size(810, 400)), closeTo(810 / 891, 1e-9));
+      expect(AppViewport.factorFor(const Size(891, 390)), closeTo(390 / 411, 1e-9));
+      expect(AppViewport.factorFor(const Size(750, 330)), AppViewport.minFactor);
+    });
+
+    testWidgets('a tamaño de diseño no cambia nada', (WidgetTester tester) async {
+      tester.view
+        ..physicalSize = const Size(891, 411)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late Size seen;
+      await tester.pumpWidget(
+        MediaQuery(
+          data: const MediaQueryData(size: Size(891, 411)),
+          child: AppViewport(child: Builder(builder: (BuildContext context) {
+            seen = MediaQuery.sizeOf(context);
+            return const SizedBox.expand();
+          })),
+        ),
+      );
+
+      expect(seen, const Size(891, 411));
+      expect(find.byType(Transform), findsNothing);
+    });
+
+    testWidgets('en una pantalla pequeña lo de debajo ve más espacio y se dibuja encogido', (WidgetTester tester) async {
+      tester.view
+        ..physicalSize = const Size(780, 360)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      late MediaQueryData seen;
+      int taps = 0;
+      await tester.pumpWidget(
+        Directionality(
+          textDirection: TextDirection.ltr,
+          child: MediaQuery(
+            data: const MediaQueryData(
+              size: Size(780, 360),
+              padding: EdgeInsets.only(left: 30, top: 30),
+              viewInsets: EdgeInsets.only(bottom: 140),
+              devicePixelRatio: 3,
+            ),
+            child: AppViewport(
+              child: Builder(builder: (BuildContext context) {
+                seen = MediaQuery.of(context);
+                return Align(
+                  alignment: Alignment.bottomRight,
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: () => taps++,
+                    child: const SizedBox(width: 100, height: 100),
+                  ),
+                );
+              }),
+            ),
+          ),
+        ),
+      );
+
+      expect(seen.size.width, closeTo(780 / 0.875, 1e-9));
+      expect(seen.size.height, closeTo(360 / 0.875, 1e-9));
+      expect(seen.padding.left, closeTo(30 / 0.875, 1e-9));
+      expect(seen.viewInsets.bottom, closeTo(140 / 0.875, 1e-9));
+      expect(seen.devicePixelRatio, closeTo(3 * 0.875, 1e-9));
+      // El cuadro de 100 de la esquina se ve de 87,5 y sigue recibiendo toques.
+      expect(tester.getSize(find.byType(SizedBox)).width, 100);
+      await tester.tapAt(const Offset(780 - 40, 360 - 40));
+      expect(taps, 1);
+    });
+  });
 }

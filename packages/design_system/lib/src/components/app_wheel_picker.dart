@@ -120,8 +120,15 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
                 physics: const FixedExtentScrollPhysics(),
                 onSelectedItemChanged: _onSelectedItemChanged,
                 childDelegate: widget.loop
-                    ? ListWheelChildLoopingListDelegate(children: _items(selectedColor, otherColor))
-                    : ListWheelChildListDelegate(children: _items(selectedColor, otherColor)),
+                    ? ListWheelChildBuilderDelegate(
+                        builder: (BuildContext context, int index) =>
+                            _item(index, count, selectedColor, otherColor),
+                      )
+                    : ListWheelChildBuilderDelegate(
+                        childCount: count,
+                        builder: (BuildContext context, int index) =>
+                            _item(index, count, selectedColor, otherColor),
+                      ),
               ),
             ],
           ),
@@ -130,21 +137,26 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
     );
   }
 
-  List<Widget> _items(Color selectedColor, Color otherColor) {
-    final List<Widget> items = <Widget>[];
-    for (int i = 0; i < _values.length; i++) {
-      final bool selected = i == _selected;
-      items.add(
-        Center(
-          child: Text(
-            _values[i],
-            style: selected
-                ? AppTypography.clockMedium.copyWith(color: selectedColor)
-                : AppTypography.title.copyWith(color: otherColor),
-          ),
-        ),
+  /// Un valor de la rueda. Tamaño y color pasan poco a poco de los de los
+  /// vecinos a los del elegido según lo cerca que esté del centro, para que
+  /// girar no dé saltos.
+  Widget _item(int index, int count, Color selectedColor, Color otherColor) => AnimatedBuilder(
+        animation: _controller,
+        builder: (BuildContext context, Widget? child) {
+          final double center = _controller.hasClients && _controller.position.hasContentDimensions
+              ? _controller.offset / AppWheelPicker.itemExtent
+              : _selected.toDouble();
+          final double closeness = (1 - (index - center).abs()).clamp(0.0, 1.0);
+          return Center(
+            child: Text(
+              _values[index % count],
+              style: TextStyle.lerp(
+                AppTypography.title.copyWith(color: otherColor),
+                AppTypography.clockMedium.copyWith(color: selectedColor),
+                Curves.easeOut.transform(closeness),
+              ),
+            ),
+          );
+        },
       );
-    }
-    return items;
-  }
 }
