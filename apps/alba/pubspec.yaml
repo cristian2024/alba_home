@@ -1,7 +1,7 @@
 name: alba
 description: Reloj de mesa de noche y cocina. Punto de composición de Alba, que ensambla los plugins y elige los adaptadores.
 publish_to: none
-version: 0.3.0+3
+version: 0.4.0+4
 
 environment:
   sdk: ^3.11.0
@@ -12,6 +12,7 @@ resolution: workspace
 dependencies:
   alarm_isar: ^0.1.0
   alarm_scheduler_alarm: ^0.1.1
+  audio_playback_just_audio: ^0.1.0
   clock_contract: ^0.1.0
   clock_isar: ^0.1.0
   core_contracts:

@@ -6,10 +6,11 @@ App de Alba: el punto de composición que ensambla los plugins (reloj, alarma, b
 
 Compone el reloj y la alarma:
 
-- **Adaptadores** (`lib/src/alba_composition.dart`): `IsarStorage` con `ClockIsar` y `AlarmIsar`, y `AlarmSchedulerModule` (paquete `alarm`). Es el único sitio que nombra tecnologías.
+- **Adaptadores** (`lib/src/alba_composition.dart`): `IsarStorage` con `ClockIsar` y `AlarmIsar`, `AlarmSchedulerModule` (paquete `alarm`) y `AudioPlaybackModule` (`just_audio`). Es el único sitio que nombra tecnologías.
 - **Plugins**: `ClockPlugin` y `AlarmPlugin`, con su ciclo de vida (`PluginLifecycleManager`). Un plugin que falla al iniciar no impide arrancar a los demás. El reloj es el inicio.
 - **Avisos y bloques**: `AmbientHost` junta los bloques de estado y los avisos de los plugins, aplica las horas de silencio de noche y es el `AmbientFeed` del reloj. `AmbientAlertNavigator` abre la pantalla del aviso a pantalla completa que gana (la alarma sonando), esté donde esté la app.
 - **Noche**: con la fase del reloj (`NightModeQuery`), toda la app pasa a negro y ámbar.
+- **Pantalla**: `AppViewport` ajusta todo al espacio útil (el diseño es de 891 × 411 dp; el Mate 20 Lite da unos 750 × 330 con su densidad de fábrica).
 - **Idioma**: el del sistema (español o inglés); las páginas abiertas cambian de idioma con `LanguageRebuilder`.
 
 Mantener la hora abre, mientras no haya ajustes (fase 5), la lista de alarmas.
