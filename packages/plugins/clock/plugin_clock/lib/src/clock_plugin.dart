@@ -85,7 +85,7 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   IconData get icon => AppIcons.sun.iconData;
 
   @override
-  String get version => '0.1.0';
+  String get version => '0.1.1';
 
   @override
   String get entryRoute => ClockRoutes.base;

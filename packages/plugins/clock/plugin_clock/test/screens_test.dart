@@ -319,7 +319,7 @@ void main() {
       expect(harness.plugin.nameKey, 'clock.name');
       expect(harness.plugin.descriptionKey, 'clock.description');
       expect(harness.plugin.icon, AppIcons.sun.iconData);
-      expect(harness.plugin.version, '0.1.0');
+      expect(harness.plugin.version, '0.1.1');
       expect(harness.plugin.entryRoute, ClockRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(2));

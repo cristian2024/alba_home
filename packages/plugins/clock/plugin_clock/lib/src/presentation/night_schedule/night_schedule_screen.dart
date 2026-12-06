@@ -52,7 +52,10 @@ class NightScheduleScreen extends StatelessWidget {
                   ),
                 ),
                 Expanded(
-                  child: Padding(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      children: <Widget>[
+                Padding(
                     // Como en Penpot: «Termina» acaba a 72 del borde derecho.
                     padding: const EdgeInsets.only(left: AppSpacing.s1000, right: AppSpacing.s1600 + AppSpacing.s200),
                     child: Row(
@@ -85,15 +88,18 @@ class NightScheduleScreen extends StatelessWidget {
                       ],
                     ),
                   ),
-                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.s800, 0, AppSpacing.s800, AppSpacing.s500),
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s400, AppSpacing.s800, AppSpacing.s500),
                   child: Semantics(
                     liveRegion: true,
                     child: Text(
                       state.sameTime ? scheduleStrings.sameTime : scheduleStrings.note,
                       textAlign: TextAlign.center,
                       style: AppTypography.body.copyWith(color: state.sameTime ? theme.textDanger : theme.textSecondary),
+                    ),
+                  ),
+                ),
+                      ],
                     ),
                   ),
                 ),
