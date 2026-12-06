@@ -89,10 +89,13 @@ class _AlbaAppState extends State<AlbaApp> {
           localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
           supportedLocales: LocalizationCoordinator.supportedLocales,
           routerConfig: _router,
-          builder: (BuildContext context, Widget? child) => AmbientAlertNavigator(
-            host: _ambient,
-            router: _router,
-            child: child ?? const SizedBox.shrink(),
+          // Ajusta todo al espacio útil de la pantalla (diálogos incluidos).
+          builder: (BuildContext context, Widget? child) => AppViewport(
+            child: AmbientAlertNavigator(
+              host: _ambient,
+              router: _router,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
         ),

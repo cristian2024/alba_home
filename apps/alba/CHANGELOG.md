@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.4.0+4 - 2026-12-02
+
+### Añadido
+
+- `AppViewport` en toda la app: se ajusta al espacio útil de la pantalla (en el Mate 20 Lite, unos 750 × 330 dp frente a los 891 × 411 del diseño).
+- `AudioPlaybackModule` (`just_audio`): la alarma deja escuchar los sonidos al elegirlos.
+
 ## 0.3.0+3 - 2026-11-26
 
 ### Añadido
