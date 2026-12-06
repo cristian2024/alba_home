@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 - 2026-12-02
+
+### Corregido
+
+- En una pantalla más baja que 411 la hora, la fecha y los bloques suben con el borde inferior, como en Penpot, en vez de salirse; el banner baja lo que ocupe la barra de estado.
+- El horario de noche se desplaza si no cabe.
+
 ## 0.1.0 - 2026-11-26
 
 ### Añadido

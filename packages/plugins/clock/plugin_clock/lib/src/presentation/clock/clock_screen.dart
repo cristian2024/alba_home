@@ -175,6 +175,10 @@ class _ClockFace extends StatelessWidget {
     return LayoutBuilder(
       builder: (BuildContext context, BoxConstraints constraints) {
         final double width = constraints.maxWidth;
+        // La hora y lo que la acompaña van pegados abajo, como en Penpot: en
+        // una pantalla más baja que 411 suben, y en una más alta bajan.
+        final double shift = constraints.maxHeight - AppLayout.screenHeight;
+        final double topInset = MediaQuery.paddingOf(context).top;
         return Stack(
           children: <Widget>[
             Positioned.fill(child: _Background(photo: photo, phase: phase, scrimOpacity: state.scrimOpacity)),
@@ -182,7 +186,7 @@ class _ClockFace extends StatelessWidget {
               Positioned(
                 left: 0,
                 right: 0,
-                top: ClockLayout.dateTop,
+                top: ClockLayout.dateTop + shift,
                 child: ExcludeSemantics(
                   child: Text(
                     date,
@@ -194,14 +198,14 @@ class _ClockFace extends StatelessWidget {
             if (holding)
               Positioned(
                 left: (width - ClockLayout.haloWidth) / 2,
-                top: ClockLayout.haloTop,
+                top: ClockLayout.haloTop + shift,
                 width: ClockLayout.haloWidth,
                 height: ClockLayout.haloHeight,
                 child: _Halo(tone: tone),
               ),
             Positioned(
               left: (width - ClockLayout.clockWidth) / 2,
-              top: ClockLayout.clockTop,
+              top: ClockLayout.clockTop + shift,
               width: ClockLayout.clockWidth,
               height: ClockLayout.clockHeight,
               child: Semantics(
@@ -226,7 +230,7 @@ class _ClockFace extends StatelessWidget {
               Positioned(
                 left: i == 0 ? ClockLayout.blockSide : null,
                 right: i == 0 ? null : ClockLayout.blockSide,
-                top: ClockLayout.blockTop,
+                top: ClockLayout.blockTop + shift,
                 width: ClockLayout.blockWidth,
                 child: _StatusBlock(status: statuses[i], tone: tone, onOpenRoute: onOpenRoute),
               ),
@@ -234,7 +238,7 @@ class _ClockFace extends StatelessWidget {
               Positioned(
                 left: 0,
                 right: 0,
-                top: ClockLayout.capsuleTop,
+                top: ClockLayout.capsuleTop + shift,
                 child: Center(
                   child: AppStatusCapsule(
                     icon: holding ? AppIcons.settings : AppIcons.hand,
@@ -246,7 +250,7 @@ class _ClockFace extends StatelessWidget {
             if (holding)
               Positioned(
                 left: (width - ClockLayout.progressWidth) / 2,
-                top: ClockLayout.progressTop,
+                top: ClockLayout.progressTop + shift,
                 width: ClockLayout.progressWidth,
                 height: ClockLayout.progressHeight,
                 child: _Progress(value: holdProgress, tone: tone),
@@ -255,7 +259,7 @@ class _ClockFace extends StatelessWidget {
               Positioned(
                 left: AppLayout.margin,
                 right: AppLayout.margin,
-                top: ClockLayout.bannerTop,
+                top: ClockLayout.bannerTop + topInset,
                 child: _Banner(alert: banner, tone: tone, onAction: onBannerAction),
               ),
           ],
