@@ -2,6 +2,8 @@ import 'package:alarm_domain/alarm_domain.dart';
 import 'package:alarm_domain/testing.dart';
 import 'package:core_alarm_scheduler/core_alarm_scheduler.dart';
 import 'package:core_alarm_scheduler/testing.dart';
+import 'package:core_audio/core_audio.dart';
+import 'package:core_audio/testing.dart';
 import 'package:core_di/core_di.dart';
 import 'package:core_events/core_events.dart';
 import 'package:core_events/testing.dart';
@@ -32,6 +34,7 @@ class Harness {
   final FixedClock clock = FixedClock(t0);
   late final InMemoryAlarmScheduler scheduler = InMemoryAlarmScheduler(clock: clock);
   final RecordingEventBus events = RecordingEventBus();
+  final InMemoryAudioPlayback audio = InMemoryAudioPlayback();
   final LocalizationCoordinator localization = LocalizationCoordinator();
   late final AlarmPlugin plugin = AlarmPlugin(locator: locator, localization: localization, refreshEvery: null);
 
@@ -45,7 +48,8 @@ class Harness {
       ..registerSingleton<Clock>(clock)
       ..registerSingleton<IdGenerator>(SequenceIds())
       ..registerSingleton<WallClock>(bogota)
-      ..registerSingleton<EventBus>(events);
+      ..registerSingleton<EventBus>(events)
+      ..registerFactory<AudioPlayback>(() => audio);
     await plugin.initialize();
   }
 

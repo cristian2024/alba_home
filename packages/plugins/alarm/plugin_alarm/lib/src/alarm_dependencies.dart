@@ -1,4 +1,5 @@
 import 'package:alarm_domain/alarm_domain.dart';
+import 'package:core_audio/core_audio.dart';
 import 'package:core_alarm_scheduler/core_alarm_scheduler.dart';
 import 'package:core_utils/core_utils.dart';
 
@@ -23,6 +24,7 @@ class AlarmDependencies {
     required this.dismiss,
     required this.watchRinging,
     required this.nextAlarm,
+    this.previewPlayer,
   });
 
   final AlarmRepository repository;
@@ -38,4 +40,8 @@ class AlarmDependencies {
   final DismissAlarm dismiss;
   final WatchRingingAlarm watchRinging;
   final NextAlarmService nextAlarm;
+
+  /// Da un reproductor para escuchar un sonido al elegirlo; `null` si la app
+  /// no compuso audio.
+  final AudioPlayback Function()? previewPlayer;
 }

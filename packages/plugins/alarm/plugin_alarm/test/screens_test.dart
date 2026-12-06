@@ -43,8 +43,8 @@ void main() {
       await harness.pump(tester, AlarmRoutes.base);
 
       expect(find.text('Próxima: 6:30, en 7 h 13 min'), findsOneWidget);
-      // 72 y no 48 como en Penpot: decisión del proyecto (ESTADO_desarrollo.md).
-      expect(tester.getSize(find.widgetWithText(AppButton, 'Nueva')).height, AppSizes.controlLarge);
+      // 48, como en Penpot (en el teléfono, 72 era demasiado).
+      expect(tester.getSize(find.widgetWithText(AppButton, 'Nueva')).height, AppSizes.controlMedium);
       expect(find.text('Lun a vie · suena en 7 h 13 min'), findsOneWidget);
       expect(find.text('Sáb y dom · desactivada'), findsOneWidget);
       expect(find.text('Solo mañana'), findsOneWidget);
@@ -144,9 +144,13 @@ void main() {
       await tester.tap(find.text('Amanecer suave · sube en 1 min'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Campana'));
+      await tester.pump();
+      expect(harness.audio.state.track?.id, 'bell', reason: 'suena al elegirlo');
+      expect(harness.audio.state.loop, isFalse);
       await tester.tap(find.text('Listo'));
       await tester.pumpAndSettle();
       expect(find.text('Campana · sube en 1 min'), findsOneWidget);
+      expect(harness.audio.state.isPlaying, isFalse, reason: 'se calla al cerrar');
 
       await tester.tap(find.text('10 min · hasta 3 veces'));
       await tester.pumpAndSettle();
@@ -414,7 +418,7 @@ void main() {
       expect(harness.plugin.nameKey, 'alarm.name');
       expect(harness.plugin.descriptionKey, 'alarm.description');
       expect(harness.plugin.icon, AppIcons.alarm.iconData);
-      expect(harness.plugin.version, '0.1.2');
+      expect(harness.plugin.version, '0.1.3');
       expect(harness.plugin.entryRoute, AlarmRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(5));

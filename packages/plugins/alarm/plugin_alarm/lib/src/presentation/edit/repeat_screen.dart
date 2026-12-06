@@ -51,6 +51,10 @@ class _RepeatScreenState extends State<RepeatScreen> {
                 leadingLabel: repeatScreenStrings.done,
                 onLeading: _done,
               ),
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
+                    children: <Widget>[
               const SizedBox(height: AppSpacing.s400),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -85,6 +89,11 @@ class _RepeatScreenState extends State<RepeatScreen> {
                     : '${repeatScreenStrings.summary(days: AlarmFormat.repeatLong(_days), time: AlarmFormat.timeOf(widget.time))}\n${repeatScreenStrings.noDays}',
                 textAlign: TextAlign.center,
                 style: AppTypography.body.copyWith(color: theme.textSecondary),
+              ),
+              const SizedBox(height: AppSpacing.s600),
+                    ],
+                  ),
+                ),
               ),
             ],
           ),

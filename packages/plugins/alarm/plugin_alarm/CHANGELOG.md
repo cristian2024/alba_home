@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.3 - 2026-12-02
+
+### Añadido
+
+- Al elegir un sonido, suena una vez para saber cuál es, y se calla al cerrar el diálogo. Necesita que la app registre `AudioPlayback` (`core_audio`); sin él, no suena.
+
+### Cambiado
+
+- «Nueva» y «Guardar» son botones de 48, como en Penpot: en el teléfono los de 72 se veían demasiado gordos.
+- El nombre se escribe en un diálogo de una sola fila (campo y «Listo»): con el teclado abierto en horizontal queda muy poco alto.
+
+### Corregido
+
+- La lista vacía, la edición y la repetición se desplazan si no caben, y los diálogos también: en pantallas bajas el contenido quedaba cortado.
+
 ## 0.1.2 - 2026-11-26
 
 ### Corregido

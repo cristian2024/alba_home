@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:alarm_domain/alarm_domain.dart';
+import 'package:core_audio/core_audio.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,9 +18,12 @@ import 'repeat_screen.dart';
 /// Editar o crear una alarma (03.3): ruedas de hora y minutos a la izquierda,
 /// campos a la derecha. Salir con cambios pregunta antes (03.3b).
 class AlarmEditScreen extends StatelessWidget {
-  const AlarmEditScreen({super.key, required this.wallClock, required this.onDone});
+  const AlarmEditScreen({super.key, required this.wallClock, required this.onDone, this.previewPlayer});
 
   final WallClock wallClock;
+
+  /// Para escuchar los sonidos al elegirlos; sin él, no suenan.
+  final AudioPlayback Function()? previewPlayer;
 
   /// Al guardar, borrar o descartar.
   final VoidCallback onDone;
@@ -117,11 +121,17 @@ class AlarmEditScreen extends StatelessWidget {
                           leading: AppIcons.x,
                           leadingLabel: strings.discard.discard,
                           onLeading: () => _close(context),
-                          action: AppButton(label: editStrings.save, icon: AppIcons.check, onPressed: () => _save(context)),
+                          action: AppButton(
+                            label: editStrings.save,
+                            icon: AppIcons.check,
+                            size: AppButtonSize.standard,
+                            onPressed: () => _save(context),
+                          ),
                         ),
                         Expanded(
-                          child: Padding(
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.s1000, 0, AppSpacing.s800, 0),
+                          child: SingleChildScrollView(
+                            child: Padding(
+                            padding: const EdgeInsets.fromLTRB(AppSpacing.s1000, 0, AppSpacing.s800, AppSpacing.s400),
                             child: Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: <Widget>[
@@ -183,7 +193,7 @@ class AlarmEditScreen extends StatelessWidget {
                                         value:
                                             '${AlarmFormat.soundName(draft.soundId)} · ${editStrings.soundDetail(minutes: draft.rise.inMinutes)}',
                                         onTap: () async {
-                                          final AlarmSound? sound = await showAlarmSoundDialog(context, draft.soundId);
+                                          final AlarmSound? sound = await showAlarmSoundDialog(context, draft.soundId, previewPlayer: previewPlayer);
                                           if (sound != null) {
                                             cubit.setSound(sound.id);
                                           }
@@ -211,7 +221,7 @@ class AlarmEditScreen extends StatelessWidget {
                                 ),
                               ],
                             ),
-                          ),
+                          )),
                         ),
                       ],
                     ),
