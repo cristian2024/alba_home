@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:core_audio/core_audio.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 
@@ -24,9 +27,11 @@ class _AlarmDialog extends StatelessWidget {
         borderRadius: BorderRadius.circular(AppRadii.extraLarge),
         side: BorderSide(color: theme.borderDefault),
       ),
+      // Poco margen arriba y abajo: con el teclado abierto queda poco alto.
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1000, vertical: AppSpacing.s300),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.s600),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -83,26 +88,58 @@ class _NameDialogState extends State<_NameDialog> {
       borderRadius: BorderRadius.circular(AppRadii.large),
       borderSide: BorderSide(color: theme.borderDefault),
     );
-    return _AlarmDialog(
-      title: editStrings.name,
-      onDone: _done,
-      child: TextField(
-        controller: _controller,
-        autofocus: true,
-        maxLength: 40,
-        textCapitalization: TextCapitalization.sentences,
-        textInputAction: TextInputAction.done,
-        onSubmitted: (String value) => _done(),
-        style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
-        decoration: InputDecoration(
-          hintText: editStrings.nameHint,
-          hintStyle: AppTypography.bodyLarge.copyWith(color: theme.textTertiary),
-          filled: true,
-          fillColor: theme.bgSurface,
-          counterText: '',
-          border: border,
-          enabledBorder: border,
-          focusedBorder: border.copyWith(borderSide: BorderSide(color: theme.borderFocus, width: AppSizes.strokeThick)),
+    final AlarmTranslations$alarm$es strings = alarmStrings.alarm;
+    // Compacto, en una sola fila: con el teclado abierto en horizontal queda
+    // muy poco alto (unos 85 dp en el Mate 20 Lite).
+    return Dialog(
+      backgroundColor: theme.bgSurfaceRaised,
+      alignment: Alignment.topCenter,
+      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1000, vertical: AppSpacing.s300),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(AppRadii.extraLarge),
+        side: BorderSide(color: theme.borderDefault),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 560),
+        child: Padding(
+          padding: const EdgeInsets.all(AppSpacing.s300),
+          child: Row(
+            spacing: AppSpacing.s300,
+            children: <Widget>[
+              Expanded(
+                child: TextField(
+                  controller: _controller,
+                  autofocus: true,
+                  maxLength: 40,
+                  textCapitalization: TextCapitalization.sentences,
+                  textInputAction: TextInputAction.done,
+                  onSubmitted: (String value) => _done(),
+                  style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
+                  decoration: InputDecoration(
+                    labelText: editStrings.name,
+                    labelStyle: AppTypography.label.copyWith(color: theme.textSecondary),
+                    hintText: editStrings.nameHint,
+                    hintStyle: AppTypography.bodyLarge.copyWith(color: theme.textTertiary),
+                    isDense: true,
+                    filled: true,
+                    fillColor: theme.bgSurface,
+                    counterText: '',
+                    border: border,
+                    enabledBorder: border,
+                    focusedBorder: border.copyWith(
+                      borderSide: BorderSide(color: theme.borderFocus, width: AppSizes.strokeThick),
+                    ),
+                  ),
+                ),
+              ),
+              AppButton(
+                label: strings.repeatScreen.done,
+                icon: AppIcons.check,
+                size: AppButtonSize.standard,
+                onPressed: _done,
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -110,15 +147,23 @@ class _NameDialogState extends State<_NameDialog> {
 }
 
 /// Sonido de la alarma, entre los del catálogo. Devuelve el elegido o `null`.
-Future<AlarmSound?> showAlarmSoundDialog(BuildContext context, String currentId) => showDialog<AlarmSound>(
+/// Con [previewPlayer], cada sonido suena una vez al tocarlo y se calla al
+/// cerrar.
+Future<AlarmSound?> showAlarmSoundDialog(
+  BuildContext context,
+  String currentId, {
+  AudioPlayback Function()? previewPlayer,
+}) =>
+    showDialog<AlarmSound>(
       context: context,
-      builder: (BuildContext context) => _SoundDialog(initialId: currentId),
+      builder: (BuildContext context) => _SoundDialog(initialId: currentId, previewPlayer: previewPlayer),
     );
 
 class _SoundDialog extends StatefulWidget {
-  const _SoundDialog({required this.initialId});
+  const _SoundDialog({required this.initialId, this.previewPlayer});
 
   final String initialId;
+  final AudioPlayback Function()? previewPlayer;
 
   @override
   State<_SoundDialog> createState() => _SoundDialogState();
@@ -126,6 +171,25 @@ class _SoundDialog extends StatefulWidget {
 
 class _SoundDialogState extends State<_SoundDialog> {
   late AlarmSound _selected = AlarmSounds.byId(widget.initialId);
+  late final AudioPlayback? _player = widget.previewPlayer?.call();
+
+  void _choose(AlarmSound sound) {
+    setState(() => _selected = sound);
+    final AudioPlayback? player = _player;
+    if (player != null) {
+      // Si no se puede reproducir, se elige igual: solo es la muestra.
+      unawaited(player.play(AudioTrack(id: sound.id, asset: sound.asset), loop: false).catchError((Object error) {}));
+    }
+  }
+
+  @override
+  void dispose() {
+    final AudioPlayback? player = _player;
+    if (player != null) {
+      unawaited(player.stop().whenComplete(player.dispose));
+    }
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -143,7 +207,7 @@ class _SoundDialogState extends State<_SoundDialog> {
               duration: '',
               selected: sound == _selected,
               semanticLabel: AlarmFormat.soundName(sound.id),
-              onTap: () => setState(() => _selected = sound),
+              onTap: () => _choose(sound),
             ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alarm_contract/alarm_contract.dart';
 import 'package:alarm_domain/alarm_domain.dart';
 import 'package:core_alarm_scheduler/core_alarm_scheduler.dart';
+import 'package:core_audio/core_audio.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:core_di/core_di.dart';
 import 'package:core_events/core_events.dart';
@@ -81,7 +82,7 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   IconData get icon => AppIcons.alarm.iconData;
 
   @override
-  String get version => '0.1.2';
+  String get version => '0.1.3';
 
   @override
   String get entryRoute => AlarmRoutes.base;
@@ -154,6 +155,7 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
               dismiss: DismissAlarm(repository, scheduler, sync, events, clock),
               watchRinging: WatchRingingAlarm(repository),
               nextAlarm: nextAlarm,
+              previewPlayer: locator.isRegistered<AudioPlayback>() ? () => locator.get<AudioPlayback>() : null,
             ),
           )
           ..registerSingleton<NextAlarmQuery>(nextAlarm, dispose: (NextAlarmQuery query) => nextAlarm.dispose());
@@ -250,7 +252,11 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
           path: AlarmRoutes.create,
           builder: (BuildContext context, GoRouterState state) => BlocProvider<AlarmEditCubit>(
             create: (BuildContext context) => AlarmEditCubit(_dependencies),
-            child: AlarmEditScreen(wallClock: _dependencies.wallClock, onDone: () => _leave(context)),
+            child: AlarmEditScreen(
+              wallClock: _dependencies.wallClock,
+              previewPlayer: _dependencies.previewPlayer,
+              onDone: () => _leave(context),
+            ),
           ),
         ),
         GoRoute(
@@ -265,7 +271,11 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
               }));
               return cubit;
             },
-            child: AlarmEditScreen(wallClock: _dependencies.wallClock, onDone: () => _leave(context)),
+            child: AlarmEditScreen(
+              wallClock: _dependencies.wallClock,
+              previewPlayer: _dependencies.previewPlayer,
+              onDone: () => _leave(context),
+            ),
           ),
         ),
         GoRoute(

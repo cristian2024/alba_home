@@ -48,13 +48,23 @@ class AlarmListScreen extends StatelessWidget {
                   // Vacía, la única acción es la del centro (03.2).
                   action: state.loaded && state.entries.isEmpty
                       ? null
-                      : AppButton(label: listStrings.newButton, icon: AppIcons.alarmPlus, onPressed: onCreate),
+                      : AppButton(
+                          label: listStrings.newButton,
+                          icon: AppIcons.alarmPlus,
+                          size: AppButtonSize.standard,
+                          onPressed: onCreate,
+                        ),
                 ),
                 if (!state.loaded)
                   const SizedBox.shrink()
                 else if (state.entries.isEmpty)
                   Expanded(
-                    child: Center(
+                    // Desplazable si no cabe (pantallas bajas).
+                    child: LayoutBuilder(
+                      builder: (BuildContext context, BoxConstraints constraints) => SingleChildScrollView(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                          child: Center(
                       child: AppEmptyState(
                         icon: AppIcons.alarm,
                         title: emptyStrings.title,
@@ -65,6 +75,9 @@ class AlarmListScreen extends StatelessWidget {
                           onPressed: onCreate,
                         ),
                         actionSize: AppButtonSize.large,
+                      ),
+                    ),
+                        ),
                       ),
                     ),
                   )
