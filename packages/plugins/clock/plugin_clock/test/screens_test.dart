@@ -127,6 +127,26 @@ void main() {
       expect(tester.widget<AppAlertBanner>(find.byType(AppAlertBanner)).variant, AppBannerVariant.warning);
     });
 
+    testWidgets('los bloques de aviso van a la derecha y los normales a la izquierda (07.2)', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      final AmbientStatus battery = AmbientStatus(
+        id: 'battery.level',
+        sourceId: 'battery_guard',
+        icon: AppIcons.batteryLow.iconData,
+        label: '18 %',
+        detail: 'Batería',
+        semanticLabel: 'Batería al 18 %',
+        priority: 7,
+        urgency: AmbientUrgency.warning,
+      );
+      harness.ambient.resolution = AmbientResolution(statuses: <AmbientStatus>[battery, alarmStatus()]);
+      await harness.pump(tester, ClockRoutes.base);
+
+      expect(tester.getCenter(find.text('6:30')).dx, lessThan(AppLayout.screenWidth / 2));
+      expect(tester.getCenter(find.text('18 %')).dx, greaterThan(AppLayout.screenWidth / 2));
+    });
+
     testWidgets('tocar un bloque abre su pantalla', (WidgetTester tester) async {
       harness = Harness();
       await harness.start();
@@ -319,7 +339,7 @@ void main() {
       expect(harness.plugin.nameKey, 'clock.name');
       expect(harness.plugin.descriptionKey, 'clock.description');
       expect(harness.plugin.icon, AppIcons.sun.iconData);
-      expect(harness.plugin.version, '0.1.1');
+      expect(harness.plugin.version, '0.1.2');
       expect(harness.plugin.entryRoute, ClockRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(2));

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 - 2026-12-05
+
+### Corregido
+
+- Los bloques de aviso o urgentes (batería, temperatura) van a la derecha y los normales (alarma, temporizador) a la izquierda, como en Penpot. Antes iba a la izquierda el de más prioridad, y la batería baja dejaba la alarma a la derecha.
+
 ## 0.1.1 - 2026-12-02
 
 ### Corregido
