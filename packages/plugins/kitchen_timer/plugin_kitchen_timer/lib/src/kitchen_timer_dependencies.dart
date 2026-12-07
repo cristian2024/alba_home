@@ -17,6 +17,8 @@ class KitchenTimerDependencies {
     required this.remove,
     required this.removeFinished,
     required this.restore,
+    required this.editSaved,
+    required this.deleteSaved,
   });
 
   final KitchenTimerService service;
@@ -29,4 +31,6 @@ class KitchenTimerDependencies {
   final RemoveTimer remove;
   final RemoveFinishedTimers removeFinished;
   final RestoreTimer restore;
+  final EditSavedTime editSaved;
+  final DeleteSavedTime deleteSaved;
 }

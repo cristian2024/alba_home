@@ -55,7 +55,12 @@ class SeedSavedTimes {
   final Clock _clock;
 
   Future<void> call(List<({String name, Duration duration})> defaults) async {
+    if (await _repository.savedTimesSeeded()) {
+      return;
+    }
+    // Una instalación de antes de recordarlo ya los tiene.
     if ((await _repository.getSavedTimes()).isNotEmpty) {
+      await _repository.markSavedTimesSeeded();
       return;
     }
     final DateTime now = _clock.nowUtc();
@@ -69,7 +74,42 @@ class SeedSavedTimes {
         ),
       );
     }
+    await _repository.markSavedTimesSeeded();
   }
+}
+
+/// Cambia el nombre y la duración del tiempo guardado [id]. Si ya había
+/// otro con ese nombre, se queda solo este (no puede haber dos fichas
+/// «Arroz»). Devuelve `false` si el tiempo ya no existe.
+class EditSavedTime {
+  EditSavedTime(this._repository);
+
+  final KitchenTimerRepository _repository;
+
+  Future<bool> call(String id, {required String name, required Duration duration}) async {
+    final List<SavedTime> saved = await _repository.getSavedTimes();
+    final SavedTime? time = saved.where((SavedTime time) => time.id == id).firstOrNull;
+    if (time == null) {
+      return false;
+    }
+    for (final SavedTime other in saved) {
+      if (other.id != id && other.isNamed(name)) {
+        await _repository.deleteSavedTime(other.id);
+      }
+    }
+    await _repository.saveSavedTime(time.edited(name: name, duration: duration));
+    return true;
+  }
+}
+
+/// Borra el tiempo guardado [id]. Los temporizadores que ya cuentan con su
+/// nombre siguen igual.
+class DeleteSavedTime {
+  DeleteSavedTime(this._repository);
+
+  final KitchenTimerRepository _repository;
+
+  Future<void> call(String id) => _repository.deleteSavedTime(id);
 }
 
 /// Cambia el temporizador [id] con [change] y vuelve a programarlo. Si ya no

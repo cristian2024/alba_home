@@ -56,7 +56,7 @@ void main() {
 
     expect(
       const KitchenTimerIsar().schemas.map((CollectionSchema<dynamic> schema) => schema.name),
-      <String>['IsarKitchenTimer', 'IsarSavedTime'],
+      <String>['IsarKitchenTimer', 'IsarSavedTime', 'IsarKitchenSettings'],
     );
     expect(storage.repository, isA<IsarKitchenTimerRepository>());
   });

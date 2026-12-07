@@ -9,6 +9,7 @@ import '../common/kitchen_chip_rows.dart';
 import '../common/kitchen_format.dart';
 import '../common/kitchen_header.dart';
 import '../common/kitchen_layout.dart';
+import '../common/kitchen_saved_chip.dart';
 import '../common/kitchen_timer_card.dart';
 import '../finished/finished_screen.dart';
 import 'kitchen_cubit.dart';
@@ -17,10 +18,14 @@ import 'kitchen_cubit.dart';
 /// guardados (05.1), uno en grande (05.2b) o varios en tarjetas (05.2). Si
 /// alguno terminó, enseña los terminados (05.5 y 05.6).
 class KitchenScreen extends StatelessWidget {
-  const KitchenScreen({super.key, required this.wallClock, required this.onCreate});
+  const KitchenScreen({super.key, required this.wallClock, required this.onCreate, required this.onEditSaved});
 
   final WallClock wallClock;
   final VoidCallback onCreate;
+
+  /// Abre «Editar tiempo» con el tiempo guardado de ese id (mantener pulsada
+  /// su ficha).
+  final ValueChanged<String> onEditSaved;
 
   @override
   Widget build(BuildContext context) => BlocBuilder<KitchenCubit, KitchenViewState>(
@@ -30,7 +35,7 @@ class KitchenScreen extends StatelessWidget {
           if (state.snapshot.finished.isNotEmpty) {
             body = FinishedView(state: state, wallClock: wallClock);
           } else if (cards.isEmpty) {
-            body = _EmptyKitchen(savedTimes: state.snapshot.savedTimes, onCreate: onCreate);
+            body = _EmptyKitchen(savedTimes: state.snapshot.savedTimes, onCreate: onCreate, onEditSaved: onEditSaved);
           } else if (cards.length == 1 && state.stopped.isEmpty) {
             body = _SingleTimer(timer: cards.single, now: state.now, onCreate: onCreate);
           } else {
@@ -43,7 +48,7 @@ class KitchenScreen extends StatelessWidget {
 
 /// 05.1: «Nada en el fuego» y los tiempos guardados, que empiezan de un toque.
 class _EmptyKitchen extends StatelessWidget {
-  const _EmptyKitchen({required this.savedTimes, required this.onCreate});
+  const _EmptyKitchen({required this.savedTimes, required this.onCreate, required this.onEditSaved});
 
   /// Caben dos filas de fichas.
   static const int maxChips = 4;
@@ -54,6 +59,7 @@ class _EmptyKitchen extends StatelessWidget {
 
   final List<SavedTime> savedTimes;
   final VoidCallback onCreate;
+  final ValueChanged<String> onEditSaved;
 
   @override
   Widget build(BuildContext context) {
@@ -88,11 +94,13 @@ class _EmptyKitchen extends StatelessWidget {
             runSpacing: AppSpacing.s400,
             children: <Widget>[
               for (final SavedTime time in savedTimes.take(maxChips))
-                AppSavedChip(
+                KitchenSavedChip(
                   label: time.name,
                   duration: KitchenFormat.duration(time.duration),
                   semanticLabel: strings.savedSemantic(name: time.name, duration: KitchenFormat.duration(time.duration)),
                   onTap: () => cubit.start(time),
+                  onLongPress: () => onEditSaved(time.id),
+                  longPressHint: strings.editSaved.editHint,
                 ),
             ],
           ),

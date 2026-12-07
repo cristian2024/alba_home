@@ -77,6 +77,13 @@
       "savedTimes": "Saved times",
       "savedSemantic": "{name}, {duration}"
     },
+    "editSaved": {
+      "title": "Edit time",
+      "close": "Close without saving",
+      "save": "Save",
+      "delete": "Delete",
+      "editHint": "edit or delete"
+    },
     "nameScreen": {
       "title": "Name",
       "close": "Close without changing the name",

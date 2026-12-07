@@ -1,6 +1,6 @@
 name: kitchen_timer_domain
 description: Dominio de los temporizadores de cocina en Dart puro. Varios temporizadores a la vez que guardan la hora de fin en UTC (sobreviven a un reinicio), pausa, seguir y terminado, tiempos guardados y el contrato del repositorio con sus tests.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:

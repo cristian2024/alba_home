@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.1 - 2026-12-07
+
+### Añadido
+
+- «Editar tiempo» (`/kitchen/saved/:id`): al mantener pulsada una ficha de tiempo guardado, en 05.1 o en 05.3, se cambian su nombre y su duración o se borra. Renombrarlo como otro deja solo el editado.
+- Los tiempos de fábrica no vuelven si se borraron todos.
+
+### Corregido
+
+- 05.4: en horizontal el teclado tapaba el campo. Mientras está abierto, el campo sube a la cabecera en lugar del título y las sugerencias se ocultan.
+
 ## 0.1.0 - 2026-12-07
 
 ### Añadido

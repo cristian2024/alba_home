@@ -14,8 +14,10 @@ class KitchenHeader extends StatelessWidget {
     this.closeLabel = '',
     this.onClose,
     this.action,
+    this.content,
   });
 
+  /// Sin [content], el título.
   final String title;
   final String subtitle;
 
@@ -30,12 +32,17 @@ class KitchenHeader extends StatelessWidget {
   final VoidCallback? onClose;
   final Widget? action;
 
+  /// En lugar del título y el resumen, ocupando su sitio (el campo de 05.4
+  /// con el teclado abierto).
+  final Widget? content;
+
   @override
   Widget build(BuildContext context) {
     final AppThemeColors theme = AppThemeColors.of(context);
     final VoidCallback? close = onClose;
     final AppIconData? brandIcon = icon;
     final Widget? trailing = action;
+    final Widget? middle = content;
     return Padding(
       padding: EdgeInsets.fromLTRB(close == null ? AppSpacing.s800 : AppSpacing.s200, AppSpacing.s100, AppSpacing.s800, 0),
       child: SizedBox(
@@ -50,19 +57,24 @@ class KitchenHeader extends StatelessWidget {
               AppIcon(brandIcon, size: AppSizes.iconLarge, color: theme.textBrand),
               const SizedBox(width: AppSpacing.s300),
             ],
-            Semantics(
-              header: true,
-              child: Text(title, style: AppTypography.title.copyWith(color: brand ? theme.textBrand : theme.textPrimary)),
-            ),
-            const SizedBox(width: AppSpacing.s400),
-            Expanded(
-              child: Text(
-                subtitle,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.body.copyWith(color: theme.textSecondary),
+            if (middle != null) ...<Widget>[
+              Expanded(child: middle),
+              const SizedBox(width: AppSpacing.s400),
+            ] else ...<Widget>[
+              Semantics(
+                header: true,
+                child: Text(title, style: AppTypography.title.copyWith(color: brand ? theme.textBrand : theme.textPrimary)),
               ),
-            ),
+              const SizedBox(width: AppSpacing.s400),
+              Expanded(
+                child: Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.body.copyWith(color: theme.textSecondary),
+                ),
+              ),
+            ],
             ?trailing,
           ],
         ),

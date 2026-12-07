@@ -6,6 +6,7 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 
 import '../../domain/kitchen_timer_service.dart';
 import '../../kitchen_timer_dependencies.dart';
+import '../common/kitchen_duration_wheels.dart';
 
 /// Lo que se está eligiendo en «Nuevo temporizador» (05.3).
 class NewTimerState extends Equatable {
@@ -56,7 +57,7 @@ class NewTimerCubit extends Cubit<NewTimerState> {
   }
 
   /// Lo más que da la rueda de minutos.
-  static const int maxMinutes = 99;
+  static const int maxMinutes = KitchenDurationWheels.maxMinutes;
 
   /// Sin tiempos guardados: 5 minutos sin nombre.
   static const Duration fallback = Duration(minutes: 5);
