@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.7.0+7 - 2026-12-07
+
+### Añadido
+
+- Composición de la cocina: `KitchenTimerIsar` en `IsarStorage` y `KitchenTimerPlugin`. Cocina es el modo a la derecha del reloj; sus bloques cambian a Cocina y un temporizador terminado sale a pantalla completa.
+
+### Cambiado
+
+- `plugin_alarm` ^0.1.4: la sincronización de alarmas ya no cancela los temporizadores de cocina.
+- `plugin_battery_guard` ^0.1.2: «En riesgo» solo para la alarma de la noche que viene, icono según la carga y el bloque lleva a Alarmas.
+
 ## 0.6.0+6 - 2026-12-07
 
 ### Añadido
