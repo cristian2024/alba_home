@@ -85,6 +85,21 @@ import 'package:storage_isar/storage_isar.dart';
     expect(findViolations(root), isEmpty);
   });
 
+  test('un adaptador de funcionalidad sobre shared_preferences puede usarlo', () {
+    featureFolder();
+    package('packages/plugins/item_tracker/item_tracker_shared_preferences', 'item_tracker_shared_preferences');
+    source('packages/plugins/item_tracker/item_tracker_shared_preferences/lib/preferences.dart', '''
+import 'package:item_tracker_domain/item_tracker_domain.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+''');
+    source('packages/plugins/item_tracker/plugin_item_tracker/lib/a.dart',
+        "import 'package:shared_preferences/shared_preferences.dart';\n");
+
+    expect(findViolations(root).map((ArchitectureViolation v) => v.file), <String>[
+      'packages/plugins/item_tracker/plugin_item_tracker/lib/a.dart',
+    ]);
+  });
+
   group('Regla 1', () {
     test('detecta un plugin que importa otro plugin', () {
       package('packages/plugins/plugin_a', 'plugin_a');

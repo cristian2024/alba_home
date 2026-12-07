@@ -1,0 +1,17 @@
+name: ambient_sounds_domain
+description: Dominio de los sonidos para dormir en Dart puro. Volumen, apagado automático con su bajada del último minuto, la sesión (sonando, en pausa, falló) y el contrato de las preferencias con sus tests.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  equatable: ^3.0.0
+  # Solo para los tests de contrato de `package:ambient_sounds_domain/testing.dart`.
+  test: ^1.28.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
