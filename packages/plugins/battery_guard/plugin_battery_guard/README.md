@@ -31,7 +31,7 @@ Las reglas son las de `battery_guard_domain`. El plugin recalcula con cada lectu
 
 | Ruta | Pantallas | Qué es |
 | :--- | :--- | :--- |
-| `/battery/critical` | 07.3, 07.3n | Batería crítica: la alarma que no sonará (o que el teléfono se apaga) y el recordatorio al 3 %. «Ver ajustes» abre los avisos; se cierra al aceptarla o al enchufar |
+| `/battery/critical` | 07.3, 07.3n | Batería crítica: la alarma que no sonará (o que el teléfono se apaga) y el recordatorio al 3 %. «Ver ajustes» abre los avisos; se cierra al aceptarla o al enchufar (si los avisos están encima, al volver a ella) |
 | `/battery/settings` | 08.3 | Batería baja (10–40 %, de 5 en 5), carga alta (60–95 %, de 5 en 5) y temperatura (38–50 °C, de 1 en 1). Cada paso se guarda al momento |
 
 Textos en español e inglés con slang. `example/` lleva la batería en memoria, con un botón por cada pantalla de Penpot y la vista previa del banner y los bloques que ganarían.
