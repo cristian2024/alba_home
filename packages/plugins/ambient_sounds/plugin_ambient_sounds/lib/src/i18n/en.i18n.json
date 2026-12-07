@@ -1,0 +1,61 @@
+{
+  "sounds": {
+    "name": "Sounds",
+    "description": "Looping sounds to fall asleep to, with a sleep timer.",
+    "title": "Sounds",
+    "hint": "Tap one to fall asleep to it",
+    "playing": "playing",
+    "paused": "paused",
+    "tilePlaying": "Playing",
+    "tilePaused": "Paused",
+    "volume": "Volume {percent}%",
+    "volumeSemantic": "Volume at {percent}%",
+    "volumeDown": "Turn the volume down",
+    "volumeUp": "Turn the volume up",
+    "offAt": "Off at {time}",
+    "stays": "Stays on",
+    "offAtSemantic": "Sleep timer: off at {time}. Change",
+    "staysSemantic": "Sleep timer: stays on. Change",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pauseSemantic": "Pause {sound}",
+    "resumeSemantic": "Resume {sound}",
+    "change": "Change sound",
+    "failed": {
+      "title": "Couldn't play {sound}",
+      "message": "The file is missing or damaged. Try another sound.",
+      "retry": "Retry"
+    },
+    "timer": {
+      "title": "Turn the sound off",
+      "back": "Back",
+      "minutes15": "15 min",
+      "minutes30": "30 min",
+      "minutes45": "45 min",
+      "hour1": "1 hour",
+      "hours2": "2 hours",
+      "never": "Don't turn off",
+      "endsAt": "It will turn off at {time}.",
+      "fade": "The last minute fades out so it won't wake you.",
+      "forever": "It will play until you stop it."
+    },
+    "block": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes}",
+      "playing": "Playing",
+      "semantic": "{sound}: turns off in {left}",
+      "semanticForever": "{sound} playing"
+    },
+    "catalog": {
+      "rain": { "name": "Rain", "detail": "Soft and steady" },
+      "waves": { "name": "Waves", "detail": "Calm sea" },
+      "fan": { "name": "Fan", "detail": "Low hum" },
+      "brownNoise": { "name": "Brown noise", "detail": "Masks other noises" },
+      "wind": { "name": "Wind", "detail": "Through the trees" },
+      "fireplace": { "name": "Fireplace", "detail": "Crackling logs" },
+      "storm": { "name": "Storm", "detail": "Distant thunder" },
+      "crickets": { "name": "Crickets", "detail": "Summer night" }
+    }
+  }
+}
