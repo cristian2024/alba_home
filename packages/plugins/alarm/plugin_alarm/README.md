@@ -16,7 +16,8 @@ Después crea `AlarmPlugin(locator: …)`, llama a `initialize()` y añade `plug
 Android hace sonar la alarma aunque la app no esté abierta. Al arrancar, el plugin sincroniza lo guardado con lo programado:
 - una alarma de una sola vez cuya hora ya pasó sonó (o se perdió con el teléfono apagado) y queda desactivada;
 - una que se repite pasa a su próxima vez;
-- la que está sonando en ese momento no se toca: la atiende la pantalla de alarma sonando.
+- la que está sonando en ese momento no se toca: la atiende la pantalla de alarma sonando;
+- lo programado que no es de ninguna alarma guardada se cancela, salvo lo de otros plugins que comparten el `AlarmScheduler`: lo reconoce porque sus ids llevan espacio de nombres (`kitchen_timer:…`) y las alarmas, no.
 
 ## Qué publica
 
