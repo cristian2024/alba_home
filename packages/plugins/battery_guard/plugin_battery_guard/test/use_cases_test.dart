@@ -214,6 +214,7 @@ void main() {
       expect(banner.quietHours, AmbientQuietHoursPolicy.show);
       expect(banner.priority, 5);
       expect(banner.actions.single.label, 'Entendido');
+      expect(banner.icon, AppIcons.batteryLow.iconData);
     });
 
     test('batería baja (07.2): bloque y banner que espera a la mañana', () async {
@@ -227,6 +228,7 @@ void main() {
       expect(statuses.single.icon, AppIcons.batteryLow.iconData);
       expect(statuses.single.route, BatteryGuardRoutes.settings);
       expect(alerts.single.title, 'Batería baja · 18 %');
+      expect(alerts.single.icon, AppIcons.batteryLow.iconData);
       expect(alerts.single.message, 'Conecta el cargador para que suene la alarma de las 22:00.');
       expect(alerts.single.quietHours, AmbientQuietHoursPolicy.defer);
     });
@@ -250,6 +252,7 @@ void main() {
 
       expect(statuses.map((AmbientStatus s) => s.label), <String>['6:30', '50 %']);
       expect(statuses.last.icon, AppIcons.batteryMedium.iconData);
+      expect((await ambient()).$2.single.icon, AppIcons.batteryMedium.iconData, reason: 'el banner también');
     });
 
     test('una alarma de dentro de días no queda «En riesgo»', () async {

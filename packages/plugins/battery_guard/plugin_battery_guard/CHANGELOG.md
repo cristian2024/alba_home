@@ -5,7 +5,7 @@
 ### Corregido
 
 - «No llega a la alarma» salía con la batería llena por una alarma de dentro de varios días. Ahora solo cuenta la próxima alarma si suena en las próximas 12 horas (`battery_guard_domain` ^0.1.1).
-- El bloque del nivel mostraba la batería vacía también al 100 %. Ahora el icono sigue a la carga: una raya por debajo del 34 %, dos hasta el 66 % y tres desde el 67 % (`BatteryLevelIcons`). La crítica sigue con la batería de alerta.
+- El bloque del nivel mostraba la batería vacía también al 100 %. Ahora el icono sigue a la carga: una raya por debajo del 34 %, dos hasta el 66 % y tres desde el 67 % (`BatteryLevelIcons`). Los banners de «no llega a la alarma» y de batería baja usan el mismo icono. La crítica sigue con la batería de alerta.
 - Tocar la alarma «En riesgo» no hacía nada, y tapa el bloque de la alarma. Ahora abre la lista de alarmas (`AlarmPublicRoutes.alarms` de `alarm_contract` ^0.1.1).
 
 ### Interno

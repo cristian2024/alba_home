@@ -27,8 +27,9 @@ abstract final class BatteryPriorities {
       };
 }
 
-/// El icono del bloque del nivel según la carga: una, dos o tres rayas. La
-/// crítica lleva [AppIcons.batteryAlert].
+/// El icono de la batería según la carga, en el bloque del nivel y en los
+/// banners de «no llega a la alarma» y batería baja: una, dos o tres rayas.
+/// La crítica lleva [AppIcons.batteryAlert].
 abstract final class BatteryLevelIcons {
   /// Desde aquí, dos rayas.
   static const int mediumFrom = 34;
@@ -170,7 +171,7 @@ abstract final class BatteryAmbient {
           priority: priority,
           presentation: AmbientAlertPresentation.banner,
           urgency: AmbientUrgency.warning,
-          icon: AppIcons.batteryLow.iconData,
+          icon: BatteryLevelIcons.of(warning.level).iconData,
           title: strings.notEnough.title(level: level, time: BatteryFormat.time(alarmAt, wallClock)),
           message: strings.notEnough.message,
           actions: <AmbientAlertAction>[understood],
@@ -195,7 +196,7 @@ abstract final class BatteryAmbient {
           presentation: AmbientAlertPresentation.banner,
           urgency: AmbientUrgency.warning,
           quietHours: AmbientQuietHoursPolicy.defer,
-          icon: AppIcons.batteryLow.iconData,
+          icon: BatteryLevelIcons.of(warning.level).iconData,
           title: strings.low.title(level: level),
           message: alarmTime == null ? strings.low.noAlarm : strings.low.withAlarm(time: alarmTime),
           actions: <AmbientAlertAction>[understood],

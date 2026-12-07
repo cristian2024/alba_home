@@ -27,7 +27,7 @@ Las reglas son las de `battery_guard_domain`. El plugin recalcula con cada lectu
 - **«No llega a la alarma»** pone sus dos bloques con la misma prioridad, para que tapen el bloque normal de la alarma, como en 07.5.
 - **«No llega a la alarma»** solo mira la próxima alarma si suena en las próximas 12 horas: una de dentro de días no está en riesgo aunque el consumo supuesto lo diga.
 - La alarma «En riesgo» abre la lista de alarmas (`AlarmPublicRoutes.alarms` de `alarm_contract`), igual que el bloque de la alarma al que tapa. Los bloques del nivel y de la temperatura abren los avisos de batería.
-- El icono del nivel sigue a la carga: una raya por debajo del 34 %, dos hasta el 66 % y tres desde el 67 %; la crítica lleva la batería de alerta.
+- El icono del nivel, y el de los banners de «no llega a la alarma» y batería baja, sigue a la carga: una raya por debajo del 34 %, dos hasta el 66 % y tres desde el 67 %; la crítica lleva la batería de alerta.
 
 ## Pantallas
 
