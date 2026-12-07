@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1 - 2026-12-05
+
+### Añadido
+
+- `AppSettingsRow.trailing`: un control propio a la derecha, como el `AppStepper` de los avisos de batería (08.3). La fila no se pulsa y el lector lee el título y el subtítulo antes del control.
+
+### Corregido
+
+- `AppFullScreenAlert`: el subtítulo mide como mucho 701 de ancho, como en Penpot. Un texto largo, como el de la batería crítica, pasa a dos líneas en lugar de ocupar todo el ancho.
+
 ## 0.2.0 - 2026-12-02
 
 ### Añadido

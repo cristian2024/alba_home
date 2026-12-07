@@ -51,6 +51,10 @@ class AppFullScreenAlert extends StatelessWidget {
   final AppAlertAction? secondary;
   final AppFullScreenVariant variant;
 
+  /// Ancho máximo del subtítulo, como en Penpot: un texto largo pasa a dos
+  /// líneas en lugar de ocupar todo el ancho.
+  static const double subtitleWidth = 701;
+
   @override
   Widget build(BuildContext context) {
     final AppThemeColors theme = AppThemeColors.of(context);
@@ -89,12 +93,15 @@ class AppFullScreenAlert extends StatelessWidget {
                   style: AppTypography.display.copyWith(color: night ? AppNightColors.textPrimary : theme.textPrimary),
                 ),
                 const SizedBox(height: AppSpacing.s200),
-                Text(
-                  subtitle,
-                  maxLines: 2,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.bodyLarge.copyWith(
-                    color: night ? AppNightColors.textSecondary : theme.textSecondary,
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: subtitleWidth),
+                  child: Text(
+                    subtitle,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: night ? AppNightColors.textSecondary : theme.textSecondary,
+                    ),
                   ),
                 ),
                 const Spacer(),

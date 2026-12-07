@@ -472,6 +472,40 @@ void main() {
       expect(backgroundOf(tester, find.byType(AppSettingsRow).last), AppThemeColors.light.bgWarningSubtle);
     });
 
+    testWidgets('AppSettingsRow con control propio: la fila no se pulsa y el control sí', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      int steps = 0;
+      await pumpOnDevice(
+        tester,
+        SizedBox(
+          width: 827,
+          child: AppSettingsRow(
+            icon: AppIcons.batteryLow,
+            title: 'Batería baja',
+            subtitle: 'Aviso para enchufar el cargador',
+            trailing: AppStepper(
+              value: '20 %',
+              decrementLabel: 'Bajar',
+              incrementLabel: 'Subir',
+              onDecrement: () => steps--,
+              onIncrement: () => steps++,
+            ),
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Batería baja'));
+      await tester.tap(find.bySemanticsLabel('Subir'));
+      expect(steps, 1);
+      expect(find.byType(AppPressable), findsNWidgets(2));
+      expect(tester.getSize(find.byType(AppSettingsRow)).height, 80);
+      expect(
+        tester.getTopRight(find.byType(AppSettingsRow)).dx - tester.getTopRight(find.byType(AppStepper)).dx,
+        AppSpacing.s400,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('AppAlarmRow: la fila y el interruptor son controles distintos', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       int opened = 0;
@@ -761,6 +795,30 @@ void main() {
         expect(base.style.decoration, isNot(TextDecoration.underline));
       });
     }
+
+    testWidgets('AppFullScreenAlert: un subtítulo largo pasa a dos líneas de 701 como mucho', (WidgetTester tester) async {
+      tester.view
+        ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const String subtitle = 'Conecta el cargador: sin él, la alarma de las 6:30 no sonará. Te lo recuerdo al 3 %.';
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: AppFullScreenAlert(
+            icon: AppIcons.batteryAlert,
+            title: 'Batería crítica · 5 %',
+            subtitle: subtitle,
+            variant: AppFullScreenVariant.danger,
+            primary: AppAlertAction(label: 'Entendido', icon: AppIcons.check, onPressed: () {}),
+          ),
+        ),
+      );
+
+      final Size size = tester.getSize(find.text(subtitle));
+      expect(size.width, lessThanOrEqualTo(AppFullScreenAlert.subtitleWidth));
+      expect(size.height, 56);
+    });
 
     testWidgets('AppSavedChip sin duración no deja hueco a la derecha', (WidgetTester tester) async {
       await pumpOnDevice(
