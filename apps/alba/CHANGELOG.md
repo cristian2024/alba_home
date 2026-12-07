@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.6.0+6 - 2026-12-07
+
+### Añadido
+
+- Composición de los sonidos: `AmbientSoundsSharedPreferences` y `AmbientSoundsPlugin`.
+- Deslizar entre modos (09.1) con la página siguiendo al dedo: hacia la derecha del reloj está Sonidos. Los puntos de modo se ven siempre, tenues, y del todo al deslizar. El gesto atrás de Android vuelve de Sonidos al reloj y el bloque de un sonido cambia a Sonidos.
+
 ## 0.5.0+5 - 2026-12-05
 
 ### Añadido

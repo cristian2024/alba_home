@@ -9,19 +9,25 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'alba_bootstrap.dart';
+import 'alba_composition.dart';
 import 'ambient/ambient_alert_navigator.dart';
 import 'ambient/ambient_host.dart';
 import 'navigation/language_routes.dart';
+import 'navigation/mode_pager.dart';
 
 /// Raíz de la app: tema (de noche, negro y ámbar en todas las pantallas),
-/// idioma, rutas de los plugins listos y avisos a pantalla completa.
+/// idioma, rutas de los plugins listos, avisos a pantalla completa y el paso
+/// entre modos deslizando.
 ///
 /// El inicio (`/`) lleva a la pantalla del primer plugin con entrada propia:
 /// el reloj.
 class AlbaApp extends StatefulWidget {
-  const AlbaApp({super.key, required this.environment});
+  const AlbaApp({super.key, required this.environment, this.modes = albaModes});
 
   final AlbaEnvironment environment;
+
+  /// Los modos que se recorren deslizando.
+  final AlbaModes modes;
 
   /// Nombre de la app en el sistema (no se traduce).
   static const String appName = 'Alba';
@@ -37,17 +43,25 @@ class _AlbaAppState extends State<AlbaApp> {
 
   AmbientHost get _ambient => widget.environment.ambient;
 
-  late final String? _entry = <String>[
+  late final List<String> _entries = <String>[
     for (final HomePlugin plugin in _plugins)
       if (plugin is HomePluginEntryRoute) (plugin as HomePluginEntryRoute).entryRoute,
-  ].firstOrNull;
+  ];
+
+  late final String? _entry = _entries.firstOrNull;
+
+  /// Solo los modos cuyo plugin arrancó.
+  late final AlbaModes _modes = widget.modes.onlyAvailable(_entries.toSet());
 
   late final GoRouter _router = GoRouter(
     initialLocation: AlbaApp.home,
     redirect: (BuildContext context, GoRouterState state) => state.matchedLocation == AlbaApp.home ? _entry : null,
     routes: <RouteBase>[
       GoRoute(path: AlbaApp.home, builder: (BuildContext context, GoRouterState state) => const SizedBox.shrink()),
-      ...withLanguageRebuild(<RouteBase>[for (final HomePlugin plugin in _plugins) ...plugin.routes]),
+      ...withModePager(
+        withLanguageRebuild(<RouteBase>[for (final HomePlugin plugin in _plugins) ...plugin.routes]),
+        _modes,
+      ),
     ],
   );
 

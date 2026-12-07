@@ -1,14 +1,19 @@
 import 'package:alarm_domain/alarm_domain.dart';
 import 'package:alarm_domain/testing.dart';
+import 'package:ambient_sounds_domain/ambient_sounds_domain.dart';
+import 'package:ambient_sounds_domain/testing.dart';
 import 'package:alba/src/alba_app.dart';
 import 'package:alba/src/alba_bootstrap.dart';
 import 'package:alba/src/alba_composition.dart';
+import 'package:alba/src/navigation/mode_pager.dart';
 import 'package:battery_guard_domain/battery_guard_domain.dart';
 import 'package:battery_guard_domain/testing.dart';
 import 'package:clock_domain/clock_domain.dart';
 import 'package:clock_domain/testing.dart';
 import 'package:core_alarm_scheduler/core_alarm_scheduler.dart';
 import 'package:core_alarm_scheduler/testing.dart';
+import 'package:core_audio/core_audio.dart';
+import 'package:core_audio/testing.dart';
 import 'package:core_battery/core_battery.dart';
 import 'package:core_battery/testing.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -21,11 +26,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
+import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
 
-/// Los adaptadores en memoria, en lugar de Isar, del paquete `alarm` y del
-/// lector de batería de Android.
+/// Los adaptadores en memoria, en lugar de Isar, del paquete `alarm`, de
+/// `just_audio`, de shared_preferences y del lector de batería de Android.
 class _InMemoryAdapters implements DependencyModule {
   _InMemoryAdapters(Clock clock) : scheduler = InMemoryAlarmScheduler(clock: clock);
 
@@ -36,6 +42,8 @@ class _InMemoryAdapters implements DependencyModule {
     initial: const BatteryStatus(level: 64, state: BatteryChargeState.discharging, temperatureCelsius: 30),
   );
   final InMemoryBatteryThresholdsRepository thresholds = InMemoryBatteryThresholdsRepository();
+  final InMemoryAudioPlayback playback = InMemoryAudioPlayback();
+  final InMemorySoundPreferencesRepository sounds = InMemorySoundPreferencesRepository();
 
   @override
   Future<void> register(ServiceLocator services) async => services
@@ -44,7 +52,9 @@ class _InMemoryAdapters implements DependencyModule {
     ..registerSingleton<AlarmScheduler>(scheduler)
     ..registerSingleton<NightScheduleRepository>(schedule)
     ..registerSingleton<BatteryReader>(battery)
-    ..registerSingleton<BatteryThresholdsRepository>(thresholds);
+    ..registerSingleton<BatteryThresholdsRepository>(thresholds)
+    ..registerFactory<AudioPlayback>(() => playback)
+    ..registerSingleton<SoundPreferencesRepository>(sounds);
 }
 
 /// La alarma de verdad, sin el refresco periódico (en testWidgets queda un
@@ -59,11 +69,16 @@ HomePlugin _clock(ServiceLocator locator, LocalizationCoordinator localization) 
       settingsRoute: AlarmRoutes.base,
       refreshEvery: null,
       tick: null,
+      openRoute: openAlbaRoute,
     );
 
 /// La batería de verdad, sin el refresco periódico.
 HomePlugin _batteryGuard(ServiceLocator locator, LocalizationCoordinator localization) =>
     BatteryGuardPlugin(locator: locator, localization: localization, refreshEvery: null);
+
+/// Los sonidos de verdad, sin el tick periódico.
+HomePlugin _ambientSounds(ServiceLocator locator, LocalizationCoordinator localization) =>
+    AmbientSoundsPlugin(locator: locator, localization: localization, tickEvery: null);
 
 /// Un plugin que falla al iniciar no impide arrancar a los demás.
 class _BrokenPlugin extends HomePlugin {
@@ -111,6 +126,7 @@ void main() {
         _clock,
         _alarm,
         _batteryGuard,
+        _ambientSounds,
         (ServiceLocator l, LocalizationCoordinator c) => _BrokenPlugin(),
       ],
       locator: ServiceLocator(),
@@ -139,6 +155,7 @@ void main() {
       ClockPlugin.pluginId,
       AlarmPlugin.pluginId,
       BatteryGuardPlugin.pluginId,
+      AmbientSoundsPlugin.pluginId,
     ]);
     expect(find.text('12:00'), findsOneWidget);
     expect(find.text('miércoles, 18 de noviembre'), findsOneWidget);
@@ -234,5 +251,131 @@ void main() {
     }
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('12:00'), findsOneWidget);
+  });
+
+  group('deslizar entre modos (09.1)', () {
+    Future<void> settle(WidgetTester tester) async {
+      for (int i = 0; i < 4; i++) {
+        await tester.pump();
+      }
+      // El muelle de la página tarda en asentarse del todo.
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump();
+    }
+
+    AppModeDots dots(WidgetTester tester) => tester.widget<AppModeDots>(find.byType(AppModeDots));
+
+    double dotsOpacity(WidgetTester tester) => tester
+        .widget<AnimatedOpacity>(find.ancestor(of: find.byType(AppModeDots), matching: find.byType(AnimatedOpacity)))
+        .opacity;
+
+    testWidgets('los puntos se ven siempre, tenues, y del todo mientras se desliza', (WidgetTester tester) async {
+      await start(tester);
+
+      expect(dots(tester).count, 2);
+      expect(dots(tester).index, 1);
+      expect(dotsOpacity(tester), ModePagerLayout.restingDots);
+
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+      await gesture.moveBy(const Offset(60, 0));
+      await gesture.moveBy(const Offset(60, 0));
+      await tester.pump();
+      expect(dotsOpacity(tester), 1);
+      await gesture.up();
+      await settle(tester);
+      expect(dotsOpacity(tester), ModePagerLayout.restingDots);
+    });
+
+    testWidgets('la página sigue al dedo', (WidgetTester tester) async {
+      await start(tester);
+      final double before = tester.getTopLeft(find.byType(AppClockTime)).dx;
+
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+      await gesture.moveBy(const Offset(100, 0));
+      await gesture.moveBy(const Offset(100, 0));
+      await tester.pump();
+
+      expect(tester.getTopLeft(find.byType(AppClockTime)).dx, greaterThan(before + 150));
+      await gesture.up();
+      await settle(tester);
+    });
+
+    testWidgets('hacia la derecha abre Sonidos y hacia la izquierda vuelve', (WidgetTester tester) async {
+      await start(tester);
+
+      await tester.fling(find.byType(AppClockTime), const Offset(300, 0), 1000);
+      await settle(tester);
+      expect(find.text('Toca uno para dormir con él').hitTestable(), findsOneWidget);
+      expect(dots(tester).index, 0);
+
+      await tester.fling(find.text('Toca uno para dormir con él'), const Offset(-300, 0), 1000);
+      await settle(tester);
+      expect(find.text('12:00').hitTestable(), findsOneWidget);
+      expect(dots(tester).index, 1);
+    });
+
+    testWidgets('a la derecha del reloj no hay modo (aún no está Cocina)', (WidgetTester tester) async {
+      await start(tester);
+
+      await tester.fling(find.byType(AppClockTime), const Offset(-300, 0), 1000);
+      await settle(tester);
+
+      expect(find.text('12:00').hitTestable(), findsOneWidget);
+      expect(dots(tester).index, 1);
+    });
+
+    testWidgets('el gesto atrás de Android vuelve de Sonidos al reloj', (WidgetTester tester) async {
+      await start(tester);
+      await tester.fling(find.byType(AppClockTime), const Offset(300, 0), 1000);
+      await settle(tester);
+
+      await tester.binding.handlePopRoute();
+      await settle(tester);
+
+      expect(find.text('12:00').hitTestable(), findsOneWidget);
+      expect(dots(tester).index, 1);
+    });
+
+    testWidgets('fuera de los modos no se desliza', (WidgetTester tester) async {
+      await start(tester);
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 2100));
+      await gesture.up();
+      await settle(tester);
+      expect(find.text('No hay alarmas'), findsOneWidget);
+
+      await tester.fling(find.text('No hay alarmas'), const Offset(300, 0), 1000);
+      await settle(tester);
+
+      expect(find.text('No hay alarmas').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('un sonido puesto sale como bloque en el reloj y tocarlo abre Sonidos', (WidgetTester tester) async {
+      await start(tester, hour: 15);
+      await tester.fling(find.byType(AppClockTime), const Offset(300, 0), 1000);
+      await settle(tester);
+
+      await tester.tap(find.text('Lluvia'));
+      await settle(tester);
+      expect(adapters.playback.state.isPlaying, isTrue);
+      await tester.fling(find.text('sonando'), const Offset(-300, 0), 1000);
+      await settle(tester);
+
+      expect(find.text('30 min').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('30 min'));
+      await settle(tester);
+      expect(find.text('sonando').hitTestable(), findsOneWidget);
+      expect(dots(tester).index, 0);
+    });
+
+    test('solo cuentan los modos cuyo plugin arrancó', () {
+      final AlbaModes modes = albaModes.onlyAvailable(<String>{ClockRoutes.base});
+
+      expect(modes.routes, <String>[ClockRoutes.base]);
+      expect(modes.home, ClockRoutes.base);
+      expect(withModePager(const <RouteBase>[], modes), isEmpty);
+    });
   });
 }
