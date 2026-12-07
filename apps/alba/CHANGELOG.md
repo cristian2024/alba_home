@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0+5 - 2026-12-05
+
+### Añadido
+
+- Composición de la batería: `BatteryGuardIsar` en `IsarStorage`, `BatteryReaderModule` (lector de Android) y `BatteryGuardPlugin`, que va después de la alarma para encontrar la próxima alarma.
+
 ## 0.4.0+4 - 2026-12-02
 
 ### Añadido
