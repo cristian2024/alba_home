@@ -25,6 +25,9 @@ import 'presentation/common/clock_ambient.dart';
 import 'presentation/night_schedule/night_schedule_cubit.dart';
 import 'presentation/night_schedule/night_schedule_screen.dart';
 
+/// Cómo abre la app la ruta de un bloque del reloj.
+typedef ClockRouteOpener = void Function(BuildContext context, String route);
+
 /// Plugin del reloj.
 ///
 /// Toma del `ServiceLocator` de la app:
@@ -39,6 +42,9 @@ import 'presentation/night_schedule/night_schedule_screen.dart';
 ///
 /// Mantener la hora abre [settingsRoute]; mientras no haya ajustes, la app
 /// pasa la pantalla que quiera.
+///
+/// Tocar un bloque abre su ruta con `push`, salvo que la app pase
+/// `openRoute` (p. ej. para cambiar de modo con `go`).
 class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientStatusSource {
   ClockPlugin({
     required ServiceLocator locator,
@@ -47,7 +53,9 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
     PhotoLuminance photoLuminance = const DecodedPhotoLuminance(),
     Duration? refreshEvery = const Duration(seconds: 20),
     Duration? tick = const Duration(seconds: 1),
+    ClockRouteOpener? openRoute,
   })  : _locator = locator,
+        _openRoute = openRoute,
         _settingsRoute = settingsRoute,
         _localization = localization ?? LocalizationCoordinator.instance,
         _photoLuminance = photoLuminance,
@@ -60,6 +68,7 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   final String _settingsRoute;
   final LocalizationCoordinator _localization;
   final PhotoLuminance _photoLuminance;
+  final ClockRouteOpener? _openRoute;
 
   /// Cada cuánto recalcula la fase de noche; `null`, nunca (tests).
   final Duration? _refreshEvery;
@@ -85,7 +94,7 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   IconData get icon => AppIcons.sun.iconData;
 
   @override
-  String get version => '0.1.3';
+  String get version => '0.1.4';
 
   @override
   String get entryRoute => ClockRoutes.base;
@@ -189,7 +198,7 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
               child: ClockScreen(
                 wallClock: _dependencies.wallClock,
                 onOpenSettings: () => context.push(_settingsRoute),
-                onOpenRoute: (String route) => context.push(route),
+                onOpenRoute: (String route) => _open(context, route),
               ),
             );
           },
@@ -202,6 +211,15 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
           ),
         ),
       ];
+
+  void _open(BuildContext context, String route) {
+    final ClockRouteOpener? open = _openRoute;
+    if (open == null) {
+      unawaited(context.push(route));
+    } else {
+      open(context, route);
+    }
+  }
 
   static double _luminance(Color color) => PhotoScrim.luminance(
         (color.r * 255).round(),

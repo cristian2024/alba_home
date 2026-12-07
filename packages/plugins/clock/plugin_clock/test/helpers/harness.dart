@@ -65,7 +65,9 @@ class FixedPhotoLuminance implements PhotoLuminance {
 
 /// El plugin con dobles en memoria, como lo compondría una app.
 class Harness {
-  Harness({DateTime? now}) : clock = FixedClock(now ?? local(7, 41));
+  Harness({DateTime? now, this.openRoute}) : clock = FixedClock(now ?? local(7, 41));
+
+  final ClockRouteOpener? openRoute;
 
   final ServiceLocator locator = ServiceLocator();
   final InMemoryNightScheduleRepository repository = InMemoryNightScheduleRepository();
@@ -81,6 +83,7 @@ class Harness {
     photoLuminance: luminance,
     refreshEvery: null,
     tick: null,
+    openRoute: openRoute,
   );
 
   Future<void> start({bool withPhotos = true, bool withAmbient = true}) async {
