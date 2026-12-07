@@ -1,0 +1,33 @@
+name: battery_reader_android
+description: Adaptador de core_battery para Android. Lee nivel, estado de carga y temperatura de la batería con ACTION_BATTERY_CHANGED, sin permisos.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+resolution: workspace
+
+dependencies:
+  core_battery: ^0.1.0
+  core_di:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/core/core_di
+      tag_pattern: core_di-v{{version}}
+    version: ^0.1.2
+  flutter:
+    sdk: flutter
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.example.alba.battery_reader_android
+        pluginClass: BatteryReaderAndroidPlugin
