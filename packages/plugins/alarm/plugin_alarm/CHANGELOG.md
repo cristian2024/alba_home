@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5 - 2026-12-07
+
+### Cambiado
+
+- La ruta de la lista (`AlarmRoutes.base`, `/alarm`) sale de `AlarmPublicRoutes.alarms` de `alarm_contract`, para que otros plugins la abran sin importar este. Necesita `alarm_contract` ^0.1.1.
+
+### Interno
+
+- README: la ruta de la lista es pública.
+
 ## 0.1.4 - 2026-12-07
 
 ### Corregido

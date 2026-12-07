@@ -70,7 +70,7 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
   IconData get icon => AppIcons.battery.iconData;
 
   @override
-  String get version => '0.1.1';
+  String get version => '0.1.2';
 
   @override
   Future<bool> isAvailable() async => true;

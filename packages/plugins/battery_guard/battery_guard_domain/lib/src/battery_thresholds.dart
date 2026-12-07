@@ -30,6 +30,12 @@ class BatteryThresholds extends Equatable {
   /// Tras aceptar la crítica, se recuerda otra vez a este nivel.
   static const int criticalReminder = 3;
 
+  /// «No llega a la alarma» (07.5) solo mira las alarmas de aquí a este
+  /// plazo: la noche que viene. Una alarma de dentro de varios días siempre
+  /// quedaría «en riesgo» con el consumo supuesto, aunque la batería esté
+  /// llena y vaya a cargarse antes.
+  static const Duration alarmHorizon = Duration(hours: 12);
+
   /// Batería baja: aviso para enchufar (07.2).
   final int low;
 

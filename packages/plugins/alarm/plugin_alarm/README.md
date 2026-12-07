@@ -27,6 +27,7 @@ Android hace sonar la alarma aunque la app no esté abierta. Al arrancar, el plu
   - la alarma sonando, a pantalla completa (prioridad 1), con las acciones posponer y apagar;
   - el aviso de alarmas bloqueadas (prioridad 4), con la acción activar.
 - Los eventos `AlarmRang`, `AlarmSnoozed` y `AlarmDismissed`.
+- La ruta de la lista, `/alarm`, como `AlarmPublicRoutes.alarms` de `alarm_contract`: la batería la abre al tocar «En riesgo».
 
 ## Pantallas
 

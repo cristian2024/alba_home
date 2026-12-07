@@ -1,6 +1,6 @@
 name: plugin_battery_guard
 description: Plugin de los avisos de batería de Alba. Batería crítica a pantalla completa, banners y bloques de «no llega a la alarma», temperatura, batería baja y carga alta, y los umbrales de 08.3.
-version: 0.1.1
+version: 0.1.2
 publish_to: none
 
 environment:
@@ -10,8 +10,8 @@ environment:
 resolution: workspace
 
 dependencies:
-  alarm_contract: ^0.1.0
-  battery_guard_domain: ^0.1.0
+  alarm_contract: ^0.1.1
+  battery_guard_domain: ^0.1.1
   bloc: ^9.2.0
   core_battery: ^0.1.0
   core_contracts:

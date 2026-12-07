@@ -1,3 +1,4 @@
+import 'package:alarm_contract/alarm_contract.dart';
 import 'package:battery_guard_domain/battery_guard_domain.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:design_system/design_system.dart';
@@ -24,6 +25,26 @@ abstract final class BatteryPriorities {
         BatteryWarningKind.low => low,
         BatteryWarningKind.high => high,
       };
+}
+
+/// El icono del bloque del nivel según la carga: una, dos o tres rayas. La
+/// crítica lleva [AppIcons.batteryAlert].
+abstract final class BatteryLevelIcons {
+  /// Desde aquí, dos rayas.
+  static const int mediumFrom = 34;
+
+  /// Desde aquí, tres rayas.
+  static const int fullFrom = 67;
+
+  static AppIconData of(int level) {
+    if (level >= fullFrom) {
+      return AppIcons.batteryFull;
+    }
+    if (level >= mediumFrom) {
+      return AppIcons.batteryMedium;
+    }
+    return AppIcons.batteryLow;
+  }
 }
 
 /// Ids de los avisos, los bloques y la acción, para
@@ -57,7 +78,8 @@ abstract final class BatteryAmbient {
   /// Los bloques de los avisos activos, aceptados o no. «No llega a la
   /// alarma» pone la alarma «En riesgo» y el nivel con su misma prioridad,
   /// para que quepan los dos y tapen el bloque normal de la alarma (07.5).
-  /// La carga alta no tiene bloque.
+  /// La carga alta no tiene bloque. La alarma «En riesgo» lleva a la lista de
+  /// alarmas, como el bloque de la alarma al que tapa.
   static List<AmbientStatus> statuses(BatteryGuardSnapshot snapshot, WallClock wallClock) {
     final BatteryTranslations$battery$block$es blockStrings = _strings.block;
     final BatteryWarning? critical = snapshot.warning(BatteryWarningKind.critical);
@@ -77,12 +99,15 @@ abstract final class BatteryAmbient {
           semanticLabel: blockStrings.atRiskSemantic(time: BatteryFormat.time(alarmAt, wallClock)),
           priority: BatteryPriorities.notEnoughForAlarm,
           urgency: AmbientUrgency.warning,
+          route: AlarmPublicRoutes.alarms,
         ),
       if (levelWarning != null)
         AmbientStatus(
           id: BatteryAmbientIds.level,
           sourceId: sourceId,
-          icon: levelWarning.kind == BatteryWarningKind.critical ? AppIcons.batteryAlert.iconData : AppIcons.batteryLow.iconData,
+          icon: levelWarning.kind == BatteryWarningKind.critical
+              ? AppIcons.batteryAlert.iconData
+              : BatteryLevelIcons.of(levelWarning.level).iconData,
           label: BatteryFormat.percent(levelWarning.level),
           detail: blockStrings.battery,
           semanticLabel: blockStrings.levelSemantic(level: BatteryFormat.percent(levelWarning.level)),

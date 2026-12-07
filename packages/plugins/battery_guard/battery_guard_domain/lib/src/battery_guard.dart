@@ -8,8 +8,9 @@ import 'discharge_tracker.dart';
 ///
 /// - **Crítica** (≤ 5 % sin cargador): pantalla completa. Aceptada, vuelve al
 ///   3 %.
-/// - **No llega a la alarma** (sin cargador, si con el consumo aprendido
-///   llegaría a la próxima alarma por debajo del 5 %).
+/// - **No llega a la alarma** (sin cargador, si la próxima alarma suena
+///   dentro de [BatteryThresholds.alarmHorizon] y con el consumo aprendido
+///   llegaría por debajo del 5 %).
 /// - **Temperatura** (≥ el umbral, con o sin cargador).
 /// - **Baja** (≤ el umbral sin cargador y por encima de la crítica).
 /// - **Carga alta** (≥ el umbral con el cargador puesto).
@@ -44,6 +45,7 @@ class BatteryGuard {
           level > BatteryThresholds.critical &&
           nextAlarmAt != null &&
           nextAlarmAt.isAfter(now) &&
+          nextAlarmAt.difference(now) <= BatteryThresholds.alarmHorizon &&
           tracker.levelAfter(level, nextAlarmAt.difference(now)) < BatteryThresholds.critical)
         BatteryWarning(kind: BatteryWarningKind.notEnoughForAlarm, level: level, alarmAt: nextAlarmAt.toUtc()),
       if (temperature != null && temperature >= thresholds.temperature)
