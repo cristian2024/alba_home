@@ -1,0 +1,122 @@
+{
+  "kitchen": {
+    "name": "Cocina",
+    "description": "Varios temporizadores a la vez, con nombre y tiempos guardados.",
+    "title": "Cocina",
+    "defaultName": "Temporizador",
+    "newTimer": "Nuevo",
+    "otherTime": "Otro tiempo",
+    "duration": {
+      "hoursMinutes": "{hours} h {minutes} min",
+      "minutes": "{minutes} min",
+      "minutesSeconds": "{minutes} min {seconds} s",
+      "seconds": "{seconds} s"
+    },
+    "spoken": {
+      "hoursMinutesSeconds": "{hours} h, {minutes} minutos y {seconds} segundos",
+      "minutesSeconds": "{minutes} minutos y {seconds} segundos",
+      "seconds": "{seconds} segundos"
+    },
+    "left": {
+      "minutes": {
+        "one": "Queda {n} min",
+        "other": "Quedan {n} min"
+      },
+      "lessThanMinute": "Queda menos de 1 min"
+    },
+    "paused": "En pausa",
+    "ready": {
+      "masculine": "Listo",
+      "feminine": "Lista",
+      "masculinePlural": "Listos",
+      "femininePlural": "Listas"
+    },
+    "readyInSentence": {
+      "masculine": "listo",
+      "feminine": "lista",
+      "masculinePlural": "listos",
+      "femininePlural": "listas"
+    },
+    "stopped": {
+      "masculine": "Detenido",
+      "feminine": "Detenida",
+      "masculinePlural": "Detenidos",
+      "femininePlural": "Detenidas"
+    },
+    "summary": {
+      "running": "{n} en marcha",
+      "paused": "{n} en pausa",
+      "separator": ", "
+    },
+    "empty": {
+      "title": "Nada en el fuego",
+      "hint": "Toca un tiempo guardado y empieza a contar."
+    },
+    "card": {
+      "addMinute": "1 min",
+      "addMinuteSemantic": "Añadir 1 minuto a {name}",
+      "pause": "Pausar {name}",
+      "resume": "Seguir con {name}",
+      "dismiss": "Listo, {name}",
+      "stop": "Detener {name}",
+      "undo": "Deshacer",
+      "undoSemantic": "Deshacer y volver a poner {name}",
+      "undoCountdown": "{seconds} s"
+    },
+    "savedSemantic": "Empezar {name}, {duration}",
+    "newScreen": {
+      "title": "Nuevo temporizador",
+      "close": "Cerrar sin empezar",
+      "start": "Empezar",
+      "minutes": "min",
+      "seconds": "seg",
+      "minutesWheel": "Minutos",
+      "secondsWheel": "Segundos",
+      "name": "Nombre",
+      "noName": "Sin nombre",
+      "savedTimes": "Tiempos guardados",
+      "savedSemantic": "{name}, {duration}"
+    },
+    "nameScreen": {
+      "title": "Nombre",
+      "close": "Cerrar sin cambiar el nombre",
+      "done": "Listo",
+      "field": "Nombre del temporizador",
+      "suggestions": {
+        "pasta": "Pasta",
+        "eggs": "Huevos",
+        "rice": "Arroz",
+        "oven": "Horno"
+      }
+    },
+    "finished": {
+      "title": "{name} {ready}",
+      "message": "Temporizador de {duration} · terminó a las {time}",
+      "addMinute": "Añadir 1 min",
+      "stop": "Detener",
+      "addMinuteSemantic": "Añadir 1 minuto a {name}",
+      "stopSemantic": "Detener {name}",
+      "two": "Dos listos",
+      "many": "{n} listos",
+      "hintTwo": "Para cada uno con ✓ o los dos a la vez",
+      "hintMany": "Para cada uno con ✓ o todos a la vez",
+      "stopTwo": "Parar los dos",
+      "stopAll": "Parar todos"
+    },
+    "notification": {
+      "title": "{name} {ready}",
+      "body": "Temporizador de {duration}"
+    },
+    "block": {
+      "semantic": "{name}: {remaining}",
+      "pausedSemantic": "{name}, en pausa: {remaining}",
+      "finishedSemantic": "{name} {ready}"
+    },
+    "saved": {
+      "pasta": "Pasta",
+      "softEgg": "Huevo pasado",
+      "rice": "Arroz",
+      "tea": "Té"
+    }
+  }
+}
