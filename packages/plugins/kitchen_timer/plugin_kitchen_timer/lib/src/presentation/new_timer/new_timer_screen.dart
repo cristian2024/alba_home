@@ -8,16 +8,22 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 
 import '../../i18n/strings.g.dart';
 import '../common/kitchen_chip_rows.dart';
+import '../common/kitchen_duration_wheels.dart';
 import '../common/kitchen_format.dart';
 import '../common/kitchen_header.dart';
+import '../common/kitchen_saved_chip.dart';
 import 'new_timer_cubit.dart';
 
 /// Nuevo temporizador (05.3): minutos y segundos con ruedas, el nombre (abre
-/// 05.4, el único sitio con teclado) y los tiempos guardados en fichas.
+/// 05.4, el único sitio con teclado) y los tiempos guardados en fichas, que
+/// se editan o borran manteniéndolas pulsadas.
 class NewTimerScreen extends StatelessWidget {
-  const NewTimerScreen({super.key, required this.onClose, required this.onEditName});
+  const NewTimerScreen({super.key, required this.onClose, required this.onEditName, required this.onEditSaved});
 
   final VoidCallback onClose;
+
+  /// Abre «Editar tiempo» con el tiempo guardado de ese id.
+  final ValueChanged<String> onEditSaved;
 
   /// Abre 05.4 con el nombre de ahora y devuelve el nuevo (`null`: sin
   /// cambios).
@@ -35,16 +41,6 @@ class NewTimerScreen extends StatelessWidget {
   static const double sideGap = AppSpacing.s600;
   static const double minSideGap = AppSpacing.s200;
 
-  /// Las dos ruedas y los dos puntos entre ellas.
-  static const double wheelsWidth = 2 * AppWheelPicker.width + AppSpacing.s800;
-
-  static final List<String> _seconds = <String>[
-    for (int value = 0; value < 60; value++) value < 10 ? '0$value' : '$value',
-  ];
-
-  static final List<String> _minutes = <String>[
-    for (int value = 0; value <= NewTimerCubit.maxMinutes; value++) value < 10 ? '0$value' : '$value',
-  ];
 
   Future<void> _start(BuildContext context) async {
     if (await context.read<NewTimerCubit>().start()) {
@@ -65,7 +61,7 @@ class NewTimerScreen extends StatelessWidget {
     final KitchenTranslations$kitchen$newScreen$es screenStrings = kitchenStrings.kitchen.newScreen;
     final AppThemeColors theme = AppThemeColors.of(context);
     final TextStyle unitStyle = AppTypography.label.copyWith(color: theme.textSecondary);
-    final AppTone tone = AppToneScope.of(context);
+    final String editHint = kitchenStrings.kitchen.editSaved.editHint;
     return BlocBuilder<NewTimerCubit, NewTimerState>(
       builder: (BuildContext context, NewTimerState state) {
         final NewTimerCubit cubit = context.read<NewTimerCubit>();
@@ -90,47 +86,20 @@ class NewTimerScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(AppSpacing.s1000, AppSpacing.s200, AppSpacing.s800, 0),
                   child: LayoutBuilder(
                     builder: (BuildContext context, BoxConstraints constraints) {
-                      final double spare = constraints.maxWidth - wheelsWidth;
+                      final double spare = constraints.maxWidth - KitchenDurationWheels.width;
                       final double side = math.min(sideWidth, spare - minSideGap);
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
-                          _Wheel(
-                            unit: screenStrings.minutes,
-                            unitStyle: unitStyle,
-                            child: AppWheelPicker(
-                              values: _minutes,
-                              selectedIndex: state.minutes,
-                              onChanged: cubit.setMinutes,
-                              semanticLabel: screenStrings.minutesWheel,
-                              tone: tone,
-                              loop: true,
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 100),
-                            child: SizedBox(
-                              width: AppSpacing.s800,
-                              child: ExcludeSemantics(
-                                child: Text(
-                                  ':',
-                                  textAlign: TextAlign.center,
-                                  style: AppTypography.clockMedium.copyWith(color: theme.textPrimary),
-                                ),
-                              ),
-                            ),
-                          ),
-                          _Wheel(
-                            unit: screenStrings.seconds,
-                            unitStyle: unitStyle,
-                            child: AppWheelPicker(
-                              values: _seconds,
-                              selectedIndex: state.seconds,
-                              onChanged: cubit.setSeconds,
-                              semanticLabel: screenStrings.secondsWheel,
-                              tone: tone,
-                              loop: true,
-                            ),
+                          KitchenDurationWheels(
+                            minutes: state.minutes,
+                            seconds: state.seconds,
+                            onMinutesChanged: cubit.setMinutes,
+                            onSecondsChanged: cubit.setSeconds,
+                            minutesUnit: screenStrings.minutes,
+                            secondsUnit: screenStrings.seconds,
+                            minutesLabel: screenStrings.minutesWheel,
+                            secondsLabel: screenStrings.secondsWheel,
                           ),
                           SizedBox(width: math.min(sideGap, spare - side)),
                           SizedBox(
@@ -157,7 +126,7 @@ class NewTimerScreen extends StatelessWidget {
                                       runSpacing: AppSpacing.s400,
                                       children: <Widget>[
                                         for (final SavedTime time in state.savedTimes.take(maxChips))
-                                          AppSavedChip(
+                                          KitchenSavedChip(
                                             label: time.name,
                                             duration: KitchenFormat.duration(time.duration),
                                             selected: state.isSelected(time),
@@ -166,6 +135,8 @@ class NewTimerScreen extends StatelessWidget {
                                               duration: KitchenFormat.duration(time.duration),
                                             ),
                                             onTap: () => cubit.choose(time),
+                                            onLongPress: () => onEditSaved(time.id),
+                                            longPressHint: editHint,
                                           ),
                                       ],
                                     ),
@@ -186,25 +157,4 @@ class NewTimerScreen extends StatelessWidget {
       },
     );
   }
-}
-
-/// Una rueda con su unidad encima («min», «seg»).
-class _Wheel extends StatelessWidget {
-  const _Wheel({required this.unit, required this.unitStyle, required this.child});
-
-  final String unit;
-  final TextStyle unitStyle;
-  final Widget child;
-
-  @override
-  Widget build(BuildContext context) => SizedBox(
-        width: AppWheelPicker.width,
-        child: Column(
-          children: <Widget>[
-            ExcludeSemantics(child: SizedBox(height: AppSpacing.s500, child: Text(unit, style: unitStyle))),
-            const SizedBox(height: AppSpacing.s200),
-            child,
-          ],
-        ),
-      );
 }

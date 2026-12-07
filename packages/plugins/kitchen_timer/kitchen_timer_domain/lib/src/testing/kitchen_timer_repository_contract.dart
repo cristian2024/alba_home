@@ -109,6 +109,23 @@ void kitchenTimerRepositoryContract(
       expect(saved.first.lastUsedAt.isUtc, isTrue);
     });
 
+    test('borrar un tiempo guardado lo quita y no falla con un id desconocido', () async {
+      await repository.saveSavedTime(rice);
+      await repository.saveSavedTime(tea);
+
+      await repository.deleteSavedTime(tea.id);
+      await repository.deleteSavedTime('desconocido');
+
+      expect(await repository.getSavedTimes(), <SavedTime>[rice]);
+    });
+
+    test('recuerda que ya se pusieron los tiempos de fábrica, aunque no quede ninguno', () async {
+      expect(await repository.savedTimesSeeded(), isFalse);
+      await repository.markSavedTimesSeeded();
+      expect(await repository.savedTimesSeeded(), isTrue);
+      expect(await repository.getSavedTimes(), isEmpty);
+    });
+
     test('watchTimers y watchSavedTimes emiten cada cambio', () async {
       final StreamQueue<List<KitchenTimer>> timers = StreamQueue<List<KitchenTimer>>(repository.watchTimers());
       final StreamQueue<List<SavedTime>> saved = StreamQueue<List<SavedTime>>(repository.watchSavedTimes());
@@ -124,6 +141,8 @@ void kitchenTimerRepositoryContract(
       await expectLater(timers, emitsThrough(isEmpty));
       await repository.saveSavedTime(tea);
       await expectLater(saved, emitsThrough(<SavedTime>[tea]));
+      await repository.deleteSavedTime(tea.id);
+      await expectLater(saved, emitsThrough(isEmpty));
 
       await timers.cancel();
       await saved.cancel();

@@ -33,6 +33,11 @@ class SavedTime extends Equatable {
   SavedTime usedFor(Duration duration, DateTime at) =>
       SavedTime(id: id, name: name, duration: duration, lastUsedAt: at.toUtc());
 
+  /// El mismo tiempo con otro [name] y otra [duration]; conserva cuándo se
+  /// usó, así que no cambia de sitio entre las fichas.
+  SavedTime edited({required String name, required Duration duration}) =>
+      SavedTime(id: id, name: name.trim(), duration: duration, lastUsedAt: lastUsedAt);
+
   static String _key(String name) => name.trim().toLowerCase();
 
   @override

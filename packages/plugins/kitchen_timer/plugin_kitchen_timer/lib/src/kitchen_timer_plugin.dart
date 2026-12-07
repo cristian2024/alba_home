@@ -22,6 +22,8 @@ import 'i18n/strings.g.dart' as i18n;
 import 'kitchen_timer_dependencies.dart';
 import 'presentation/common/kitchen_ambient.dart';
 import 'presentation/common/kitchen_format.dart';
+import 'presentation/edit_saved/edit_saved_time_cubit.dart';
+import 'presentation/edit_saved/edit_saved_time_screen.dart';
 import 'presentation/finished/finished_screen.dart';
 import 'presentation/kitchen/kitchen_cubit.dart';
 import 'presentation/kitchen/kitchen_screen.dart';
@@ -80,7 +82,7 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
   IconData get icon => AppIcons.timer.iconData;
 
   @override
-  String get version => '0.1.0';
+  String get version => '0.1.1';
 
   @override
   String get entryRoute => KitchenRoutes.base;
@@ -154,6 +156,8 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
               remove: remove,
               removeFinished: RemoveFinishedTimers(repository, clock, remove),
               restore: RestoreTimer(repository, sync),
+              editSaved: EditSavedTime(repository),
+              deleteSaved: DeleteSavedTime(repository),
             ),
             dispose: (KitchenTimerDependencies dependencies) => dependencies.service.dispose(),
           )
@@ -247,6 +251,7 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
             child: KitchenScreen(
               wallClock: _dependencies.wallClock,
               onCreate: () => context.push(KitchenRoutes.create),
+              onEditSaved: (String id) => context.push(KitchenRoutes.editSavedOf(id)),
             ),
           ),
         ),
@@ -255,6 +260,17 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
           builder: (BuildContext context, GoRouterState state) => BlocProvider<NewTimerCubit>(
             create: (BuildContext context) => NewTimerCubit(_dependencies),
             child: NewTimerScreen(
+              onClose: () => _leave(context),
+              onEditName: (String current) => context.push<String>(KitchenRoutes.name, extra: current),
+              onEditSaved: (String id) => context.push(KitchenRoutes.editSavedOf(id)),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: KitchenRoutes.editSaved,
+          builder: (BuildContext context, GoRouterState state) => BlocProvider<EditSavedTimeCubit>(
+            create: (BuildContext context) => EditSavedTimeCubit(_dependencies, state.pathParameters['id'] ?? ''),
+            child: EditSavedTimeScreen(
               onClose: () => _leave(context),
               onEditName: (String current) => context.push<String>(KitchenRoutes.name, extra: current),
             ),

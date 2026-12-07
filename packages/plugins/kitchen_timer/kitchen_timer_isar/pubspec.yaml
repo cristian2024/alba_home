@@ -1,6 +1,6 @@
 name: kitchen_timer_isar
 description: Adaptador Isar de los temporizadores de cocina. Registra KitchenTimerRepository sobre storage_isar.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:
@@ -18,7 +18,7 @@ dependencies:
     version: ^0.1.2
   flutter:
     sdk: flutter
-  kitchen_timer_domain: ^0.1.0
+  kitchen_timer_domain: ^0.1.1
   storage_isar:
     git:
       url: https://github.com/cristian2024/flutter_shared.git

@@ -27,4 +27,14 @@ abstract interface class KitchenTimerRepository {
 
   /// Crea o sustituye por id.
   Future<void> saveSavedTime(SavedTime time);
+
+  /// Borra el tiempo guardado [id]. Sin él no hace nada.
+  Future<void> deleteSavedTime(String id);
+
+  /// Si ya se pusieron los tiempos guardados de fábrica. Sirve para no
+  /// volver a ponerlos cuando el usuario los ha borrado todos.
+  Future<bool> savedTimesSeeded();
+
+  /// Anota que ya se pusieron los tiempos guardados de fábrica.
+  Future<void> markSavedTimesSeeded();
 }

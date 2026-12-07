@@ -12,6 +12,7 @@ export 'src/testing/kitchen_timer_repository_contract.dart';
 class InMemoryKitchenTimerRepository implements KitchenTimerRepository {
   final Map<String, KitchenTimer> _timers = <String, KitchenTimer>{};
   final Map<String, SavedTime> _savedTimes = <String, SavedTime>{};
+  bool _seeded = false;
   final StreamController<List<KitchenTimer>> _timerChanges = StreamController<List<KitchenTimer>>.broadcast();
   final StreamController<List<SavedTime>> _savedChanges = StreamController<List<SavedTime>>.broadcast();
 
@@ -60,6 +61,19 @@ class InMemoryKitchenTimerRepository implements KitchenTimerRepository {
     _savedTimes[time.id] = time;
     _savedChanges.add(_sortedSaved);
   }
+
+  @override
+  Future<void> deleteSavedTime(String id) async {
+    if (_savedTimes.remove(id) != null) {
+      _savedChanges.add(_sortedSaved);
+    }
+  }
+
+  @override
+  Future<bool> savedTimesSeeded() async => _seeded;
+
+  @override
+  Future<void> markSavedTimesSeeded() async => _seeded = true;
 
   /// Cierra los streams.
   Future<void> close() async {

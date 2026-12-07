@@ -1,6 +1,6 @@
 name: plugin_kitchen_timer
 description: Plugin de cocina de Alba. Varios temporizadores a la vez con nombre y tiempos guardados, que suenan aunque la app muera; pantallas de cocina, nuevo temporizador, nombre y terminado; bloques y aviso para el reloj.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:
@@ -50,7 +50,7 @@ dependencies:
   flutter_bloc: ^9.1.1
   go_router: ">=14.0.0 <17.0.0"
   kitchen_timer_contract: ^0.1.0
-  kitchen_timer_domain: ^0.1.0
+  kitchen_timer_domain: ^0.1.1
   slang: ^4.19.0
   slang_flutter: ^4.19.0
   wall_clock: ^0.1.0

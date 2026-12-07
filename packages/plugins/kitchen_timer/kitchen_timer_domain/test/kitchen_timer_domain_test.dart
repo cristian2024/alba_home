@@ -173,6 +173,16 @@ void main() {
       expect(used.name, 'Pasta');
     });
 
+    test('edited cambia el nombre y la duración y conserva el id y la última vez', () {
+      final SavedTime edited = pasta().edited(name: ' Espagueti ', duration: const Duration(minutes: 9));
+
+      expect(edited.name, 'Espagueti');
+      expect(edited.duration, const Duration(minutes: 9));
+      expect(edited.id, 's1');
+      expect(edited.lastUsedAt, noon);
+      expect(() => pasta().edited(name: ' ', duration: const Duration(minutes: 9)), throwsArgumentError);
+    });
+
     test('valida el nombre, la duración y la fecha', () {
       expect(
         () => SavedTime(id: 's', name: '  ', duration: const Duration(minutes: 1), lastUsedAt: noon),

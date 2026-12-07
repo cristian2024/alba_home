@@ -17,6 +17,9 @@ import 'helpers/harness.dart';
 abstract final class PhoneFit {
   static const Size size = Size(857, 411);
   static const double statusBar = 34;
+
+  /// SwiftKey en horizontal, con su barra de herramientas y las sugerencias.
+  static const double keyboard = 290;
 }
 
 KitchenTimer running(String id, String name, Duration duration, {required DateTime now, Duration elapsed = Duration.zero}) =>
@@ -95,6 +98,34 @@ void main() {
     final GoRouter router = await pumpPhone(tester, KitchenRoutes.create);
     unawaited(router.push(KitchenRoutes.name));
     await tester.pumpAndSettle();
+    expectInside(tester, mode: false);
+  });
+
+  testWidgets('05.4 con el teclado abierto deja el campo a la vista, en la cabecera', (WidgetTester tester) async {
+    harness = Harness();
+    await harness.start();
+    final GoRouter router = await pumpPhone(tester, KitchenRoutes.create);
+    unawaited(router.push(KitchenRoutes.name));
+    await tester.pumpAndSettle();
+    tester.view.viewInsets = const FakeViewPadding(bottom: PhoneFit.keyboard);
+    addTearDown(tester.view.resetViewInsets);
+    await tester.pumpAndSettle();
+
+    final Rect field = tester.getRect(find.byType(TextField));
+    expect(field.top, greaterThanOrEqualTo(PhoneFit.statusBar));
+    expect(field.bottom, lessThanOrEqualTo(PhoneFit.size.height - PhoneFit.keyboard));
+    expect(find.text('Nombre'), findsNothing);
+    expect(find.text('Horno'), findsNothing);
+    expect(tester.testTextInput.hasAnyClients, isTrue);
+  });
+
+  testWidgets('«Editar tiempo» cabe', (WidgetTester tester) async {
+    harness = Harness();
+    await harness.start();
+    final String id = (await harness.repository.getSavedTimes()).first.id;
+    await pumpPhone(tester, KitchenRoutes.editSavedOf(id));
+    await tester.pumpAndSettle();
+    expect(find.text('Borrar'), findsOneWidget);
     expectInside(tester, mode: false);
   });
 

@@ -12,6 +12,7 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 import 'package:plugin_kitchen_timer/src/domain/kitchen_sound.dart';
 import 'package:plugin_kitchen_timer/src/domain/kitchen_timer_service.dart';
+import 'package:plugin_kitchen_timer/src/domain/use_cases/kitchen_timer_use_cases.dart';
 import 'package:plugin_kitchen_timer/src/domain/use_cases/sync_timer_schedule.dart';
 import 'package:plugin_kitchen_timer/src/i18n/strings.g.dart';
 import 'package:plugin_kitchen_timer/src/presentation/common/kitchen_ambient.dart';
@@ -55,6 +56,19 @@ void main() {
       await harness.start();
 
       expect((await harness.repository.getSavedTimes()).single.name, 'Sopa');
+      expect(await harness.repository.savedTimesSeeded(), isTrue);
+    });
+
+    test('si se borraron todos, no los vuelve a poner', () async {
+      harness = Harness();
+      await harness.start();
+      for (final SavedTime time in await harness.repository.getSavedTimes()) {
+        await harness.dependencies.deleteSaved(time.id);
+      }
+
+      await SeedSavedTimes(harness.repository, harness.ids, harness.clock)(KitchenFormat.defaultSavedTimes);
+
+      expect(await harness.repository.getSavedTimes(), isEmpty);
     });
 
     test('tras un reinicio programa lo que sigue en marcha y no anuncia lo que ya terminó', () async {
@@ -106,6 +120,44 @@ void main() {
       expect(saved, hasLength(4));
       expect(saved.first.name, 'Arroz');
       expect(saved.first.duration, const Duration(minutes: 20));
+    });
+
+    test('editar un tiempo guardado cambia nombre y duración sin moverlo de sitio', () async {
+      harness = Harness();
+      await harness.start();
+      final SavedTime rice = (await harness.repository.getSavedTimes())[2];
+
+      expect(await harness.dependencies.editSaved(rice.id, name: ' Arroz integral ', duration: const Duration(minutes: 35)), isTrue);
+
+      final List<SavedTime> saved = await harness.repository.getSavedTimes();
+      expect(saved[2].id, rice.id);
+      expect(saved[2].name, 'Arroz integral');
+      expect(saved[2].duration, const Duration(minutes: 35));
+      expect(await harness.dependencies.editSaved('desconocido', name: 'Sopa', duration: const Duration(minutes: 1)), isFalse);
+    });
+
+    test('renombrar como otro tiempo guardado deja solo el editado', () async {
+      harness = Harness();
+      await harness.start();
+      final SavedTime tea = (await harness.repository.getSavedTimes()).last;
+
+      await harness.dependencies.editSaved(tea.id, name: 'pasta', duration: const Duration(minutes: 12));
+
+      final List<SavedTime> saved = await harness.repository.getSavedTimes();
+      expect(saved.map((SavedTime time) => time.name), <String>['Huevo pasado', 'Arroz', 'pasta']);
+      expect(saved.last.id, tea.id);
+    });
+
+    test('borrar un tiempo guardado no toca los temporizadores con su nombre', () async {
+      harness = Harness();
+      await harness.start();
+      final SavedTime pasta = (await harness.repository.getSavedTimes()).first;
+      final KitchenTimer timer = await harness.dependencies.startSaved(pasta);
+
+      await harness.dependencies.deleteSaved(pasta.id);
+
+      expect((await harness.repository.getSavedTimes()).map((SavedTime time) => time.name), isNot(contains('Pasta')));
+      expect(await harness.repository.getTimer(timer.id), timer);
     });
 
     test('sin nombre no guarda ningún tiempo', () async {
@@ -507,12 +559,12 @@ void main() {
       expect(harness.plugin.id, 'kitchen_timer');
       expect(harness.plugin.nameKey, 'kitchen.name');
       expect(harness.plugin.descriptionKey, 'kitchen.description');
-      expect(harness.plugin.version, '0.1.0');
+      expect(harness.plugin.version, '0.1.1');
       expect(harness.plugin.entryRoute, KitchenRoutes.base);
       expect(harness.plugin.icon, isNotNull);
       expect(await harness.plugin.isAvailable(), isTrue);
       await harness.start();
-      expect(harness.plugin.routes, hasLength(4));
+      expect(harness.plugin.routes, hasLength(5));
     });
 
     test('traduce sus claves y acepta textos de la app', () async {

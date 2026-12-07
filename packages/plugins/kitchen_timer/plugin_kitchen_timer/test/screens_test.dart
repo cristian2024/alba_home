@@ -493,6 +493,58 @@ void main() {
     });
   });
 
+  group('editar tiempos guardados', () {
+    testWidgets('mantener pulsada una ficha de 05.3 abre «Editar tiempo» y guarda', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      final GoRouter router = await harness.pump(tester, KitchenRoutes.base);
+      unawaited(router.push(KitchenRoutes.create));
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.widgetWithText(AppSavedChip, 'Arroz'));
+      await tester.pumpAndSettle();
+      expect(find.text('Editar tiempo'), findsOneWidget);
+      expect(tester.widget<AppSettingsField>(find.byType(AppSettingsField)).value, 'Arroz');
+
+      await tester.tap(find.byType(AppSettingsField));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Arroz integral');
+      await tester.tap(find.text('Listo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.matchedLocation, KitchenRoutes.create);
+      expect(find.widgetWithText(AppSavedChip, 'Arroz integral'), findsOneWidget);
+      expect((await harness.repository.getSavedTimes())[2].duration, const Duration(minutes: 18));
+    });
+
+    testWidgets('«Borrar» quita la ficha; también desde la cocina vacía', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      final GoRouter router = await harness.pump(tester, KitchenRoutes.base);
+
+      await tester.longPress(find.widgetWithText(AppSavedChip, 'Té'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Borrar'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.matchedLocation, KitchenRoutes.base);
+      expect(find.widgetWithText(AppSavedChip, 'Té'), findsNothing);
+      expect(await harness.repository.getSavedTimes(), hasLength(3));
+    });
+
+    testWidgets('un tiempo que ya no existe no se puede guardar ni borrar', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      await harness.pump(tester, KitchenRoutes.editSavedOf('desconocido'));
+      await tester.pumpAndSettle();
+
+      expect(tester.widget<AppButton>(find.widgetWithText(AppButton, 'Guardar')).onPressed, isNull);
+      expect(tester.widget<AppButton>(find.widgetWithText(AppButton, 'Borrar')).onPressed, isNull);
+    });
+  });
+
   group('sin alarmas exactas', () {
     testWidgets('la cocina sigue funcionando', (WidgetTester tester) async {
       harness = Harness(permissions: const AlarmPermissions(exactAlarms: false, notifications: true, fullScreen: true));

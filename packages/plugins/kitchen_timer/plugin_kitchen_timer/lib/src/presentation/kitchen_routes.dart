@@ -10,6 +10,11 @@ abstract final class KitchenRoutes {
   /// Nombre del temporizador (05.4). Devuelve el nombre con `pop`.
   static const String name = '$base/new/name';
 
+  /// Editar o borrar un tiempo guardado. Se abre con [editSavedOf].
+  static const String editSaved = '$base/saved/:id';
+
+  static String editSavedOf(String id) => '$base/saved/$id';
+
   /// Terminado sonando (05.5) o varios terminados (05.6).
   static const String finished = '$base/finished';
 }

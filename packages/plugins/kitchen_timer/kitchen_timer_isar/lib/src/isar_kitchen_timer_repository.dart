@@ -2,6 +2,7 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 import 'package:storage_isar/adapter.dart';
 
 import 'kitchen_timer_mapper.dart';
+import 'models/isar_kitchen_settings.dart';
 import 'models/isar_kitchen_timer.dart';
 import 'models/isar_saved_time.dart';
 
@@ -14,6 +15,7 @@ class IsarKitchenTimerRepository implements KitchenTimerRepository {
 
   IsarCollection<IsarKitchenTimer> get _timers => _isar.isarKitchenTimers;
   IsarCollection<IsarSavedTime> get _savedTimes => _isar.isarSavedTimes;
+  IsarCollection<IsarKitchenSettings> get _settings => _isar.isarKitchenSettings;
 
   QueryBuilder<IsarKitchenTimer, IsarKitchenTimer, QAfterSortBy> get _timersQuery =>
       _timers.where().sortByCreatedAt().thenById();
@@ -49,6 +51,17 @@ class IsarKitchenTimerRepository implements KitchenTimerRepository {
   @override
   Future<void> saveSavedTime(SavedTime time) =>
       _isar.writeTxn(() => _savedTimes.putById(KitchenTimerMapper.savedToIsar(time)));
+
+  @override
+  Future<void> deleteSavedTime(String id) => _isar.writeTxn(() => _savedTimes.deleteById(id));
+
+  @override
+  Future<bool> savedTimesSeeded() async =>
+      (await _settings.get(IsarKitchenSettings.singletonId))?.savedTimesSeeded ?? false;
+
+  @override
+  Future<void> markSavedTimesSeeded() =>
+      _isar.writeTxn(() => _settings.put(IsarKitchenSettings()..savedTimesSeeded = true));
 
   static List<KitchenTimer> _timersToDomain(List<IsarKitchenTimer> models) =>
       models.map(KitchenTimerMapper.fromIsar).toList();

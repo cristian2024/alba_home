@@ -3,6 +3,7 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 import 'package:storage_isar/adapter.dart';
 
 import 'isar_kitchen_timer_repository.dart';
+import 'models/isar_kitchen_settings.dart';
 import 'models/isar_kitchen_timer.dart';
 import 'models/isar_saved_time.dart';
 
@@ -17,6 +18,7 @@ class KitchenTimerIsar implements IsarFeature {
   List<CollectionSchema<dynamic>> get schemas => const <CollectionSchema<dynamic>>[
         IsarKitchenTimerSchema,
         IsarSavedTimeSchema,
+        IsarKitchenSettingsSchema,
       ];
 
   @override
