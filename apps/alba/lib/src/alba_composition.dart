@@ -12,10 +12,12 @@ import 'package:core_di/core_di.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kitchen_timer_isar/kitchen_timer_isar.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
+import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 import 'package:storage_isar/storage_isar.dart';
 
 import 'navigation/mode_pager.dart';
@@ -29,7 +31,7 @@ typedef AlbaPluginFactory = HomePlugin Function(ServiceLocator locator, Localiza
 List<DependencyModule> albaAdapters() => const <DependencyModule>[
       // Isar exige todos los esquemas al abrir la base: van los de todos los
       // plugins, también los desactivados.
-      IsarStorage(features: <IsarFeature>[ClockIsar(), AlarmIsar(), BatteryGuardIsar()]),
+      IsarStorage(features: <IsarFeature>[ClockIsar(), AlarmIsar(), BatteryGuardIsar(), KitchenTimerIsar()]),
       AlarmSchedulerModule(),
       AudioPlaybackModule(),
       BatteryReaderModule(),
@@ -39,11 +41,20 @@ List<DependencyModule> albaAdapters() => const <DependencyModule>[
 /// Plugins de Alba, en el orden en que se registran. El primero con pantalla
 /// propia es el inicio: el reloj. La batería va después de la alarma, que
 /// registra la próxima alarma (`NextAlarmQuery`) al iniciarse.
-const List<AlbaPluginFactory> albaPlugins = <AlbaPluginFactory>[_clock, _alarm, _batteryGuard, _ambientSounds];
+const List<AlbaPluginFactory> albaPlugins = <AlbaPluginFactory>[
+  _clock,
+  _alarm,
+  _batteryGuard,
+  _ambientSounds,
+  _kitchenTimer,
+];
 
 /// Los modos que se recorren deslizando (09.1): Sonidos a la izquierda del
-/// reloj. Cocina irá a su derecha.
-const AlbaModes albaModes = AlbaModes(routes: <String>[AmbientSoundsRoutes.base, ClockRoutes.base], home: ClockRoutes.base);
+/// reloj y Cocina a su derecha.
+const AlbaModes albaModes = AlbaModes(
+  routes: <String>[AmbientSoundsRoutes.base, ClockRoutes.base, KitchenRoutes.base],
+  home: ClockRoutes.base,
+);
 
 /// Mantener la hora abre ajustes; mientras no existan (fase 5), la lista de
 /// alarmas.
@@ -72,3 +83,6 @@ HomePlugin _batteryGuard(ServiceLocator locator, LocalizationCoordinator localiz
 
 HomePlugin _ambientSounds(ServiceLocator locator, LocalizationCoordinator localization) =>
     AmbientSoundsPlugin(locator: locator, localization: localization);
+
+HomePlugin _kitchenTimer(ServiceLocator locator, LocalizationCoordinator localization) =>
+    KitchenTimerPlugin(locator: locator, localization: localization);

@@ -25,10 +25,13 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
+import 'package:kitchen_timer_domain/testing.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
+import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 
 /// Los adaptadores en memoria, en lugar de Isar, del paquete `alarm`, de
 /// `just_audio`, de shared_preferences y del lector de batería de Android.
@@ -44,6 +47,7 @@ class _InMemoryAdapters implements DependencyModule {
   final InMemoryBatteryThresholdsRepository thresholds = InMemoryBatteryThresholdsRepository();
   final InMemoryAudioPlayback playback = InMemoryAudioPlayback();
   final InMemorySoundPreferencesRepository sounds = InMemorySoundPreferencesRepository();
+  final InMemoryKitchenTimerRepository kitchen = InMemoryKitchenTimerRepository();
 
   @override
   Future<void> register(ServiceLocator services) async => services
@@ -54,7 +58,8 @@ class _InMemoryAdapters implements DependencyModule {
     ..registerSingleton<BatteryReader>(battery)
     ..registerSingleton<BatteryThresholdsRepository>(thresholds)
     ..registerFactory<AudioPlayback>(() => playback)
-    ..registerSingleton<SoundPreferencesRepository>(sounds);
+    ..registerSingleton<SoundPreferencesRepository>(sounds)
+    ..registerSingleton<KitchenTimerRepository>(kitchen);
 }
 
 /// La alarma de verdad, sin el refresco periódico (en testWidgets queda un
@@ -79,6 +84,10 @@ HomePlugin _batteryGuard(ServiceLocator locator, LocalizationCoordinator localiz
 /// Los sonidos de verdad, sin el tick periódico.
 HomePlugin _ambientSounds(ServiceLocator locator, LocalizationCoordinator localization) =>
     AmbientSoundsPlugin(locator: locator, localization: localization, tickEvery: null);
+
+/// La cocina de verdad, sin el tick periódico.
+HomePlugin _kitchenTimer(ServiceLocator locator, LocalizationCoordinator localization) =>
+    KitchenTimerPlugin(locator: locator, localization: localization, tickEvery: null);
 
 /// Un plugin que falla al iniciar no impide arrancar a los demás.
 class _BrokenPlugin extends HomePlugin {
@@ -109,7 +118,13 @@ void main() {
   /// [hour]:[minute] del 18 de noviembre de 2026 en la zona de la máquina.
   DateTime localTime(int hour, int minute) => DateTime(2026, 11, 18, hour, minute).toUtc();
 
-  Future<void> start(WidgetTester tester, {List<Alarm> alarms = const <Alarm>[], int hour = 12, int minute = 0}) async {
+  Future<void> start(
+    WidgetTester tester, {
+    List<Alarm> alarms = const <Alarm>[],
+    List<KitchenTimer> timers = const <KitchenTimer>[],
+    int hour = 12,
+    int minute = 0,
+  }) async {
     tester.view
       ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight)
       ..devicePixelRatio = 1;
@@ -119,6 +134,9 @@ void main() {
     for (final Alarm alarm in alarms) {
       await adapters.repository.saveAlarm(alarm);
     }
+    for (final KitchenTimer timer in timers) {
+      await adapters.kitchen.saveTimer(timer);
+    }
     environment = await bootstrapAlba(
       languageCode: 'es',
       adapters: <DependencyModule>[adapters],
@@ -127,6 +145,7 @@ void main() {
         _alarm,
         _batteryGuard,
         _ambientSounds,
+        _kitchenTimer,
         (ServiceLocator l, LocalizationCoordinator c) => _BrokenPlugin(),
       ],
       locator: ServiceLocator(),
@@ -146,6 +165,7 @@ void main() {
     await adapters.schedule.close();
     await adapters.battery.close();
     await adapters.thresholds.close();
+    await adapters.kitchen.close();
   });
 
   testWidgets('arranca en el reloj, sin el plugin que falló', (WidgetTester tester) async {
@@ -156,6 +176,7 @@ void main() {
       AlarmPlugin.pluginId,
       BatteryGuardPlugin.pluginId,
       AmbientSoundsPlugin.pluginId,
+      KitchenTimerPlugin.pluginId,
     ]);
     expect(find.text('12:00'), findsOneWidget);
     expect(find.text('miércoles, 18 de noviembre'), findsOneWidget);
@@ -273,7 +294,7 @@ void main() {
     testWidgets('los puntos se ven siempre, tenues, y del todo mientras se desliza', (WidgetTester tester) async {
       await start(tester);
 
-      expect(dots(tester).count, 2);
+      expect(dots(tester).count, 3);
       expect(dots(tester).index, 1);
       expect(dotsOpacity(tester), ModePagerLayout.restingDots);
 
@@ -315,14 +336,61 @@ void main() {
       expect(dots(tester).index, 1);
     });
 
-    testWidgets('a la derecha del reloj no hay modo (aún no está Cocina)', (WidgetTester tester) async {
+    testWidgets('hacia la izquierda abre Cocina, a la derecha del reloj', (WidgetTester tester) async {
       await start(tester);
 
       await tester.fling(find.byType(AppClockTime), const Offset(-300, 0), 1000);
       await settle(tester);
 
+      expect(find.text('Nada en el fuego').hitTestable(), findsOneWidget);
+      expect(dots(tester).index, 2);
+    });
+
+    testWidgets('un temporizador sale como bloque en el reloj y tocarlo abre Cocina', (WidgetTester tester) async {
+      final DateTime now = localTime(12, 0);
+      await start(
+        tester,
+        timers: <KitchenTimer>[
+          KitchenTimer.running(
+            id: 'pasta',
+            name: 'Pasta',
+            duration: const Duration(minutes: 10),
+            endsAt: now.add(const Duration(minutes: 8, seconds: 24)),
+            createdAt: now.subtract(const Duration(minutes: 1, seconds: 36)),
+          ),
+        ],
+      );
+
+      expect(find.text('8:24').hitTestable(), findsOneWidget);
+      await tester.tap(find.text('8:24'));
+      await settle(tester);
+
+      expect(find.text('08:24').hitTestable(), findsOneWidget);
+      expect(dots(tester).index, 2);
+    });
+
+    testWidgets('un temporizador terminado sale a pantalla completa y «Detener» vuelve', (WidgetTester tester) async {
+      final DateTime now = localTime(12, 0);
+      await start(
+        tester,
+        timers: <KitchenTimer>[
+          KitchenTimer.running(
+            id: 'pasta',
+            name: 'Pasta',
+            duration: const Duration(minutes: 10),
+            endsAt: now.subtract(const Duration(seconds: 5)),
+            createdAt: now.subtract(const Duration(minutes: 10, seconds: 5)),
+          ),
+        ],
+      );
+      await settle(tester);
+
+      expect(find.text('Pasta lista'), findsOneWidget);
+      await tester.tap(find.text('Detener'));
+      await settle(tester);
+
+      expect(find.text('Pasta lista'), findsNothing);
       expect(find.text('12:00').hitTestable(), findsOneWidget);
-      expect(dots(tester).index, 1);
     });
 
     testWidgets('el gesto atrás de Android vuelve de Sonidos al reloj', (WidgetTester tester) async {
