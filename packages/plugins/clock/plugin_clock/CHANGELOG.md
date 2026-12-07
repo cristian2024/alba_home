@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 - 2026-12-07
+
+### Añadido
+
+- `ClockPlugin(openRoute:)`: la app puede elegir cómo se abre la ruta de un bloque (por defecto, `push`). Alba la usa para que el bloque de un sonido cambie de modo en vez de apilar Sonidos encima del reloj.
+
 ## 0.1.3 - 2026-12-07
 
 ### Corregido

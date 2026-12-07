@@ -158,6 +158,20 @@ void main() {
       expect(find.text('alarmas'), findsOneWidget);
     });
 
+    testWidgets('la app puede elegir cómo se abre la ruta de un bloque', (WidgetTester tester) async {
+      final List<String> opened = <String>[];
+      harness = Harness(openRoute: (BuildContext context, String route) => opened.add(route));
+      await harness.start();
+      harness.ambient.resolution = AmbientResolution(statuses: <AmbientStatus>[alarmStatus()]);
+      await harness.pump(tester, ClockRoutes.base);
+
+      await tester.tap(find.text('6:30'));
+      await tester.pumpAndSettle();
+
+      expect(opened, <String>['/alarm']);
+      expect(find.text('alarmas'), findsNothing);
+    });
+
     testWidgets('mantener la hora 2 s abre ajustes; antes, la barra se llena (02.7)', (WidgetTester tester) async {
       harness = Harness();
       await harness.start();
@@ -372,7 +386,7 @@ void main() {
       expect(harness.plugin.nameKey, 'clock.name');
       expect(harness.plugin.descriptionKey, 'clock.description');
       expect(harness.plugin.icon, AppIcons.sun.iconData);
-      expect(harness.plugin.version, '0.1.3');
+      expect(harness.plugin.version, '0.1.4');
       expect(harness.plugin.entryRoute, ClockRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(2));

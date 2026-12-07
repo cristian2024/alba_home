@@ -8,7 +8,7 @@ La app registra en el `ServiceLocator`:
 - `NightScheduleRepository`, con `ClockIsar`;
 - opcionalmente `Clock`, `WallClock` (de `wall_clock`), `CurrentPhotoQuery` (las fotos) y un `AmbientFeed` (los bloques y avisos de todos los plugins, que implementa la app).
 
-Después crea `ClockPlugin(locator: …, settingsRoute: …)`, llama a `initialize()` y añade `plugin.routes` a su `GoRouter`. Mantener la hora 2 s abre `settingsRoute`.
+Después crea `ClockPlugin(locator: …, settingsRoute: …)`, llama a `initialize()` y añade `plugin.routes` a su `GoRouter`. Mantener la hora 2 s abre `settingsRoute`. Tocar un bloque abre su ruta con `push`, o con `openRoute` si la app lo pasa (Alba cambia de modo con `go`).
 
 ## Qué publica
 
