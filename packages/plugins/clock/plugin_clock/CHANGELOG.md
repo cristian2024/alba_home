@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.3 - 2026-12-07
+
+### Corregido
+
+- Al mantener la hora, el halo de 612 de Penpot entraba en la zona de los bloques y tocaba una alarma ancha («20:02»). Con bloques, ahora se estrecha para dejar 8 libres junto a ellos (575 en el ancho de Penpot) y sigue rodeando la hora.
+
 ## 0.1.2 - 2026-12-05
 
 ### Corregido

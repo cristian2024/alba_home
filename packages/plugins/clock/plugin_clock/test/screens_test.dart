@@ -240,6 +240,39 @@ void main() {
       await tester.pump();
     });
 
+    testWidgets('al mantener la hora, el halo no entra en los bloques', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      harness.ambient.resolution = AmbientResolution(statuses: <AmbientStatus>[alarmStatus(time: '20:02')]);
+      await harness.pump(tester, ClockRoutes.base);
+
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final Rect halo = tester.getRect(find.byWidgetPredicate((Widget widget) => widget.runtimeType.toString() == '_Halo'));
+      final Rect block = tester.getRect(find.byType(AppStatusBlock));
+      final Rect time = tester.getRect(find.text('07:41'));
+      expect(halo.left - block.right, AppSpacing.s200);
+      expect(halo.left, lessThanOrEqualTo(time.left));
+      expect(halo.right, greaterThanOrEqualTo(time.right));
+      await gesture.up();
+      await tester.pump();
+    });
+
+    testWidgets('sin bloques, el halo mide lo de Penpot', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      await harness.pump(tester, ClockRoutes.base);
+
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 500));
+      final Rect halo = tester.getRect(find.byWidgetPredicate((Widget widget) => widget.runtimeType.toString() == '_Halo'));
+      expect(halo.width, 612);
+      await gesture.up();
+      await tester.pump();
+    });
+
     testWidgets('sobre foto el banner es de foto; sin foto, según su urgencia', (WidgetTester tester) async {
       harness = Harness();
       await harness.start();
@@ -339,7 +372,7 @@ void main() {
       expect(harness.plugin.nameKey, 'clock.name');
       expect(harness.plugin.descriptionKey, 'clock.description');
       expect(harness.plugin.icon, AppIcons.sun.iconData);
-      expect(harness.plugin.version, '0.1.2');
+      expect(harness.plugin.version, '0.1.3');
       expect(harness.plugin.entryRoute, ClockRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(2));

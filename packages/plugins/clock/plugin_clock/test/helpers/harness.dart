@@ -131,13 +131,13 @@ class Harness {
 }
 
 /// El bloque de la próxima alarma, como lo publica la alarma.
-AmbientStatus alarmStatus() => AmbientStatus(
+AmbientStatus alarmStatus({String time = '6:30'}) => AmbientStatus(
       id: 'alarm.next',
       sourceId: 'alarm',
       icon: AppIcons.alarm.iconData,
-      label: '6:30',
+      label: time,
       detail: 'Alarma',
-      semanticLabel: 'Próxima alarma a las 6:30',
+      semanticLabel: 'Próxima alarma a las $time',
       priority: 10,
       route: '/alarm',
     );

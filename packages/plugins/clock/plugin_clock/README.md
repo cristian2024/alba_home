@@ -19,7 +19,7 @@ Después crea `ClockPlugin(locator: …, settingsRoute: …)`, llama a `initiali
 
 | Ruta | Pantallas | Qué es |
 | :--- | :--- | :--- |
-| `/clock` | 02.1 a 02.9 | El reloj: foto con su degradado (o fondo liso sin fotos), fecha, hora, hasta dos bloques (los normales a la izquierda y los de aviso a la derecha) y el banner que gane. Se funde a negro antes de la noche y va en negro y ámbar de noche. Mantener la hora abre ajustes; un toque corto muestra la pista |
+| `/clock` | 02.1 a 02.9 | El reloj: foto con su degradado (o fondo liso sin fotos), fecha, hora, hasta dos bloques (los normales a la izquierda y los de aviso a la derecha) y el banner que gane. Se funde a negro antes de la noche y va en negro y ámbar de noche. Mantener la hora abre ajustes, con un halo que con bloques se estrecha para no tocarlos; un toque corto muestra la pista |
 | `/clock/night-schedule` | 08.2 | Horario de noche, con ruedas; se guarda al girar |
 
 El degradado sobre la foto sigue el 72 % del diseño y sube si una foto lo pidiera para que la hora se lea a 7:1 (`PhotoScrim` de `clock_domain`, con la luminancia de la mitad inferior de la foto).

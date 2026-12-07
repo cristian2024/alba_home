@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:clock_domain/clock_domain.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -25,6 +26,10 @@ abstract final class ClockLayout {
   static const double clockHeight = 205;
   static const double haloTop = 198;
   static const double haloWidth = 612;
+
+  /// Lo que el halo deja libre junto a los bloques: con una alarma ancha
+  /// («20:02») el de 612 de Penpot llegaba a tocar sus cifras.
+  static const double haloBlockGap = AppSpacing.s200;
   static const double haloHeight = 189;
   static const double blockTop = 267;
   static const double blockSide = 10;
@@ -179,6 +184,12 @@ class _ClockFace extends StatelessWidget {
         // una pantalla más baja que 411 suben, y en una más alta bajan.
         final double shift = constraints.maxHeight - AppLayout.screenHeight;
         final double topInset = MediaQuery.paddingOf(context).top;
+        final double haloWidth = statuses.isEmpty
+            ? ClockLayout.haloWidth
+            : math.min(
+                ClockLayout.haloWidth,
+                width - 2 * (ClockLayout.blockSide + ClockLayout.blockWidth + ClockLayout.haloBlockGap),
+              );
         return Stack(
           children: <Widget>[
             Positioned.fill(child: _Background(photo: photo, phase: phase, scrimOpacity: state.scrimOpacity)),
@@ -197,9 +208,9 @@ class _ClockFace extends StatelessWidget {
               ),
             if (holding)
               Positioned(
-                left: (width - ClockLayout.haloWidth) / 2,
+                left: (width - haloWidth) / 2,
                 top: ClockLayout.haloTop + shift,
-                width: ClockLayout.haloWidth,
+                width: haloWidth,
                 height: ClockLayout.haloHeight,
                 child: _Halo(tone: tone),
               ),
