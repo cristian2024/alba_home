@@ -130,8 +130,20 @@ class ClockCubit extends Cubit<ClockState> {
     );
   }
 
-  void _onAmbient(AmbientResolution resolution) =>
-      _emit(state.copyWith(statuses: resolution.statuses.take(2).toList(), banner: () => resolution.banner));
+  void _onAmbient(AmbientResolution resolution) => _emit(
+        state.copyWith(statuses: arrangeStatuses(resolution.statuses.take(2).toList()), banner: () => resolution.banner),
+      );
+
+  /// El orden en pantalla de los bloques que se ven (el primero a la
+  /// izquierda), como en Penpot: los normales a la izquierda y los de aviso o
+  /// urgentes a la derecha (02.6, 07.2, 07.4); entre iguales, por prioridad
+  /// (02.4, 07.5). Un bloque solo va a la izquierda.
+  static List<AmbientStatus> arrangeStatuses(List<AmbientStatus> statuses) => <AmbientStatus>[
+        for (final AmbientStatus status in statuses)
+          if (status.urgency == AmbientUrgency.normal) status,
+        for (final AmbientStatus status in statuses)
+          if (status.urgency != AmbientUrgency.normal) status,
+      ];
 
   void _emit(ClockState next) {
     if (!isClosed) {
