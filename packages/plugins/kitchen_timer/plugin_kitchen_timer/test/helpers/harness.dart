@@ -86,11 +86,21 @@ class Harness {
     await events.dispose();
   }
 
-  /// Monta las rutas del plugin a 891 × 411, empezando en [location].
-  Future<GoRouter> pump(WidgetTester tester, String location, {ThemeData? theme, AppTone? tone}) async {
+  /// Monta las rutas del plugin a [size] (891 × 411, el de Penpot),
+  /// empezando en [location]. [topInset] es la barra de estado.
+  Future<GoRouter> pump(
+    WidgetTester tester,
+    String location, {
+    ThemeData? theme,
+    AppTone? tone,
+    Size size = const Size(AppLayout.screenWidth, AppLayout.screenHeight),
+    double topInset = 0,
+  }) async {
     tester.view
-      ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight)
-      ..devicePixelRatio = 1;
+      ..physicalSize = size
+      ..devicePixelRatio = 1
+      ..padding = FakeViewPadding(top: topInset)
+      ..viewPadding = FakeViewPadding(top: topInset);
     addTearDown(tester.view.reset);
     final GoRouter router = GoRouter(
       initialLocation: location,

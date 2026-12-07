@@ -49,7 +49,7 @@ class _FinishedScreenState extends State<FinishedScreen> {
             _closeWhenInFront(context);
             return const Scaffold(body: SizedBox.shrink());
           }
-          return Scaffold(body: FinishedView(state: state, wallClock: widget.wallClock));
+          return Scaffold(body: SafeArea(child: FinishedView(state: state, wallClock: widget.wallClock)));
         },
       );
 }
@@ -135,7 +135,8 @@ class _ManyFinished extends StatelessWidget {
                   child: Row(
                     children: <Widget>[
                       ...cards.expand((Widget card) => <Widget>[card, const SizedBox(width: AppSpacing.s400)]).take(3),
-                      const SizedBox(width: buttonGap),
+                      // En una pantalla más estrecha que la de Penpot, se recorta.
+                      const Flexible(child: SizedBox(width: buttonGap)),
                       AppButton(label: finishedStrings.stopTwo, icon: AppIcons.x, onPressed: cubit.dismissAll),
                     ],
                   ),

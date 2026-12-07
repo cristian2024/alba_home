@@ -10,4 +10,5 @@
   - Terminados (05.5 y 05.6) a pantalla completa, también de noche.
   - Una alarma de `core_alarm_scheduler` por temporizador, para que suene aunque la app muera, y sonido de reserva con `core_audio`.
   - Bloques para el reloj y aviso a pantalla completa con prioridad 2; `ActiveTimersQuery` y `TimerFinished`.
+  - Cabe en el espacio útil del teléfono: respeta la barra de estado, deja libres los puntos de los modos y, si falta sitio, recorta huecos antes que fichas o botones.
 - Textos en español e inglés y `example/` con cada situación de Penpot.

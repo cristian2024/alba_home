@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -27,6 +28,15 @@ class NewTimerScreen extends StatelessWidget {
 
   /// Ancho de la columna del nombre y los tiempos guardados.
   static const double sideWidth = 443;
+
+  /// Entre las ruedas y esa columna. En una pantalla más estrecha que la de
+  /// Penpot se recorta hasta [minSideGap] antes que la columna, para que las
+  /// cuatro fichas sigan cabiendo en dos filas.
+  static const double sideGap = AppSpacing.s600;
+  static const double minSideGap = AppSpacing.s200;
+
+  /// Las dos ruedas y los dos puntos entre ellas.
+  static const double wheelsWidth = 2 * AppWheelPicker.width + AppSpacing.s800;
 
   static final List<String> _seconds = <String>[
     for (int value = 0; value < 60; value++) value < 10 ? '0$value' : '$value',
@@ -62,107 +72,115 @@ class NewTimerScreen extends StatelessWidget {
         return Scaffold(
           // Debajo de 05.4, con el teclado fuera: que no se encoja.
           resizeToAvoidBottomInset: false,
-          body: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              KitchenHeader(
-                title: screenStrings.title,
-                closeLabel: screenStrings.close,
-                onClose: onClose,
-                action: AppButton(
-                  label: screenStrings.start,
-                  icon: AppIcons.play,
-                  onPressed: state.canStart ? () => unawaited(_start(context)) : null,
+          body: SafeArea(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                KitchenHeader(
+                  title: screenStrings.title,
+                  closeLabel: screenStrings.close,
+                  onClose: onClose,
+                  action: AppButton(
+                    label: screenStrings.start,
+                    icon: AppIcons.play,
+                    onPressed: state.canStart ? () => unawaited(_start(context)) : null,
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(left: AppSpacing.s1000, top: AppSpacing.s200),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    _Wheel(
-                      unit: screenStrings.minutes,
-                      unitStyle: unitStyle,
-                      child: AppWheelPicker(
-                        values: _minutes,
-                        selectedIndex: state.minutes,
-                        onChanged: cubit.setMinutes,
-                        semanticLabel: screenStrings.minutesWheel,
-                        tone: tone,
-                        loop: true,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 100),
-                      child: SizedBox(
-                        width: AppSpacing.s800,
-                        child: ExcludeSemantics(
-                          child: Text(
-                            ':',
-                            textAlign: TextAlign.center,
-                            style: AppTypography.clockMedium.copyWith(color: theme.textPrimary),
-                          ),
-                        ),
-                      ),
-                    ),
-                    _Wheel(
-                      unit: screenStrings.seconds,
-                      unitStyle: unitStyle,
-                      child: AppWheelPicker(
-                        values: _seconds,
-                        selectedIndex: state.seconds,
-                        onChanged: cubit.setSeconds,
-                        semanticLabel: screenStrings.secondsWheel,
-                        tone: tone,
-                        loop: true,
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.s600),
-                    SizedBox(
-                      width: sideWidth,
-                      child: Padding(
-                        padding: const EdgeInsets.only(top: AppSpacing.s100),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: <Widget>[
-                            AppSettingsField(
-                              label: screenStrings.name,
-                              value: state.name.isEmpty ? screenStrings.noName : state.name,
-                              onTap: () => unawaited(_editName(context)),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(AppSpacing.s1000, AppSpacing.s200, AppSpacing.s800, 0),
+                  child: LayoutBuilder(
+                    builder: (BuildContext context, BoxConstraints constraints) {
+                      final double spare = constraints.maxWidth - wheelsWidth;
+                      final double side = math.min(sideWidth, spare - minSideGap);
+                      return Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          _Wheel(
+                            unit: screenStrings.minutes,
+                            unitStyle: unitStyle,
+                            child: AppWheelPicker(
+                              values: _minutes,
+                              selectedIndex: state.minutes,
+                              onChanged: cubit.setMinutes,
+                              semanticLabel: screenStrings.minutesWheel,
+                              tone: tone,
+                              loop: true,
                             ),
-                            const SizedBox(height: AppSpacing.s500),
-                            Text(screenStrings.savedTimes, style: unitStyle),
-                            const SizedBox(height: AppSpacing.s200),
-                            SizedBox(
-                              width: sideWidth,
-                              child: KitchenChipRows(
-                                perRow: KitchenChipRowsLimits.perRow,
-                                maxRows: KitchenChipRowsLimits.maxRows,
-                                spacing: AppSpacing.s400,
-                                runSpacing: AppSpacing.s400,
+                          ),
+                          Padding(
+                            padding: const EdgeInsets.only(top: 100),
+                            child: SizedBox(
+                              width: AppSpacing.s800,
+                              child: ExcludeSemantics(
+                                child: Text(
+                                  ':',
+                                  textAlign: TextAlign.center,
+                                  style: AppTypography.clockMedium.copyWith(color: theme.textPrimary),
+                                ),
+                              ),
+                            ),
+                          ),
+                          _Wheel(
+                            unit: screenStrings.seconds,
+                            unitStyle: unitStyle,
+                            child: AppWheelPicker(
+                              values: _seconds,
+                              selectedIndex: state.seconds,
+                              onChanged: cubit.setSeconds,
+                              semanticLabel: screenStrings.secondsWheel,
+                              tone: tone,
+                              loop: true,
+                            ),
+                          ),
+                          SizedBox(width: math.min(sideGap, spare - side)),
+                          SizedBox(
+                            width: side,
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: AppSpacing.s100),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
-                                  for (final SavedTime time in state.savedTimes.take(maxChips))
-                                    AppSavedChip(
-                                      label: time.name,
-                                      duration: KitchenFormat.duration(time.duration),
-                                      selected: state.isSelected(time),
-                                      semanticLabel: screenStrings.savedSemantic(
-                                        name: time.name,
-                                        duration: KitchenFormat.duration(time.duration),
-                                      ),
-                                      onTap: () => cubit.choose(time),
+                                  AppSettingsField(
+                                    label: screenStrings.name,
+                                    value: state.name.isEmpty ? screenStrings.noName : state.name,
+                                    onTap: () => unawaited(_editName(context)),
+                                  ),
+                                  const SizedBox(height: AppSpacing.s500),
+                                  Text(screenStrings.savedTimes, style: unitStyle),
+                                  const SizedBox(height: AppSpacing.s200),
+                                  SizedBox(
+                                    width: side,
+                                    child: KitchenChipRows(
+                                      perRow: KitchenChipRowsLimits.perRow,
+                                      maxRows: KitchenChipRowsLimits.maxRows,
+                                      spacing: AppSpacing.s400,
+                                      runSpacing: AppSpacing.s400,
+                                      children: <Widget>[
+                                        for (final SavedTime time in state.savedTimes.take(maxChips))
+                                          AppSavedChip(
+                                            label: time.name,
+                                            duration: KitchenFormat.duration(time.duration),
+                                            selected: state.isSelected(time),
+                                            semanticLabel: screenStrings.savedSemantic(
+                                              name: time.name,
+                                              duration: KitchenFormat.duration(time.duration),
+                                            ),
+                                            onTap: () => cubit.choose(time),
+                                          ),
+                                      ],
                                     ),
+                                  ),
                                 ],
                               ),
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                          ),
+                        ],
+                      );
+                    },
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         );
       },

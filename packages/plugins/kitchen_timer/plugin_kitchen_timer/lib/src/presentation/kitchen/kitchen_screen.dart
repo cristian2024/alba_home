@@ -8,6 +8,7 @@ import '../../i18n/strings.g.dart';
 import '../common/kitchen_chip_rows.dart';
 import '../common/kitchen_format.dart';
 import '../common/kitchen_header.dart';
+import '../common/kitchen_layout.dart';
 import '../common/kitchen_timer_card.dart';
 import '../finished/finished_screen.dart';
 import 'kitchen_cubit.dart';
@@ -35,7 +36,7 @@ class KitchenScreen extends StatelessWidget {
           } else {
             body = _TimerCards(state: state, cards: cards, onCreate: onCreate);
           }
-          return Scaffold(body: body);
+          return Scaffold(body: SafeArea(child: body));
         },
       );
 }
@@ -46,6 +47,10 @@ class _EmptyKitchen extends StatelessWidget {
 
   /// Caben dos filas de fichas.
   static const int maxChips = 4;
+
+  /// Encima y debajo de «Nada en el fuego», como en Penpot. Si falta alto
+  /// (la barra de estado), se recortan para no tapar los puntos de los modos.
+  static const double emptyGap = 28;
 
   final List<SavedTime> savedTimes;
   final VoidCallback onCreate;
@@ -61,7 +66,7 @@ class _EmptyKitchen extends StatelessWidget {
           title: strings.title,
           action: AppButton(label: strings.otherTime, icon: AppIcons.plus, onPressed: onCreate),
         ),
-        const SizedBox(height: 28),
+        const Flexible(child: SizedBox(height: emptyGap)),
         Text(
           strings.empty.title,
           textAlign: TextAlign.center,
@@ -73,9 +78,9 @@ class _EmptyKitchen extends StatelessWidget {
           textAlign: TextAlign.center,
           style: AppTypography.bodyLarge.copyWith(color: theme.textSecondary),
         ),
-        const SizedBox(height: 28),
-        SizedBox(
-          width: AppLayout.screenWidth - 2 * AppSpacing.s800,
+        const Flexible(child: SizedBox(height: emptyGap)),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s800),
           child: KitchenChipRows(
             perRow: KitchenChipRowsLimits.perRow,
             maxRows: KitchenChipRowsLimits.maxRows,
@@ -92,6 +97,7 @@ class _EmptyKitchen extends StatelessWidget {
             ],
           ),
         ),
+        const SizedBox(height: KitchenLayout.modeDotsClearance),
       ],
     );
   }
@@ -107,6 +113,10 @@ class _SingleTimer extends StatelessWidget {
   /// Separación entre pausa y detener: la × queda aparte para no pulsarla sin
   /// querer.
   static const double stopGap = 48;
+
+  /// Entre la barra y los botones. Como los demás huecos, se recorta si falta
+  /// alto.
+  static const double buttonsGap = 31;
 
   final KitchenTimer timer;
   final DateTime now;
@@ -132,16 +142,16 @@ class _SingleTimer extends StatelessWidget {
             onPressed: onCreate,
           ),
         ),
-        const SizedBox(height: AppSpacing.s200),
+        const Flexible(child: SizedBox(height: AppSpacing.s200)),
         AppClockTime(
           KitchenFormat.countdown(remaining),
           size: AppClockSize.large,
           dimmed: paused,
           semanticLabel: KitchenFormat.spoken(remaining),
         ),
-        const SizedBox(height: AppSpacing.s600),
+        const Flexible(child: SizedBox(height: AppSpacing.s600)),
         KitchenProgressTrack(progress: timer.progress(now), active: !paused, width: trackWidth),
-        const SizedBox(height: 31),
+        const Flexible(child: SizedBox(height: buttonsGap)),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
@@ -168,6 +178,7 @@ class _SingleTimer extends StatelessWidget {
             ),
           ],
         ),
+        const SizedBox(height: KitchenLayout.modeDotsClearance),
       ],
     );
   }

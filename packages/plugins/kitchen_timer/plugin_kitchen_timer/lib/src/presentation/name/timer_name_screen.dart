@@ -47,55 +47,57 @@ class _TimerNameScreenState extends State<TimerNameScreen> {
     return Scaffold(
       // El teclado tapa la parte de abajo, que está vacía: nada se mueve.
       resizeToAvoidBottomInset: false,
-      body: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: <Widget>[
-          KitchenHeader(
-            title: screenStrings.title,
-            closeLabel: screenStrings.close,
-            onClose: () => widget.onDone(null),
-            action: AppButton(label: screenStrings.done, icon: AppIcons.check, onPressed: _done),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s300, AppSpacing.s800, 0),
-            child: Container(
-              height: 56,
-              padding: const EdgeInsets.symmetric(horizontal: 19),
-              alignment: Alignment.centerLeft,
-              decoration: BoxDecoration(
-                color: theme.bgSurfaceRaised,
-                borderRadius: BorderRadius.circular(AppRadii.large),
-                border: Border.all(color: theme.borderFocus, width: AppSizes.strokeThin),
-              ),
-              child: Semantics(
-                label: screenStrings.field,
-                textField: true,
-                child: TextField(
-                  controller: _controller,
-                  autofocus: true,
-                  maxLength: TimerNameScreen.maxLength,
-                  textCapitalization: TextCapitalization.sentences,
-                  textInputAction: TextInputAction.done,
-                  onSubmitted: (String _) => _done(),
-                  cursorColor: theme.borderFocus,
-                  style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
-                  decoration: const InputDecoration.collapsed(hintText: '').copyWith(counterText: ''),
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: <Widget>[
+            KitchenHeader(
+              title: screenStrings.title,
+              closeLabel: screenStrings.close,
+              onClose: () => widget.onDone(null),
+              action: AppButton(label: screenStrings.done, icon: AppIcons.check, onPressed: _done),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s300, AppSpacing.s800, 0),
+              child: Container(
+                height: 56,
+                padding: const EdgeInsets.symmetric(horizontal: 19),
+                alignment: Alignment.centerLeft,
+                decoration: BoxDecoration(
+                  color: theme.bgSurfaceRaised,
+                  borderRadius: BorderRadius.circular(AppRadii.large),
+                  border: Border.all(color: theme.borderFocus, width: AppSizes.strokeThin),
+                ),
+                child: Semantics(
+                  label: screenStrings.field,
+                  textField: true,
+                  child: TextField(
+                    controller: _controller,
+                    autofocus: true,
+                    maxLength: TimerNameScreen.maxLength,
+                    textCapitalization: TextCapitalization.sentences,
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (String _) => _done(),
+                    cursorColor: theme.borderFocus,
+                    style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
+                    decoration: const InputDecoration.collapsed(hintText: '').copyWith(counterText: ''),
+                  ),
                 ),
               ),
             ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s200, AppSpacing.s800, 0),
-            child: Wrap(
-              spacing: AppSpacing.s300,
-              runSpacing: AppSpacing.s300,
-              children: <Widget>[
-                for (final String name in KitchenFormat.nameSuggestions)
-                  AppSavedChip(label: name, duration: '', onTap: () => _suggest(name)),
-              ],
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s200, AppSpacing.s800, 0),
+              child: Wrap(
+                spacing: AppSpacing.s300,
+                runSpacing: AppSpacing.s300,
+                children: <Widget>[
+                  for (final String name in KitchenFormat.nameSuggestions)
+                    AppSavedChip(label: name, duration: '', onTap: () => _suggest(name)),
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
