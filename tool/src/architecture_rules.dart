@@ -55,8 +55,9 @@ final RegExp _storageEnginePackage =
 const Set<String> externalAdapterPackages = <String>{'storage_isar'};
 
 /// Sufijo de un adaptador de funcionalidad (`<funcionalidad>_<motor>`, p. ej.
-/// `item_tracker_isar`).
-final RegExp _featureAdapterName = RegExp(r'_(isar|sqflite|sqlite|drift|hive|objectbox|realm|sembast)$');
+/// `item_tracker_isar` o `ambient_sounds_shared_preferences`).
+final RegExp _featureAdapterName =
+    RegExp(r'_(isar|sqflite|sqlite|drift|hive|objectbox|realm|sembast|shared_preferences)$');
 
 enum _Role {
   /// App o app de ejemplo: compone paquetes y elige adaptadores.
