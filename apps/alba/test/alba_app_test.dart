@@ -3,10 +3,14 @@ import 'package:alarm_domain/testing.dart';
 import 'package:alba/src/alba_app.dart';
 import 'package:alba/src/alba_bootstrap.dart';
 import 'package:alba/src/alba_composition.dart';
+import 'package:battery_guard_domain/battery_guard_domain.dart';
+import 'package:battery_guard_domain/testing.dart';
 import 'package:clock_domain/clock_domain.dart';
 import 'package:clock_domain/testing.dart';
 import 'package:core_alarm_scheduler/core_alarm_scheduler.dart';
 import 'package:core_alarm_scheduler/testing.dart';
+import 'package:core_battery/core_battery.dart';
+import 'package:core_battery/testing.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:core_contracts/testing.dart';
 import 'package:core_di/core_di.dart';
@@ -17,22 +21,30 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
+import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
 
-/// Los adaptadores en memoria, en lugar de Isar y del paquete `alarm`.
+/// Los adaptadores en memoria, en lugar de Isar, del paquete `alarm` y del
+/// lector de batería de Android.
 class _InMemoryAdapters implements DependencyModule {
   _InMemoryAdapters(Clock clock) : scheduler = InMemoryAlarmScheduler(clock: clock);
 
   final InMemoryAlarmRepository repository = InMemoryAlarmRepository();
   final InMemoryAlarmScheduler scheduler;
   final InMemoryNightScheduleRepository schedule = InMemoryNightScheduleRepository();
+  final InMemoryBatteryReader battery = InMemoryBatteryReader(
+    initial: const BatteryStatus(level: 64, state: BatteryChargeState.discharging, temperatureCelsius: 30),
+  );
+  final InMemoryBatteryThresholdsRepository thresholds = InMemoryBatteryThresholdsRepository();
 
   @override
   Future<void> register(ServiceLocator services) async => services
     ..registerSingleton<PluginPreferenceRepository>(InMemoryPluginPreferenceRepository())
     ..registerSingleton<AlarmRepository>(repository)
     ..registerSingleton<AlarmScheduler>(scheduler)
-    ..registerSingleton<NightScheduleRepository>(schedule);
+    ..registerSingleton<NightScheduleRepository>(schedule)
+    ..registerSingleton<BatteryReader>(battery)
+    ..registerSingleton<BatteryThresholdsRepository>(thresholds);
 }
 
 /// La alarma de verdad, sin el refresco periódico (en testWidgets queda un
@@ -48,6 +60,10 @@ HomePlugin _clock(ServiceLocator locator, LocalizationCoordinator localization) 
       refreshEvery: null,
       tick: null,
     );
+
+/// La batería de verdad, sin el refresco periódico.
+HomePlugin _batteryGuard(ServiceLocator locator, LocalizationCoordinator localization) =>
+    BatteryGuardPlugin(locator: locator, localization: localization, refreshEvery: null);
 
 /// Un plugin que falla al iniciar no impide arrancar a los demás.
 class _BrokenPlugin extends HomePlugin {
@@ -91,7 +107,12 @@ void main() {
     environment = await bootstrapAlba(
       languageCode: 'es',
       adapters: <DependencyModule>[adapters],
-      plugins: <AlbaPluginFactory>[_clock, _alarm, (ServiceLocator l, LocalizationCoordinator c) => _BrokenPlugin()],
+      plugins: <AlbaPluginFactory>[
+        _clock,
+        _alarm,
+        _batteryGuard,
+        (ServiceLocator l, LocalizationCoordinator c) => _BrokenPlugin(),
+      ],
       locator: ServiceLocator(),
       localization: LocalizationCoordinator(),
       clock: clock,
@@ -107,12 +128,18 @@ void main() {
     await adapters.repository.close();
     await adapters.scheduler.close();
     await adapters.schedule.close();
+    await adapters.battery.close();
+    await adapters.thresholds.close();
   });
 
   testWidgets('arranca en el reloj, sin el plugin que falló', (WidgetTester tester) async {
     await start(tester);
 
-    expect(environment.plugins.map((HomePlugin plugin) => plugin.id), <String>[ClockPlugin.pluginId, AlarmPlugin.pluginId]);
+    expect(environment.plugins.map((HomePlugin plugin) => plugin.id), <String>[
+      ClockPlugin.pluginId,
+      AlarmPlugin.pluginId,
+      BatteryGuardPlugin.pluginId,
+    ]);
     expect(find.text('12:00'), findsOneWidget);
     expect(find.text('miércoles, 18 de noviembre'), findsOneWidget);
   });
@@ -171,5 +198,41 @@ void main() {
     }
 
     expect(find.text('Wednesday, November 18'), findsOneWidget);
+  });
+
+  testWidgets('la batería baja sale como banner y bloque en el reloj', (WidgetTester tester) async {
+    await start(tester);
+
+    adapters.battery.set(const BatteryStatus(level: 18, state: BatteryChargeState.discharging, temperatureCelsius: 30));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump();
+    }
+
+    expect(find.text('Batería baja · 18 %'), findsOneWidget);
+    expect(find.text('18 %'), findsOneWidget);
+    await tester.tap(find.text('Entendido'));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump();
+    }
+    expect(find.text('Batería baja · 18 %'), findsNothing);
+    expect(find.text('18 %'), findsOneWidget);
+  });
+
+  testWidgets('la batería crítica abre su pantalla y «Entendido» vuelve al reloj', (WidgetTester tester) async {
+    await start(tester);
+
+    adapters.battery.set(const BatteryStatus(level: 5, state: BatteryChargeState.discharging, temperatureCelsius: 30));
+    for (int i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Batería crítica · 5 %'), findsOneWidget);
+
+    await tester.tap(find.text('Entendido'));
+    for (int i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('12:00'), findsOneWidget);
   });
 }
