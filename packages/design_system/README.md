@@ -54,7 +54,7 @@ Los estados y avisos reciben además `AppUrgency`: `normal`, `warning` (ocre) o 
 | `AppAlarmRow` | `Alarm/Row/*` | Fila de 96 con hora, nombre, días e interruptor. La fila y el interruptor son controles separados para TalkBack. Con `blocked`, detalle en rojo y escudo (03.7). |
 | `AppSwitch` | `Settings/Switch/*` | Interruptor de 72 × 48. |
 | `AppDayToggle` | `Day/Toggle/*` | Día de la semana, círculo de 64. |
-| `AppSettingsRow`, `AppSettingsField` | `Settings/Row/*` | Fila de 80 con *chevron*, valor o interruptor; `attention` en ocre; campo de 72. |
+| `AppSettingsRow`, `AppSettingsField` | `Settings/Row/*` | Fila de 80 con *chevron*, valor, interruptor o control propio (`trailing`); `attention` en ocre; campo de 72. |
 | `AppStepper` | `Settings/Stepper` | Botones − y + de 48 alrededor de un valor. |
 | `AppWheelPicker` | `Wheel/Picker/*` | Rueda de números sin teclado (opcionalmente en bucle). Se ajusta con subir y bajar en TalkBack. |
 | `AppSoundTile` | `Sound/Tile/*` | Sonido de 196 × 156, seleccionado o no, también de noche. |
