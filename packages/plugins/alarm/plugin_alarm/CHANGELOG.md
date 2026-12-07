@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 - 2026-12-07
+
+### Corregido
+
+- Al sincronizar se cancelaba todo lo programado que no fuera una alarma, también las alarmas de otros plugins que comparten el `AlarmScheduler` (los temporizadores de cocina). Ahora solo cancela ids sin espacio de nombres: los de otros plugins (`kitchen_timer:…`) se quedan.
+
 ## 0.1.3 - 2026-12-02
 
 ### Añadido

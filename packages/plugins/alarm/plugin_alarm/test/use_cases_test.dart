@@ -183,6 +183,22 @@ void main() {
       expect(await world.scheduler.scheduled(), isEmpty);
     });
 
+    test('no cancela lo que programan otros plugins con su espacio de nombres', () async {
+      await world.scheduler.schedule(
+        ScheduledAlarm(id: 'kitchen_timer:pasta', at: local(19, 8), title: 'Pasta lista', soundAsset: 'x.wav'),
+      );
+      await world.scheduler.schedule(
+        ScheduledAlarm(id: 'huerfana', at: local(19, 8), title: 'x', soundAsset: 'x.wav'),
+      );
+
+      await world.sync();
+
+      expect(
+        (await world.scheduler.scheduled()).map((ScheduledAlarm alarm) => alarm.id),
+        <String>['kitchen_timer:pasta'],
+      );
+    });
+
     test('no toca la alarma que suena y programa la pospuesta a su hora', () async {
       final Alarm alarm = await world.create(AlarmDraft(time: AlarmTime(23, 30)));
       world.clock.advance(const Duration(minutes: 13));

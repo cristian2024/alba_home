@@ -8,6 +8,15 @@ import '../alarm_sound.dart';
 /// traducidos. Los pone la capa de presentación.
 typedef AlarmNotificationTexts = ({String title, String? body}) Function(Alarm alarm);
 
+/// Qué programado es de la alarma. El `AlarmScheduler` es de toda la app:
+/// otros plugins programan con su espacio de nombres delante del id
+/// (`kitchen_timer:…`). Las alarmas usan su UUID, sin `:`.
+abstract final class AlarmScheduleIds {
+  static const String namespaceSeparator = ':';
+
+  static bool isOwn(String scheduledId) => !scheduledId.contains(namespaceSeparator);
+}
+
 /// Pone lo programado en Android de acuerdo con lo guardado: cada alarma
 /// activa en su próxima hora (o en la de su posposición) y las desactivadas,
 /// canceladas. No toca la alarma que está sonando, aunque aún no tenga sesión
@@ -16,6 +25,9 @@ typedef AlarmNotificationTexts = ({String title, String? body}) Function(Alarm a
 /// Una alarma sin repetición se programa una vez y guarda ese instante
 /// (`Alarm.onceAt`). Si al sincronizar ya pasó, sonó con la app cerrada (o se
 /// perdió con el teléfono apagado) y queda desactivada, como al apagarla.
+///
+/// Lo programado por otros plugins (ids con espacio de nombres, ver
+/// [AlarmScheduleIds]) no se toca.
 ///
 /// Se ejecuta al arrancar y tras cada cambio. Es idempotente.
 class SyncAlarmSchedule {
@@ -79,9 +91,10 @@ class SyncAlarmSchedule {
       await _scheduleAt(alarm, next, now);
     }
 
-    // Lo programado que ya no corresponde a ninguna alarma guardada.
+    // Lo programado que ya no corresponde a ninguna alarma guardada; lo de
+    // otros plugins se queda.
     for (final ScheduledAlarm scheduled in await _scheduler.scheduled()) {
-      if (!known.contains(scheduled.id)) {
+      if (AlarmScheduleIds.isOwn(scheduled.id) && !known.contains(scheduled.id)) {
         await _scheduler.cancel(scheduled.id);
       }
     }
