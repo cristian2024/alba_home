@@ -1,0 +1,37 @@
+# plugin_battery_guard
+
+Plugin de los avisos de batería de Alba. No tiene pantalla de modo: publica avisos y bloques para el reloj y tiene dos pantallas propias.
+
+## Composición
+
+La app registra en el `ServiceLocator`:
+- `BatteryReader` (de `core_battery`), con `BatteryReaderModule` de `battery_reader_android`;
+- `BatteryThresholdsRepository`, con `BatteryGuardIsar`;
+- opcionalmente `Clock`, `WallClock` (de `wall_clock`) y `NextAlarmQuery` (de `alarm_contract`). La registra la alarma en su `initialize()`, así que la batería va después de la alarma. Sin ella no hay aviso de «no llega a la alarma».
+
+Después crea `BatteryGuardPlugin(locator: …)`, llama a `initialize()` y añade `plugin.routes` a su `GoRouter`.
+
+## Qué publica
+
+Las reglas son las de `battery_guard_domain`. El plugin recalcula con cada lectura de la batería, con cada cambio de umbrales o de la próxima alarma, y cada minuto (el tiempo que falta para la alarma cambia).
+
+| Aviso | Prioridad | Forma | De noche | Bloques |
+| :--- | :--- | :--- | :--- | :--- |
+| Crítica (≤ 5 % sin cargador) | 3 | Pantalla completa, ruta `/battery/critical` | Se muestra | «5 % · Batería», urgente |
+| No llega a la alarma | 5 | Banner | Se muestra | «6:30 · En riesgo» y «22 % · Batería» |
+| Temperatura | 6 | Banner | Se muestra | «43 °C · Teléfono» |
+| Batería baja | 7 | Banner | Espera a la mañana | «18 % · Batería» |
+| Carga alta | 8 | Banner con «Hecho» | Espera a la mañana | — |
+
+- **«Entendido» o «Hecho»** quita el banner (o la pantalla) hasta que el aviso deja de cumplirse. El bloque sigue mientras dure. La crítica vuelve al 3 %.
+- **«No llega a la alarma»** pone sus dos bloques con la misma prioridad, para que tapen el bloque normal de la alarma, como en 07.5.
+- Los bloques del nivel y de la temperatura abren los avisos de batería.
+
+## Pantallas
+
+| Ruta | Pantallas | Qué es |
+| :--- | :--- | :--- |
+| `/battery/critical` | 07.3, 07.3n | Batería crítica: la alarma que no sonará (o que el teléfono se apaga) y el recordatorio al 3 %. «Ver ajustes» abre los avisos; se cierra al aceptarla o al enchufar |
+| `/battery/settings` | 08.3 | Batería baja (10–40 %, de 5 en 5), carga alta (60–95 %, de 5 en 5) y temperatura (38–50 °C, de 1 en 1). Cada paso se guarda al momento |
+
+Textos en español e inglés con slang. `example/` lleva la batería en memoria, con un botón por cada pantalla de Penpot y la vista previa del banner y los bloques que ganarían.

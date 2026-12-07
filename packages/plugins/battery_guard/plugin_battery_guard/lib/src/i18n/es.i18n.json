@@ -1,0 +1,54 @@
+{
+  "battery": {
+    "name": "Batería",
+    "description": "Avisos de carga, de temperatura y de si la batería llega a la alarma.",
+    "percent": "{value} %",
+    "celsius": "{value} °C",
+    "understood": "Entendido",
+    "block": {
+      "battery": "Batería",
+      "phone": "Teléfono",
+      "atRisk": "En riesgo",
+      "levelSemantic": "Batería al {level}",
+      "temperatureSemantic": "El teléfono está a {temperature}",
+      "atRiskSemantic": "La alarma de las {time} está en riesgo: la batería no llega"
+    },
+    "critical": {
+      "title": "Batería crítica · {level}",
+      "withAlarm": "Conecta el cargador: sin él, la alarma de las {time} no sonará.",
+      "noAlarm": "Conecta el cargador: sin él, el teléfono se apagará pronto.",
+      "reminder": "Te lo recuerdo al {level}.",
+      "settings": "Ver ajustes"
+    },
+    "notEnough": {
+      "title": "Con {level} no llega a las {time}",
+      "message": "Conecta el cargador antes de dormir."
+    },
+    "hot": {
+      "title": "El teléfono está caliente · {temperature}",
+      "message": "Apártalo del fuego o del sol y desenchúfalo un rato."
+    },
+    "low": {
+      "title": "Batería baja · {level}",
+      "withAlarm": "Conecta el cargador para que suene la alarma de las {time}.",
+      "noAlarm": "Conecta el cargador pronto."
+    },
+    "high": {
+      "title": "Batería al {level}",
+      "message": "Desenchufa el cargador para cuidarla.",
+      "done": "Hecho"
+    },
+    "settings": {
+      "title": "Avisos de batería",
+      "back": "Volver",
+      "low": "Batería baja",
+      "lowDetail": "Aviso para enchufar el cargador",
+      "high": "Carga alta",
+      "highDetail": "Aviso para desenchufar y cuidar la batería",
+      "temperature": "Temperatura",
+      "temperatureDetail": "Aviso si el teléfono se calienta",
+      "lower": "Bajar el aviso de {name}",
+      "raise": "Subir el aviso de {name}"
+    }
+  }
+}

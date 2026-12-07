@@ -1,0 +1,54 @@
+{
+  "battery": {
+    "name": "Battery",
+    "description": "Warnings about charge, temperature and whether the battery lasts until the alarm.",
+    "percent": "{value}%",
+    "celsius": "{value} °C",
+    "understood": "Got it",
+    "block": {
+      "battery": "Battery",
+      "phone": "Phone",
+      "atRisk": "At risk",
+      "levelSemantic": "Battery at {level}",
+      "temperatureSemantic": "The phone is at {temperature}",
+      "atRiskSemantic": "The {time} alarm is at risk: the battery won't last"
+    },
+    "critical": {
+      "title": "Battery critical · {level}",
+      "withAlarm": "Plug in the charger: without it, the {time} alarm won't ring.",
+      "noAlarm": "Plug in the charger: without it, the phone will turn off soon.",
+      "reminder": "I'll remind you at {level}.",
+      "settings": "See settings"
+    },
+    "notEnough": {
+      "title": "At {level} it won't last until {time}",
+      "message": "Plug in the charger before going to bed."
+    },
+    "hot": {
+      "title": "The phone is hot · {temperature}",
+      "message": "Move it away from the stove or the sun and unplug it for a while."
+    },
+    "low": {
+      "title": "Low battery · {level}",
+      "withAlarm": "Plug in the charger so the {time} alarm rings.",
+      "noAlarm": "Plug in the charger soon."
+    },
+    "high": {
+      "title": "Battery at {level}",
+      "message": "Unplug the charger to look after it.",
+      "done": "Done"
+    },
+    "settings": {
+      "title": "Battery warnings",
+      "back": "Back",
+      "low": "Low battery",
+      "lowDetail": "Warning to plug in the charger",
+      "high": "High charge",
+      "highDetail": "Warning to unplug and look after the battery",
+      "temperature": "Temperature",
+      "temperatureDetail": "Warning if the phone gets hot",
+      "lower": "Lower the {name} warning",
+      "raise": "Raise the {name} warning"
+    }
+  }
+}
