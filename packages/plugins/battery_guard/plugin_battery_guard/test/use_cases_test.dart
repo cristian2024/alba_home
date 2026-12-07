@@ -185,7 +185,7 @@ void main() {
       expect(harness.plugin.nameKey, 'battery.name');
       expect(harness.plugin.descriptionKey, 'battery.description');
       expect(harness.plugin.icon, AppIcons.battery.iconData);
-      expect(harness.plugin.version, '0.1.1');
+      expect(harness.plugin.version, '0.1.2');
       expect(await harness.plugin.isAvailable(), isTrue);
       final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
       expect(statuses, isEmpty);
@@ -204,6 +204,9 @@ void main() {
         ('22 %', 'Batería', 5, AmbientUrgency.warning),
       ]);
       expect(statuses.first.semanticLabel, 'La alarma de las 6:30 está en riesgo: la batería no llega');
+      expect(statuses.first.route, AlarmPublicRoutes.alarms, reason: 'tapa la alarma: lleva a la lista');
+      expect(statuses.last.icon, AppIcons.batteryLow.iconData);
+      expect(statuses.last.route, BatteryGuardRoutes.settings);
       final AmbientAlert banner = alerts.single;
       expect(banner.title, 'Con 22 % no llega a las 6:30');
       expect(banner.message, 'Conecta el cargador antes de dormir.');
@@ -211,6 +214,7 @@ void main() {
       expect(banner.quietHours, AmbientQuietHoursPolicy.show);
       expect(banner.priority, 5);
       expect(banner.actions.single.label, 'Entendido');
+      expect(banner.icon, AppIcons.batteryLow.iconData);
     });
 
     test('batería baja (07.2): bloque y banner que espera a la mañana', () async {
@@ -224,8 +228,45 @@ void main() {
       expect(statuses.single.icon, AppIcons.batteryLow.iconData);
       expect(statuses.single.route, BatteryGuardRoutes.settings);
       expect(alerts.single.title, 'Batería baja · 18 %');
+      expect(alerts.single.icon, AppIcons.batteryLow.iconData);
       expect(alerts.single.message, 'Conecta el cargador para que suene la alarma de las 22:00.');
       expect(alerts.single.quietHours, AmbientQuietHoursPolicy.defer);
+    });
+
+    test('el icono del nivel sigue a la carga: una, dos o tres rayas', () {
+      expect(BatteryLevelIcons.of(0), AppIcons.batteryLow);
+      expect(BatteryLevelIcons.of(BatteryLevelIcons.mediumFrom - 1), AppIcons.batteryLow);
+      expect(BatteryLevelIcons.of(BatteryLevelIcons.mediumFrom), AppIcons.batteryMedium);
+      expect(BatteryLevelIcons.of(BatteryLevelIcons.fullFrom - 1), AppIcons.batteryMedium);
+      expect(BatteryLevelIcons.of(BatteryLevelIcons.fullFrom), AppIcons.batteryFull);
+      expect(BatteryLevelIcons.of(100), AppIcons.batteryFull);
+    });
+
+    test('no llega a la alarma con la batería llena: tres rayas, no la vacía', () async {
+      // Alarma a 11 h 30 (dentro de las 12 h): al 50 % con 5 %/h no llega.
+      harness = Harness(now: local(19, 0), status: unplugged(50), next: alarmAt630());
+      await harness.start();
+      await pumpEventQueue();
+
+      final List<AmbientStatus> statuses = (await ambient()).$1;
+
+      expect(statuses.map((AmbientStatus s) => s.label), <String>['6:30', '50 %']);
+      expect(statuses.last.icon, AppIcons.batteryMedium.iconData);
+      expect((await ambient()).$2.single.icon, AppIcons.batteryMedium.iconData, reason: 'el banner también');
+    });
+
+    test('una alarma de dentro de días no queda «En riesgo»', () async {
+      harness = Harness(
+        status: unplugged(100),
+        next: NextAlarm(alarmId: 'a1', ringsAt: local(20, 2, day: 24), label: ''),
+      );
+      await harness.start();
+      await pumpEventQueue();
+
+      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
+
+      expect(statuses, isEmpty);
+      expect(alerts, isEmpty);
     });
 
     test('batería baja sin alarma pide enchufar pronto', () async {

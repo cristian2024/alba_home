@@ -1,6 +1,6 @@
 name: battery_guard_domain
 description: Dominio de los avisos de batería en Dart puro. Umbrales, reglas de los cinco avisos (crítica, no llega a la alarma, temperatura, baja y carga alta), cuándo vuelven tras «Entendido», la estimación del consumo y el contrato del repositorio de umbrales con sus tests.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:

@@ -23,6 +23,10 @@ void main() {
     await query.close();
   });
 
+  test('la lista de alarmas está en /alarm', () {
+    expect(AlarmPublicRoutes.alarms, '/alarm');
+  });
+
   test('NextAlarm se compara por valor', () {
     final NextAlarm work = NextAlarm(alarmId: 'work', ringsAt: at, label: 'Trabajo');
 

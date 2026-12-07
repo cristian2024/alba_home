@@ -1,6 +1,6 @@
 name: alarm_contract
-description: API pública de la alarma para otros plugins, en Dart puro. La próxima alarma (NextAlarmQuery) y los eventos sonó, pospuesta y apagada.
-version: 0.1.0
+description: API pública de la alarma para otros plugins, en Dart puro. La próxima alarma (NextAlarmQuery), los eventos sonó, pospuesta y apagada y la ruta de la lista de alarmas.
+version: 0.1.1
 publish_to: none
 
 environment:

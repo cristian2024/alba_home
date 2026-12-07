@@ -125,6 +125,17 @@ void main() {
       expect(kinds(unplugged(4), alarm: alarm), <BatteryWarningKind>[BatteryWarningKind.critical]);
     });
 
+    test('no llega a la alarma solo mira las alarmas de las próximas 12 horas', () {
+      final DateTime atHorizon = t0.add(BatteryThresholds.alarmHorizon);
+      final DateTime pastHorizon = atHorizon.add(const Duration(minutes: 1));
+      final DateTime inFiveDays = t0.add(const Duration(days: 5, hours: 4));
+
+      expect(kinds(unplugged(50), alarm: atHorizon), <BatteryWarningKind>[BatteryWarningKind.notEnoughForAlarm]);
+      expect(kinds(unplugged(50), alarm: pastHorizon), isEmpty);
+      expect(kinds(unplugged(100), alarm: inFiveDays), isEmpty, reason: 'con la batería llena no está en riesgo');
+      expect(kinds(unplugged(18), alarm: inFiveDays), <BatteryWarningKind>[BatteryWarningKind.low]);
+    });
+
     test('van por prioridad', () {
       final DateTime alarm = t0.add(const Duration(hours: 8));
       expect(

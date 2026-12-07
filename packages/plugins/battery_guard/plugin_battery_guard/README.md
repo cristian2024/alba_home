@@ -18,14 +18,16 @@ Las reglas son las de `battery_guard_domain`. El plugin recalcula con cada lectu
 | Aviso | Prioridad | Forma | De noche | Bloques |
 | :--- | :--- | :--- | :--- | :--- |
 | Crítica (≤ 5 % sin cargador) | 3 | Pantalla completa, ruta `/battery/critical` | Se muestra | «5 % · Batería», urgente |
-| No llega a la alarma | 5 | Banner | Se muestra | «6:30 · En riesgo» y «22 % · Batería» |
+| No llega a la alarma (próximas 12 h) | 5 | Banner | Se muestra | «6:30 · En riesgo» y «22 % · Batería» |
 | Temperatura | 6 | Banner | Se muestra | «43 °C · Teléfono» |
 | Batería baja | 7 | Banner | Espera a la mañana | «18 % · Batería» |
 | Carga alta | 8 | Banner con «Hecho» | Espera a la mañana | — |
 
 - **«Entendido» o «Hecho»** quita el banner (o la pantalla) hasta que el aviso deja de cumplirse. El bloque sigue mientras dure. La crítica vuelve al 3 %.
 - **«No llega a la alarma»** pone sus dos bloques con la misma prioridad, para que tapen el bloque normal de la alarma, como en 07.5.
-- Los bloques del nivel y de la temperatura abren los avisos de batería.
+- **«No llega a la alarma»** solo mira la próxima alarma si suena en las próximas 12 horas: una de dentro de días no está en riesgo aunque el consumo supuesto lo diga.
+- La alarma «En riesgo» abre la lista de alarmas (`AlarmPublicRoutes.alarms` de `alarm_contract`), igual que el bloque de la alarma al que tapa. Los bloques del nivel y de la temperatura abren los avisos de batería.
+- El icono del nivel, y el de los banners de «no llega a la alarma» y batería baja, sigue a la carga: una raya por debajo del 34 %, dos hasta el 66 % y tres desde el 67 %; la crítica lleva la batería de alerta.
 
 ## Pantallas
 
