@@ -1,0 +1,122 @@
+{
+  "kitchen": {
+    "name": "Kitchen",
+    "description": "Several timers at once, with names and saved times.",
+    "title": "Kitchen",
+    "defaultName": "Timer",
+    "newTimer": "New",
+    "otherTime": "Other time",
+    "duration": {
+      "hoursMinutes": "{hours} h {minutes} min",
+      "minutes": "{minutes} min",
+      "minutesSeconds": "{minutes} min {seconds} s",
+      "seconds": "{seconds} s"
+    },
+    "spoken": {
+      "hoursMinutesSeconds": "{hours} h, {minutes} minutes and {seconds} seconds",
+      "minutesSeconds": "{minutes} minutes and {seconds} seconds",
+      "seconds": "{seconds} seconds"
+    },
+    "left": {
+      "minutes": {
+        "one": "{n} min left",
+        "other": "{n} min left"
+      },
+      "lessThanMinute": "Less than 1 min left"
+    },
+    "paused": "Paused",
+    "ready": {
+      "masculine": "Ready",
+      "feminine": "Ready",
+      "masculinePlural": "Ready",
+      "femininePlural": "Ready"
+    },
+    "readyInSentence": {
+      "masculine": "ready",
+      "feminine": "ready",
+      "masculinePlural": "ready",
+      "femininePlural": "ready"
+    },
+    "stopped": {
+      "masculine": "Stopped",
+      "feminine": "Stopped",
+      "masculinePlural": "Stopped",
+      "femininePlural": "Stopped"
+    },
+    "summary": {
+      "running": "{n} running",
+      "paused": "{n} paused",
+      "separator": ", "
+    },
+    "empty": {
+      "title": "Nothing on the stove",
+      "hint": "Tap a saved time to start counting."
+    },
+    "card": {
+      "addMinute": "1 min",
+      "addMinuteSemantic": "Add 1 minute to {name}",
+      "pause": "Pause {name}",
+      "resume": "Resume {name}",
+      "dismiss": "Done, {name}",
+      "stop": "Stop {name}",
+      "undo": "Undo",
+      "undoSemantic": "Undo and bring back {name}",
+      "undoCountdown": "{seconds} s"
+    },
+    "savedSemantic": "Start {name}, {duration}",
+    "newScreen": {
+      "title": "New timer",
+      "close": "Close without starting",
+      "start": "Start",
+      "minutes": "min",
+      "seconds": "sec",
+      "minutesWheel": "Minutes",
+      "secondsWheel": "Seconds",
+      "name": "Name",
+      "noName": "No name",
+      "savedTimes": "Saved times",
+      "savedSemantic": "{name}, {duration}"
+    },
+    "nameScreen": {
+      "title": "Name",
+      "close": "Close without changing the name",
+      "done": "Done",
+      "field": "Timer name",
+      "suggestions": {
+        "pasta": "Pasta",
+        "eggs": "Eggs",
+        "rice": "Rice",
+        "oven": "Oven"
+      }
+    },
+    "finished": {
+      "title": "{name} {ready}",
+      "message": "{duration} timer · finished at {time}",
+      "addMinute": "Add 1 min",
+      "stop": "Stop",
+      "addMinuteSemantic": "Add 1 minute to {name}",
+      "stopSemantic": "Stop {name}",
+      "two": "Two ready",
+      "many": "{n} ready",
+      "hintTwo": "Stop each one with ✓ or both at once",
+      "hintMany": "Stop each one with ✓ or all at once",
+      "stopTwo": "Stop both",
+      "stopAll": "Stop all"
+    },
+    "notification": {
+      "title": "{name} {ready}",
+      "body": "{duration} timer"
+    },
+    "block": {
+      "semantic": "{name}: {remaining}",
+      "pausedSemantic": "{name}, paused: {remaining}",
+      "finishedSemantic": "{name} {ready}"
+    },
+    "saved": {
+      "pasta": "Pasta",
+      "softEgg": "Soft-boiled egg",
+      "rice": "Rice",
+      "tea": "Tea"
+    }
+  }
+}
