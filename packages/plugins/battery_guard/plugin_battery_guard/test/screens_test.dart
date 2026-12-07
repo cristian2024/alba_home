@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:battery_guard_domain/battery_guard_domain.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
@@ -82,12 +84,37 @@ void main() {
       expect(find.text('Avisos de batería'), findsOneWidget);
     });
 
-    testWidgets('sin crítica pendiente no dibuja nada', (WidgetTester tester) async {
+    testWidgets('sin crítica pendiente se cierra', (WidgetTester tester) async {
       harness = Harness(status: unplugged(64));
       await harness.start();
       await harness.pump(tester, BatteryGuardRoutes.critical);
+      await tester.pumpAndSettle();
 
       expect(find.byType(AppFullScreenAlert), findsNothing);
+      expect(find.text('inicio'), findsOneWidget);
+    });
+
+    testWidgets('al enchufar con los avisos encima, los deja y se cierra al volver', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      harness = Harness(status: unplugged(5));
+      await harness.start();
+      final GoRouter router = await harness.pump(tester, '/');
+      unawaited(router.push(BatteryGuardRoutes.critical));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ver ajustes'));
+      await tester.pumpAndSettle();
+
+      harness.reader.set(charging(5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Avisos de batería'), findsOneWidget);
+
+      await tester.tap(find.bySemanticsLabel('Volver'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('inicio'), findsOneWidget);
+      expect(router.state.matchedLocation, '/');
+      semantics.dispose();
     });
   });
 

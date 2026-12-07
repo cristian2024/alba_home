@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.1.1 - 2026-12-07
+
+### Corregido
+
+- Al enchufar con «Avisos de batería» abierta encima de la batería crítica, se cerraba la pantalla de los avisos y quedaba la crítica en blanco. Ahora la crítica solo se cierra cuando está delante: deja los avisos y se cierra al volver a ella.
+- La crítica abierta sin nada pendiente se cierra en vez de quedarse en blanco.
+
 ## 0.1.0 - 2026-12-05
 
 ### Añadido

@@ -11,7 +11,10 @@ import '../common/battery_guard_cubit.dart';
 
 /// Batería crítica (07.3 y 07.3n): conectar el cargador o la alarma no
 /// sonará. Se cierra sola al aceptarla o al enchufar.
-class BatteryCriticalScreen extends StatelessWidget {
+///
+/// Solo se cierra cuando está delante: si «Ver ajustes» abrió otra pantalla
+/// encima, se cierra al volver a ella (cerrarse antes quitaría la de encima).
+class BatteryCriticalScreen extends StatefulWidget {
   const BatteryCriticalScreen({
     super.key,
     required this.wallClock,
@@ -23,22 +26,42 @@ class BatteryCriticalScreen extends StatelessWidget {
   final VoidCallback onOpenSettings;
   final VoidCallback onClose;
 
+  @override
+  State<BatteryCriticalScreen> createState() => _BatteryCriticalScreenState();
+}
+
+class _BatteryCriticalScreenState extends State<BatteryCriticalScreen> {
+  /// Ya pidió cerrarse: no lo pide dos veces.
+  bool _closing = false;
+
   static BatteryWarning? _pending(BatteryGuardSnapshot snapshot) {
     final BatteryWarning? critical = snapshot.warning(BatteryWarningKind.critical);
     return critical == null || critical.acknowledged ? null : critical;
+  }
+
+  /// Sin crítica pendiente y delante: se cierra tras este fotograma.
+  void _closeWhenInFront(BuildContext context) {
+    final bool inFront = ModalRoute.of(context)?.isCurrent ?? true;
+    if (_closing || !inFront) {
+      return;
+    }
+    _closing = true;
+    WidgetsBinding.instance.addPostFrameCallback((Duration _) {
+      if (mounted) {
+        widget.onClose();
+      }
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     final BatteryTranslations$battery$critical$es criticalStrings = batteryStrings.battery.critical;
     final bool night = AppToneScope.of(context) == AppTone.night;
-    return BlocConsumer<BatteryGuardCubit, BatteryGuardSnapshot>(
-      listenWhen: (BatteryGuardSnapshot previous, BatteryGuardSnapshot current) =>
-          _pending(previous) != null && _pending(current) == null,
-      listener: (BuildContext context, BatteryGuardSnapshot snapshot) => onClose(),
+    return BlocBuilder<BatteryGuardCubit, BatteryGuardSnapshot>(
       builder: (BuildContext context, BatteryGuardSnapshot snapshot) {
         final BatteryWarning? critical = _pending(snapshot);
         if (critical == null) {
+          _closeWhenInFront(context);
           return const Scaffold(body: SizedBox.shrink());
         }
         final DateTime? alarmAt = snapshot.nextAlarm?.ringsAt;
@@ -48,10 +71,10 @@ class BatteryCriticalScreen extends StatelessWidget {
             title: criticalStrings.title(level: BatteryFormat.percent(critical.level)),
             subtitle: BatteryFormat.criticalMessage(
               level: critical.level,
-              alarmTime: alarmAt == null ? null : BatteryFormat.time(alarmAt, wallClock),
+              alarmTime: alarmAt == null ? null : BatteryFormat.time(alarmAt, widget.wallClock),
             ),
             variant: night ? AppFullScreenVariant.night : AppFullScreenVariant.danger,
-            secondary: AppAlertAction(label: criticalStrings.settings, icon: AppIcons.settings, onPressed: onOpenSettings),
+            secondary: AppAlertAction(label: criticalStrings.settings, icon: AppIcons.settings, onPressed: widget.onOpenSettings),
             primary: AppAlertAction(
               label: batteryStrings.battery.understood,
               icon: AppIcons.check,

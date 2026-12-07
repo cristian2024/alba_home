@@ -185,7 +185,7 @@ void main() {
       expect(harness.plugin.nameKey, 'battery.name');
       expect(harness.plugin.descriptionKey, 'battery.description');
       expect(harness.plugin.icon, AppIcons.battery.iconData);
-      expect(harness.plugin.version, '0.1.0');
+      expect(harness.plugin.version, '0.1.1');
       expect(await harness.plugin.isAvailable(), isTrue);
       final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
       expect(statuses, isEmpty);
