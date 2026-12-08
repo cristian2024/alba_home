@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.8.0+8 - 2026-12-07
+
+### Añadido
+
+- Composición de las fotos: `PhotoSourceLocalFolderModule` (la carpeta `Alba/Fotos`), `PhotoFrameSharedPreferences` y `PhotoFramePlugin`, que se inicia antes que el reloj para darle la foto de fondo. «Abrir carpeta» abre `Alba/Fotos` en el gestor de archivos.
+- Ajustes (08.1) con `SettingsPlugin`: por ahora, Alarmas y Fotos.
+- Permisos de almacenamiento y `requestLegacyExternalStorage` en el manifiesto.
+
+### Cambiado
+
+- Mantener la hora abre Ajustes en lugar de la lista de alarmas.
+- El inicio es el de `albaModes` (el reloj), no el primer plugin con pantalla.
+
 ## 0.7.0+7 - 2026-12-07
 
 ### Añadido

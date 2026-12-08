@@ -1,7 +1,7 @@
 name: alba
 description: Reloj de mesa de noche y cocina. Punto de composición de Alba, que ensambla los plugins y elige los adaptadores.
 publish_to: none
-version: 0.7.0+7
+version: 0.8.0+8
 
 environment:
   sdk: ^3.11.0
@@ -52,12 +52,16 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: ">=14.0.0 <17.0.0"
+  photo_frame_shared_preferences: ^0.1.0
+  photo_source_local_folder: ^0.1.0
   kitchen_timer_isar: ^0.1.0
   plugin_alarm: ^0.1.4
   plugin_ambient_sounds: ^0.1.0
   plugin_battery_guard: ^0.1.2
   plugin_clock: ^0.1.4
   plugin_kitchen_timer: ^0.1.0
+  plugin_photo_frame: ^0.1.0
+  plugin_settings: ^0.1.0
   storage_isar:
     git:
       url: https://github.com/cristian2024/flutter_shared.git
@@ -74,7 +78,10 @@ dev_dependencies:
   core_battery: ^0.1.0
   core_alarm_scheduler: ^0.1.0
   core_audio: ^0.1.0
+  core_photo_source: ^0.1.0
   kitchen_timer_domain: ^0.1.0
+  photo_frame_contract: ^0.1.0
+  photo_frame_domain: ^0.1.0
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
