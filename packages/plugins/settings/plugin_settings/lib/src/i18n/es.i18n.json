@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "name": "Ajustes",
+    "description": "El índice de los ajustes de Alba.",
+    "title": "Ajustes",
+    "close": "Cerrar",
+    "sections": {
+      "huawei": "Que Huawei no cierre Alba",
+      "alarms": "Alarmas",
+      "night": "Horario de noche",
+      "battery": "Avisos de batería",
+      "photos": "Fotos",
+      "language": "Idioma"
+    }
+  }
+}
