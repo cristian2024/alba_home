@@ -1,0 +1,5 @@
+/// Rutas del plugin. Son absolutas y planas para que la app las añada tal
+/// cual a su `GoRouter`.
+abstract final class SettingsRoutes {
+  static const String base = '/settings';
+}
