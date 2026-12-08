@@ -1,0 +1,28 @@
+name: display_control_android
+description: Adaptador de core_display para el aparato Android. Mantiene la pantalla encendida con wakelock_plus, fija el brillo de la app con screen_brightness y oculta las barras del sistema con el modo inmersivo de Flutter.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.44.0"
+
+resolution: workspace
+
+dependencies:
+  core_di:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/core/core_di
+      tag_pattern: core_di-v{{version}}
+    version: ^0.1.2
+  core_display: ^0.1.0
+  flutter:
+    sdk: flutter
+  screen_brightness: ^2.1.12
+  wakelock_plus: ^1.8.2
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
