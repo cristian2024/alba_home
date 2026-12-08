@@ -21,9 +21,12 @@ import 'package:core_contracts/testing.dart';
 import 'package:core_photo_source/core_photo_source.dart';
 import 'package:core_photo_source/testing.dart';
 import 'package:core_di/core_di.dart';
+import 'package:core_display/core_display.dart';
+import 'package:core_display/testing.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:core_utils/core_utils.dart';
 import 'package:design_system/design_system.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -31,6 +34,7 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 import 'package:kitchen_timer_domain/testing.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
+import 'package:plugin_appliance_mode/plugin_appliance_mode.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
@@ -57,6 +61,7 @@ class _InMemoryAdapters implements DependencyModule {
   final InMemorySoundPreferencesRepository sounds = InMemorySoundPreferencesRepository();
   final InMemoryKitchenTimerRepository kitchen = InMemoryKitchenTimerRepository();
   final InMemoryPhotoSource photos = InMemoryPhotoSource();
+  final InMemoryDisplayControl display = InMemoryDisplayControl();
 
   @override
   Future<void> register(ServiceLocator services) async => services
@@ -70,6 +75,7 @@ class _InMemoryAdapters implements DependencyModule {
     ..registerSingleton<SoundPreferencesRepository>(sounds)
     ..registerSingleton<KitchenTimerRepository>(kitchen)
     ..registerSingleton<PhotoSource>(photos)
+    ..registerSingleton<DisplayControl>(display)
     ..registerSingleton<PhotoFrameRepository>(InMemoryPhotoFrameRepository());
 }
 
@@ -99,6 +105,10 @@ HomePlugin _ambientSounds(ServiceLocator locator, LocalizationCoordinator locali
 /// La cocina de verdad, sin el tick periódico.
 HomePlugin _kitchenTimer(ServiceLocator locator, LocalizationCoordinator localization) =>
     KitchenTimerPlugin(locator: locator, localization: localization, tickEvery: null);
+
+/// El modo aparato de verdad.
+HomePlugin _applianceMode(ServiceLocator locator, LocalizationCoordinator localization) =>
+    ApplianceModePlugin(locator: locator, localization: localization);
 
 /// Las fotos de verdad, sin el tick periódico.
 HomePlugin _photoFrame(ServiceLocator locator, LocalizationCoordinator localization) =>
@@ -165,6 +175,7 @@ void main() {
       languageCode: 'es',
       adapters: <DependencyModule>[adapters],
       plugins: <AlbaPluginFactory>[
+        _applianceMode,
         _photoFrame,
         _clock,
         _alarm,
@@ -199,6 +210,7 @@ void main() {
     await start(tester);
 
     expect(environment.plugins.map((HomePlugin plugin) => plugin.id), <String>[
+      ApplianceModePlugin.pluginId,
       PhotoFramePlugin.pluginId,
       ClockPlugin.pluginId,
       AlarmPlugin.pluginId,
@@ -246,6 +258,47 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('La carpeta está vacía'), findsOneWidget);
+  });
+
+  testWidgets('el modo aparato oculta las barras y, enchufado, no deja apagar la pantalla', (WidgetTester tester) async {
+    await start(tester);
+    expect(adapters.display.state, const DisplayState(immersive: true));
+
+    adapters.battery.set(const BatteryStatus(level: 64, state: BatteryChargeState.charging, temperatureCelsius: 30));
+    for (int i = 0; i < 4; i++) {
+      await tester.pump();
+    }
+
+    expect(adapters.display.state, const DisplayState(keepScreenOn: true, immersive: true));
+  });
+
+  testWidgets('el botón de inicio vuelve al reloj desde cualquier pantalla', (WidgetTester tester) async {
+    await start(tester);
+    final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2100));
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Fotos'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('La carpeta está vacía'), findsOneWidget);
+
+    // Lo que manda MainActivity al recibir el botón de inicio.
+    await tester.binding.defaultBinaryMessenger.handlePlatformMessage(
+      SystemChannels.navigation.name,
+      SystemChannels.navigation.codec.encodeMethodCall(
+        const MethodCall('pushRouteInformation', <String, Object?>{'location': AlbaApp.home, 'state': null}),
+      ),
+      (ByteData? reply) {},
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('La carpeta está vacía'), findsNothing);
+    expect(find.text('Ajustes'), findsNothing);
+    expect(find.byType(AppClockTime), findsOneWidget);
   });
 
   testWidgets('las fotos dan al reloj la foto actual', (WidgetTester tester) async {
