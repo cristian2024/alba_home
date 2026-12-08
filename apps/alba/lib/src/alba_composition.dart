@@ -10,6 +10,7 @@ import 'package:clock_isar/clock_isar.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:core_di/core_di.dart';
 import 'package:core_ui/core_ui.dart';
+import 'package:display_control_android/display_control_android.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kitchen_timer_isar/kitchen_timer_isar.dart';
@@ -17,6 +18,7 @@ import 'package:photo_frame_shared_preferences/photo_frame_shared_preferences.da
 import 'package:photo_source_local_folder/photo_source_local_folder.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
+import 'package:plugin_appliance_mode/plugin_appliance_mode.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
 import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
@@ -31,8 +33,8 @@ typedef AlbaPluginFactory = HomePlugin Function(ServiceLocator locator, Localiza
 
 /// Adaptadores que elige Alba. Es el único sitio que nombra tecnologías:
 /// cambiar Isar, el paquete `alarm`, `just_audio`, shared_preferences, el
-/// lector de batería de Android o la carpeta de las fotos es cambiar esta
-/// lista.
+/// lector de batería de Android, la pantalla o la carpeta de las fotos es
+/// cambiar esta lista.
 List<DependencyModule> albaAdapters() => const <DependencyModule>[
       // Isar exige todos los esquemas al abrir la base: van los de todos los
       // plugins, también los desactivados.
@@ -40,6 +42,7 @@ List<DependencyModule> albaAdapters() => const <DependencyModule>[
       AlarmSchedulerModule(),
       AudioPlaybackModule(),
       BatteryReaderModule(),
+      DisplayControlAndroidModule(),
       AmbientSoundsSharedPreferences(),
       PhotoSourceLocalFolderModule(),
       PhotoFrameSharedPreferences(),
@@ -48,8 +51,10 @@ List<DependencyModule> albaAdapters() => const <DependencyModule>[
 /// Plugins de Alba, en el orden en que se registran. Las fotos van antes que
 /// el reloj, que toma la foto actual (`CurrentPhotoQuery`) al iniciarse, y la
 /// batería después de la alarma, que registra la próxima alarma
-/// (`NextAlarmQuery`). El inicio es el reloj ([albaModes]).
+/// (`NextAlarmQuery`). El modo aparato va primero, para ocultar las barras
+/// cuanto antes. El inicio es el reloj ([albaModes]).
 const List<AlbaPluginFactory> albaPlugins = <AlbaPluginFactory>[
+  _applianceMode,
   _photoFrame,
   _clock,
   _alarm,
@@ -102,6 +107,9 @@ HomePlugin _ambientSounds(ServiceLocator locator, LocalizationCoordinator locali
 
 HomePlugin _kitchenTimer(ServiceLocator locator, LocalizationCoordinator localization) =>
     KitchenTimerPlugin(locator: locator, localization: localization);
+
+HomePlugin _applianceMode(ServiceLocator locator, LocalizationCoordinator localization) =>
+    ApplianceModePlugin(locator: locator, localization: localization);
 
 HomePlugin _photoFrame(ServiceLocator locator, LocalizationCoordinator localization) =>
     PhotoFramePlugin(locator: locator, localization: localization);

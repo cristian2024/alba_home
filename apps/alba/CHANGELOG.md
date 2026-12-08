@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.9.0+9 - 2026-12-08
+
+### Añadido
+
+- Modo aparato: `DisplayControlAndroidModule` y `ApplianceModePlugin`, que ocultan las barras del sistema y mantienen la pantalla encendida mientras el teléfono está enchufado.
+- Alba puede ser la pantalla de inicio (`HOME` y `DEFAULT`). El botón de inicio vuelve al reloj desde cualquier pantalla.
+
+### Cambiado
+
+- `launchMode` pasa a `singleTask`, como en cualquier pantalla de inicio.
+- `battery_reader_android` ^0.1.1: el modo aparato y los avisos de batería escuchan la batería a la vez.
+
 ## 0.8.0+8 - 2026-12-07
 
 ### Añadido
