@@ -1,6 +1,6 @@
 name: photo_source_local_folder
 description: Adaptador de core_photo_source sobre una carpeta local (por defecto, Alba/Fotos en el almacenamiento compartido, a la que llegan las fotos por USB). Pide el permiso de almacenamiento con permission_handler y revisa la carpeta cada pocos segundos.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:

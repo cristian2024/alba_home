@@ -41,10 +41,16 @@ class FolderFixture implements PhotoSourceFixture {
 
   @override
   Future<void> put(String name, DateTime modifiedAt) async {
+    // Se escribe en un archivo oculto, que la fuente salta, y se mueve a su
+    // sitio ya con la fecha: si la revisión llegara entre escribir y fechar,
+    // vería la fecha de ahora.
+    final File draft = File('$folderPath/.borrador');
+    await draft.create(recursive: true);
+    await draft.writeAsBytes(<int>[1, 2, 3]);
+    await draft.setLastModified(modifiedAt);
     final File file = File('$folderPath/$name');
-    await file.create(recursive: true);
-    await file.writeAsBytes(<int>[1, 2, 3]);
-    await file.setLastModified(modifiedAt);
+    await file.parent.create(recursive: true);
+    await draft.rename(file.path);
   }
 
   @override

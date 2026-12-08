@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-12-08
+
+### Corregido
+
+- Test de contrato intermitente: la foto de prueba se escribe en un archivo oculto y se mueve a su sitio ya fechada, para que la revisión periódica no la vea con la fecha de ahora.
+
 ## 0.1.0 - 2026-12-07
 
 ### Añadido
