@@ -1,0 +1,41 @@
+name: photo_frame_example
+description: App de ejemplo del plugin de fotos, con la carpeta Alba/Fotos real del teléfono y los ajustes en memoria, y la foto que vería el reloj.
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.27.0"
+
+resolution: workspace
+
+dependencies:
+  core_di:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/core/core_di
+      tag_pattern: core_di-v{{version}}
+    version: ^0.1.2
+  core_photo_source: ^0.1.0
+  core_ui:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/shared/core_ui
+      tag_pattern: core_ui-v{{version}}
+    version: ^0.1.3
+  design_system: ^0.2.1
+  flutter:
+    sdk: flutter
+  go_router: ">=14.0.0 <17.0.0"
+  photo_frame_contract: ^0.1.0
+  photo_frame_domain: ^0.1.0
+  photo_source_local_folder: ^0.1.0
+  plugin_photo_frame: ^0.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  uses-material-design: true

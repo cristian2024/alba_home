@@ -1,0 +1,57 @@
+{
+  "photos": {
+    "name": "Photos",
+    "description": "Photos from a folder on the phone as the clock background, by day.",
+    "title": "Photos",
+    "back": "Back",
+    "summary": {
+      "one": "1 photo in Alba › Fotos",
+      "other": "{n} photos in Alba › Fotos"
+    },
+    "empty": {
+      "summary": "The folder is empty",
+      "title": "Copy your photos over USB",
+      "note": "Until there are photos, the clock shows on a plain background.",
+      "searching": "Looking for new photos in Alba › Fotos…",
+      "step1": "Connect the phone to the computer with the cable.",
+      "step2": "In the phone's notification, choose “File transfer”.",
+      "step3": "Copy the photos into the Alba › Fotos folder.",
+      "step4": "Unplug the cable: they appear in a few seconds.",
+      "stepSemantic": "Step {number}: {text}"
+    },
+    "settings": {
+      "interval": "Change photo",
+      "order": "Order",
+      "show": "Show photos",
+      "showDetail": "By day only. At night, the clock sits on black"
+    },
+    "interval": {
+      "title": "Change photo",
+      "minute1": "1 min",
+      "minutes5": "5 min",
+      "minutes15": "15 min",
+      "minutes30": "30 min",
+      "hour1": "1 hour",
+      "every": "Every {interval}",
+      "everyMinute": "Every minute",
+      "everyHour": "Every hour"
+    },
+    "order": {
+      "title": "Order",
+      "shuffled": "Shuffled",
+      "byName": "By name",
+      "newestFirst": "Newest first"
+    },
+    "folder": {
+      "open": "Open folder",
+      "openSemantic": "Open Alba › Fotos in the file manager",
+      "unavailable": "No app can open the folder."
+    },
+    "permission": {
+      "title": "Alba can't see your photos",
+      "message": "Without permission to read Alba › Fotos, the clock uses a plain background.",
+      "notNow": "Not now",
+      "grant": "Allow"
+    }
+  }
+}

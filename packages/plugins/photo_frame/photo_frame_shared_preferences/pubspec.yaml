@@ -1,0 +1,28 @@
+name: photo_frame_shared_preferences
+description: Adaptador del marco de fotos sobre shared_preferences. Guarda el intervalo, el orden, si se muestran las fotos y por dónde va la presentación, y pasa los tests de contrato de photo_frame_domain.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+resolution: workspace
+
+dependencies:
+  core_di:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/core/core_di
+      tag_pattern: core_di-v{{version}}
+    version: ^0.1.2
+  flutter:
+    sdk: flutter
+  photo_frame_domain: ^0.1.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  shared_preferences_platform_interface: ^2.4.2

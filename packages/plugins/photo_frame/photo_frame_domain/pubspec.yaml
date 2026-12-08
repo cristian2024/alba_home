@@ -1,0 +1,18 @@
+name: photo_frame_domain
+description: Dominio del marco de fotos en Dart puro. Intervalo y orden de la presentación, qué foto toca en cada momento y el contrato de lo que se guarda, con sus tests.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  core_photo_source: ^0.1.0
+  equatable: ^3.0.0
+  # Solo para los tests de contrato de `package:photo_frame_domain/testing.dart`.
+  test: ^1.28.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

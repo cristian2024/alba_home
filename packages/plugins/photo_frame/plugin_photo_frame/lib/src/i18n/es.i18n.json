@@ -1,0 +1,57 @@
+{
+  "photos": {
+    "name": "Fotos",
+    "description": "Fotos de una carpeta del teléfono como fondo del reloj, de día.",
+    "title": "Fotos",
+    "back": "Volver",
+    "summary": {
+      "one": "1 foto en Alba › Fotos",
+      "other": "{n} fotos en Alba › Fotos"
+    },
+    "empty": {
+      "summary": "La carpeta está vacía",
+      "title": "Copia tus fotos por USB",
+      "note": "Mientras no haya fotos, el reloj se muestra sobre un fondo liso.",
+      "searching": "Buscando fotos nuevas en Alba › Fotos…",
+      "step1": "Conecta el teléfono al ordenador con el cable.",
+      "step2": "En el aviso del teléfono, elige «Transferir archivos».",
+      "step3": "Copia las fotos en la carpeta Alba › Fotos.",
+      "step4": "Desconecta el cable: aparecen en unos segundos.",
+      "stepSemantic": "Paso {number}: {text}"
+    },
+    "settings": {
+      "interval": "Cambiar de foto",
+      "order": "Orden",
+      "show": "Mostrar fotos",
+      "showDetail": "Solo de día. De noche, el reloj va sobre negro"
+    },
+    "interval": {
+      "title": "Cambiar de foto",
+      "minute1": "1 min",
+      "minutes5": "5 min",
+      "minutes15": "15 min",
+      "minutes30": "30 min",
+      "hour1": "1 hora",
+      "every": "Cada {interval}",
+      "everyMinute": "Cada minuto",
+      "everyHour": "Cada hora"
+    },
+    "order": {
+      "title": "Orden",
+      "shuffled": "Al azar",
+      "byName": "Por nombre",
+      "newestFirst": "Más recientes primero"
+    },
+    "folder": {
+      "open": "Abrir carpeta",
+      "openSemantic": "Abrir Alba › Fotos en el gestor de archivos",
+      "unavailable": "No hay ninguna app para abrir la carpeta."
+    },
+    "permission": {
+      "title": "Alba no puede ver tus fotos",
+      "message": "Sin permiso para leer Alba › Fotos, el reloj usa un fondo liso.",
+      "notNow": "Ahora no",
+      "grant": "Dar permiso"
+    }
+  }
+}
