@@ -51,7 +51,8 @@ Mismas pautas que home_tasks y la skill `flutter-guidelines`; aquí va lo propio
 - Colores, medidas y textos siempre desde `design_system` (`AppThemeColors.of(context)`, `AppTypography`, `AppSpacing`…), nunca valores a mano. Los tokens de `packages/design_system/lib/src/tokens/` se generan desde `design/referencia_penpot/` con `dart run tool/generate_tokens.dart` y no se editan a mano.
 - Variantes de Penpot con `AppTone` (`surface`, `photo`, `night`) y `AppUrgency`; el modo noche del reloj usa `AppTheme.night`.
 - Cifras de la hora con cifras tabulares (ya incluidas en todos los estilos de `AppTypography`), Inter como asset de `design_system`.
-- Una rama (y un PR) por proyecto; toda rama que cambia un paquete o la app sube su versión, añade su entrada al CHANGELOG y actualiza su README (formato y SemVer de la skill). La app sube además el `+build`.
+- Una rama (y un PR) por paquete. Solo van juntos los paquetes de una misma carpeta de funcionalidad (`packages/plugins/alarm/*`: dominio, adaptadores y plugin). Un contrato de `packages/core/` y su adaptador de `packages/adapters/` van en PRs separados, aunque el adaptador tenga que esperar a que se fusione el contrato.
+- Toda rama que cambia un paquete o la app sube su versión, añade su entrada al CHANGELOG y actualiza su README (formato y SemVer de la skill). La app sube además el `+build`.
 
 ## Trampas conocidas en tests (heredadas de home_tasks)
 - **Handlers de bloc:** no hacer `await` de `subscription.cancel()` ni de `dispose()` dentro de un handler: en `testWidgets` no se completan con el reloj simulado. Lanzarlos con `unawaited`.
