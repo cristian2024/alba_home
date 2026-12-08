@@ -18,6 +18,8 @@ import 'package:core_battery/core_battery.dart';
 import 'package:core_battery/testing.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:core_contracts/testing.dart';
+import 'package:core_photo_source/core_photo_source.dart';
+import 'package:core_photo_source/testing.dart';
 import 'package:core_di/core_di.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:core_utils/core_utils.dart';
@@ -31,10 +33,16 @@ import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
+import 'package:photo_frame_contract/photo_frame_contract.dart';
+import 'package:photo_frame_domain/photo_frame_domain.dart';
+import 'package:photo_frame_domain/testing.dart';
 import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
+import 'package:plugin_photo_frame/plugin_photo_frame.dart';
+import 'package:plugin_settings/plugin_settings.dart';
 
 /// Los adaptadores en memoria, en lugar de Isar, del paquete `alarm`, de
-/// `just_audio`, de shared_preferences y del lector de batería de Android.
+/// `just_audio`, de shared_preferences, del lector de batería de Android y de
+/// la carpeta de las fotos.
 class _InMemoryAdapters implements DependencyModule {
   _InMemoryAdapters(Clock clock) : scheduler = InMemoryAlarmScheduler(clock: clock);
 
@@ -48,6 +56,7 @@ class _InMemoryAdapters implements DependencyModule {
   final InMemoryAudioPlayback playback = InMemoryAudioPlayback();
   final InMemorySoundPreferencesRepository sounds = InMemorySoundPreferencesRepository();
   final InMemoryKitchenTimerRepository kitchen = InMemoryKitchenTimerRepository();
+  final InMemoryPhotoSource photos = InMemoryPhotoSource();
 
   @override
   Future<void> register(ServiceLocator services) async => services
@@ -59,7 +68,9 @@ class _InMemoryAdapters implements DependencyModule {
     ..registerSingleton<BatteryThresholdsRepository>(thresholds)
     ..registerFactory<AudioPlayback>(() => playback)
     ..registerSingleton<SoundPreferencesRepository>(sounds)
-    ..registerSingleton<KitchenTimerRepository>(kitchen);
+    ..registerSingleton<KitchenTimerRepository>(kitchen)
+    ..registerSingleton<PhotoSource>(photos)
+    ..registerSingleton<PhotoFrameRepository>(InMemoryPhotoFrameRepository());
 }
 
 /// La alarma de verdad, sin el refresco periódico (en testWidgets queda un
@@ -71,7 +82,7 @@ HomePlugin _alarm(ServiceLocator locator, LocalizationCoordinator localization) 
 HomePlugin _clock(ServiceLocator locator, LocalizationCoordinator localization) => ClockPlugin(
       locator: locator,
       localization: localization,
-      settingsRoute: AlarmRoutes.base,
+      settingsRoute: SettingsRoutes.base,
       refreshEvery: null,
       tick: null,
       openRoute: openAlbaRoute,
@@ -88,6 +99,14 @@ HomePlugin _ambientSounds(ServiceLocator locator, LocalizationCoordinator locali
 /// La cocina de verdad, sin el tick periódico.
 HomePlugin _kitchenTimer(ServiceLocator locator, LocalizationCoordinator localization) =>
     KitchenTimerPlugin(locator: locator, localization: localization, tickEvery: null);
+
+/// Las fotos de verdad, sin el tick periódico.
+HomePlugin _photoFrame(ServiceLocator locator, LocalizationCoordinator localization) =>
+    PhotoFramePlugin(locator: locator, localization: localization, tickEvery: null);
+
+/// Los ajustes de verdad, con las secciones de la app.
+HomePlugin _settings(ServiceLocator locator, LocalizationCoordinator localization) =>
+    SettingsPlugin(links: albaSettingsLinks, localization: localization);
 
 /// Un plugin que falla al iniciar no impide arrancar a los demás.
 class _BrokenPlugin extends HomePlugin {
@@ -111,6 +130,9 @@ class _BrokenPlugin extends HomePlugin {
   Future<void> dispose() async {}
 }
 
+/// Lo que el test pone en la carpeta de fotos antes de arrancar.
+void Function(InMemoryPhotoSource photos)? adaptersPhotos;
+
 void main() {
   late _InMemoryAdapters adapters;
   late AlbaEnvironment environment;
@@ -131,6 +153,8 @@ void main() {
     addTearDown(tester.view.reset);
     final FixedClock clock = FixedClock(localTime(hour, minute));
     adapters = _InMemoryAdapters(clock);
+    adaptersPhotos?.call(adapters.photos);
+    adaptersPhotos = null;
     for (final Alarm alarm in alarms) {
       await adapters.repository.saveAlarm(alarm);
     }
@@ -141,11 +165,13 @@ void main() {
       languageCode: 'es',
       adapters: <DependencyModule>[adapters],
       plugins: <AlbaPluginFactory>[
+        _photoFrame,
         _clock,
         _alarm,
         _batteryGuard,
         _ambientSounds,
         _kitchenTimer,
+        _settings,
         (ServiceLocator l, LocalizationCoordinator c) => _BrokenPlugin(),
       ],
       locator: ServiceLocator(),
@@ -166,17 +192,20 @@ void main() {
     await adapters.battery.close();
     await adapters.thresholds.close();
     await adapters.kitchen.close();
+    await adapters.photos.close();
   });
 
   testWidgets('arranca en el reloj, sin el plugin que falló', (WidgetTester tester) async {
     await start(tester);
 
     expect(environment.plugins.map((HomePlugin plugin) => plugin.id), <String>[
+      PhotoFramePlugin.pluginId,
       ClockPlugin.pluginId,
       AlarmPlugin.pluginId,
       BatteryGuardPlugin.pluginId,
       AmbientSoundsPlugin.pluginId,
       KitchenTimerPlugin.pluginId,
+      SettingsPlugin.pluginId,
     ]);
     expect(find.text('12:00'), findsOneWidget);
     expect(find.text('miércoles, 18 de noviembre'), findsOneWidget);
@@ -194,7 +223,7 @@ void main() {
     expect(find.text('Trabajo'), findsOneWidget);
   });
 
-  testWidgets('mantener la hora abre, por ahora, la lista de alarmas', (WidgetTester tester) async {
+  testWidgets('mantener la hora abre Ajustes, con las alarmas y las fotos', (WidgetTester tester) async {
     await start(tester);
 
     final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
@@ -203,7 +232,29 @@ void main() {
     await gesture.up();
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Ajustes'), findsOneWidget);
+
+    await tester.tap(find.text('Alarmas'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('No hay alarmas'), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Volver').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Fotos'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('La carpeta está vacía'), findsOneWidget);
+  });
+
+  testWidgets('las fotos dan al reloj la foto actual', (WidgetTester tester) async {
+    adaptersPhotos = (InMemoryPhotoSource photos) => photos.put('playa.jpg', DateTime.utc(2026, 11, 1));
+    await start(tester);
+
+    final CurrentPhoto? photo =
+        await tester.runAsync<CurrentPhoto?>(() => environment.locator.get<CurrentPhotoQuery>().watchCurrentPhoto().first);
+    expect(photo?.id, 'playa.jpg');
   });
 
   testWidgets('cuando suena una alarma abre su pantalla, esté donde esté la app', (WidgetTester tester) async {
@@ -412,12 +463,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 2100));
       await gesture.up();
       await settle(tester);
-      expect(find.text('No hay alarmas'), findsOneWidget);
+      expect(find.text('Ajustes'), findsOneWidget);
 
-      await tester.fling(find.text('No hay alarmas'), const Offset(300, 0), 1000);
+      await tester.fling(find.text('Ajustes'), const Offset(300, 0), 1000);
       await settle(tester);
 
-      expect(find.text('No hay alarmas').hitTestable(), findsOneWidget);
+      expect(find.text('Ajustes').hitTestable(), findsOneWidget);
     });
 
     testWidgets('un sonido puesto sale como bloque en el reloj y tocarlo abre Sonidos', (WidgetTester tester) async {

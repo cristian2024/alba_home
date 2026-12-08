@@ -48,7 +48,9 @@ class _AlbaAppState extends State<AlbaApp> {
       if (plugin is HomePluginEntryRoute) (plugin as HomePluginEntryRoute).entryRoute,
   ];
 
-  late final String? _entry = _entries.firstOrNull;
+  /// El inicio: el de los modos si su plugin arrancó o, si no, el primero con
+  /// pantalla propia.
+  late final String? _entry = _entries.contains(widget.modes.home) ? widget.modes.home : _entries.firstOrNull;
 
   /// Solo los modos cuyo plugin arrancó.
   late final AlbaModes _modes = widget.modes.onlyAvailable(_entries.toSet());
