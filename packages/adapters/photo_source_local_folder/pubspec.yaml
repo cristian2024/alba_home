@@ -1,0 +1,35 @@
+name: photo_source_local_folder
+description: Adaptador de core_photo_source sobre una carpeta local (por defecto, Alba/Fotos en el almacenamiento compartido, a la que llegan las fotos por USB). Pide el permiso de almacenamiento con permission_handler y revisa la carpeta cada pocos segundos.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+resolution: workspace
+
+dependencies:
+  core_di:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/core/core_di
+      tag_pattern: core_di-v{{version}}
+    version: ^0.1.2
+  core_photo_source: ^0.1.0
+  flutter:
+    sdk: flutter
+  permission_handler: ^13.0.2
+
+dev_dependencies:
+  async: ^2.11.0
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.example.alba.photo_source_local_folder
+        pluginClass: PhotoSourceLocalFolderPlugin
