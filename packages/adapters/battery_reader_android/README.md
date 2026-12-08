@@ -8,6 +8,7 @@ Adaptador de `core_battery` para Android. La app elige `BatteryReaderModule`, qu
 - **Lectura:** el nivel va en porcentaje (`level * 100 / scale`) y la temperatura en grados (Android la da en décimas).
 - **Estado de carga:** manda el cargador. Hay teléfonos que informan «sin cargar» estando desenchufados, o «llena» después de quitar el cable. Por eso, sin cargador la lectura es siempre `discharging`, y con cargador puede ser `charging`, `full` o `notCharging`.
 - **Repetidas:** Android emite también cuando cambia el voltaje. `watchStatus` descarta las lecturas iguales seguidas.
+- **Varios oyentes:** un `EventChannel` tiene un solo oyente en Android, así que todos los `watchStatus` comparten una suscripción. Cada uno empieza con la lectura actual.
 
 ## Tests
 

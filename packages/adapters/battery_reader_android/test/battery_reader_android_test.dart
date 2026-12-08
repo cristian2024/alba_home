@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:battery_reader_android/battery_reader_android.dart';
 import 'package:battery_reader_android/src/android_battery_reader.dart';
 import 'package:battery_reader_android/src/battery_channels.dart';
@@ -101,6 +103,48 @@ void main() {
       expect(state(AndroidBatteryStatus.notCharging, plugged: 1), BatteryChargeState.notCharging);
       expect(state(AndroidBatteryStatus.unknown, plugged: 1), BatteryChargeState.unknown);
     });
+  });
+
+  test('varios oyentes a la vez reciben todos los cambios', () async {
+    const AndroidBatteryReader reader = AndroidBatteryReader();
+    final List<BatteryStatus> first = <BatteryStatus>[];
+    final List<BatteryStatus> second = <BatteryStatus>[];
+    final StreamSubscription<BatteryStatus> a = reader.watchStatus().listen(first.add);
+    await pumpEventQueue();
+    final StreamSubscription<BatteryStatus> b = reader.watchStatus().listen(second.add);
+    await pumpEventQueue();
+
+    android.set(const BatteryStatus(level: 70, state: BatteryChargeState.charging, temperatureCelsius: 30));
+    await pumpEventQueue();
+
+    expect(first.map((BatteryStatus status) => status.level), <int>[64, 70]);
+    expect(second.map((BatteryStatus status) => status.level), <int>[64, 70]);
+
+    await a.cancel();
+    android.set(const BatteryStatus(level: 75, state: BatteryChargeState.charging, temperatureCelsius: 30));
+    await pumpEventQueue();
+    expect(second.last.level, 75);
+    await b.cancel();
+  });
+
+  test('si la lectura actual falla, watchStatus lo avisa y sigue con los cambios', () async {
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel(BatteryChannels.methods),
+      (MethodCall call) async => throw PlatformException(code: 'sin_bateria'),
+    );
+    final List<Object> errors = <Object>[];
+    final List<int> levels = <int>[];
+    final StreamSubscription<BatteryStatus> subscription = const AndroidBatteryReader()
+        .watchStatus()
+        .listen((BatteryStatus status) => levels.add(status.level), onError: errors.add);
+    await pumpEventQueue();
+
+    android.set(const BatteryStatus(level: 70, state: BatteryChargeState.charging, temperatureCelsius: 30));
+    await pumpEventQueue();
+
+    expect(errors.single, isA<PlatformException>());
+    expect(levels.last, 70);
+    await subscription.cancel();
   });
 
   test('current sin respuesta de Android da una lectura desconocida', () async {

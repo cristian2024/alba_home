@@ -1,6 +1,6 @@
 name: battery_reader_android
 description: Adaptador de core_battery para Android. Lee nivel, estado de carga y temperatura de la batería con ACTION_BATTERY_CHANGED, sin permisos.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:
