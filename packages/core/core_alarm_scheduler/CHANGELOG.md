@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 - 2026-12-21
+
+### Añadido
+
+- `ScheduledAlarm.stopLabel`: el texto del botón de la notificación que la detiene. `AlarmScheduler` documenta que una alarma puede dejar de sonar sin pasar por la app (ese botón o descartar la notificación): sale de `watchRinging` y quien la programó la da por apagada.
+
 ## 0.1.0 - 2026-11-22
 
 ### Añadido

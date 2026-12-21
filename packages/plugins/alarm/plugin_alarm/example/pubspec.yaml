@@ -11,7 +11,7 @@ resolution: workspace
 
 dependencies:
   alarm_domain: ^0.2.0
-  core_alarm_scheduler: ^0.1.0
+  core_alarm_scheduler: ^0.2.0
   core_di:
     git:
       url: https://github.com/cristian2024/flutter_shared.git

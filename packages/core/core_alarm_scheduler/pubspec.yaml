@@ -1,6 +1,6 @@
 name: core_alarm_scheduler
 description: Contrato para programar alarmas exactas que suenan aunque la app esté cerrada (AlarmScheduler), con sus tests de contrato y un doble en memoria.
-version: 0.1.0
+version: 0.2.0
 publish_to: none
 
 environment:
