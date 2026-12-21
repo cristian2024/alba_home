@@ -54,10 +54,11 @@ final RegExp _storageEnginePackage =
 /// dependencia git): no tienen carpeta aquí, así que su rol va por nombre.
 const Set<String> externalAdapterPackages = <String>{'storage_isar'};
 
-/// Sufijo de un adaptador de funcionalidad (`<funcionalidad>_<motor>`, p. ej.
-/// `item_tracker_isar` o `ambient_sounds_shared_preferences`).
+/// Sufijo de un adaptador de funcionalidad (`<funcionalidad>_<motor>` o
+/// `<funcionalidad>_<plataforma>`, p. ej. `item_tracker_isar`,
+/// `ambient_sounds_shared_preferences` o `huawei_guide_android`).
 final RegExp _featureAdapterName =
-    RegExp(r'_(isar|sqflite|sqlite|drift|hive|objectbox|realm|sembast|shared_preferences)$');
+    RegExp(r'_(isar|sqflite|sqlite|drift|hive|objectbox|realm|sembast|shared_preferences|android)$');
 
 enum _Role {
   /// App o app de ejemplo: compone paquetes y elige adaptadores.
