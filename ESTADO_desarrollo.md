@@ -112,3 +112,4 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 - Fase 3, pasos 1 a 5 (ver `PROMPT_desarrollo.md`).
 - Conectar el Mate 20 Lite por `adb` para la prueba de la alarma (ahora no hay dispositivo).
 - Revisar el identificador Android antes del APK de release.
+- Mejorar las notificaciones de alarma y temporizador (usuario, 2026-12-21): deben verse también con la pantalla bloqueada, con su botón para apagarlas. Hoy (`alarm_scheduler_alarm` 0.2.0, `androidFullScreenIntent: true`) solo se ha probado con la pantalla desbloqueada y otra app delante, donde sale como aviso flotante con «Apagar» o «Detener». Falta probar en el Mate 20 Lite con la pantalla bloqueada y apagada, y revisar los permisos de EMUI (notificaciones en la pantalla de bloqueo, pantalla completa).
