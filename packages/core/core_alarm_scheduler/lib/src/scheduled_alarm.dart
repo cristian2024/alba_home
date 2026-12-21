@@ -12,6 +12,7 @@ class ScheduledAlarm extends Equatable {
     required this.title,
     required this.soundAsset,
     this.body,
+    this.stopLabel,
     this.volume = 1,
     this.fadeIn = Duration.zero,
     this.vibrate = true,
@@ -30,6 +31,11 @@ class ScheduledAlarm extends Equatable {
 
   /// Texto secundario de la notificación (ya traducido).
   final String? body;
+
+  /// Texto del botón de la notificación que la detiene (ya traducido); sin
+  /// él, la notificación no lleva botón. Detenerla desde ahí la quita de
+  /// `AlarmScheduler.watchRinging` como `AlarmScheduler.stop`.
+  final String? stopLabel;
 
   /// Asset del sonido, tal como lo declara el `pubspec.yaml` que lo aporta.
   final String soundAsset;
@@ -50,6 +56,7 @@ class ScheduledAlarm extends Equatable {
         at: at ?? this.at,
         title: title,
         body: body,
+        stopLabel: stopLabel,
         soundAsset: soundAsset,
         volume: volume,
         fadeIn: fadeIn,
@@ -58,7 +65,7 @@ class ScheduledAlarm extends Equatable {
       );
 
   @override
-  List<Object?> get props => <Object?>[id, at, title, body, soundAsset, volume, fadeIn, vibrate, loop];
+  List<Object?> get props => <Object?>[id, at, title, body, stopLabel, soundAsset, volume, fadeIn, vibrate, loop];
 
   @override
   bool get stringify => true;
