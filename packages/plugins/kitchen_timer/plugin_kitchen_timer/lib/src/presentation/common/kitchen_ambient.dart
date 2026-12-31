@@ -15,11 +15,11 @@ abstract final class KitchenPriorities {
   static const int finished = 2;
 
   /// Un temporizador en marcha, como bloque normal: delante de la próxima
-  /// alarma (10), que puede esperar.
-  static const int running = 9;
+  /// alarma (11), que puede esperar.
+  static const int running = 10;
 
   /// Uno en pausa, detrás de la próxima alarma.
-  static const int paused = 11;
+  static const int paused = 12;
 }
 
 /// Ids de los avisos, los bloques y las acciones, para

@@ -472,8 +472,8 @@ void main() {
 
       expect(statuses.map((AmbientStatus s) => '${s.label} ${s.detail} ${s.priority}'), <String>[
         '0:00 Temporizador 2',
-        '8:24 Pasta 9',
-        '3:10 Huevos 11',
+        '8:24 Pasta 10',
+        '3:10 Huevos 12',
       ]);
       expect(statuses[1].semanticLabel, 'Pasta: 8 minutos y 24 segundos');
       expect(statuses.last.semanticLabel, 'Huevos, en pausa: 3 minutos y 10 segundos');
@@ -590,7 +590,7 @@ void main() {
       expect(harness.plugin.id, 'kitchen_timer');
       expect(harness.plugin.nameKey, 'kitchen.name');
       expect(harness.plugin.descriptionKey, 'kitchen.description');
-      expect(harness.plugin.version, '0.2.0');
+      expect(harness.plugin.version, '0.2.2');
       expect(harness.plugin.entryRoute, KitchenRoutes.base);
       expect(harness.plugin.icon, isNotNull);
       expect(await harness.plugin.isAvailable(), isTrue);

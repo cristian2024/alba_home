@@ -83,7 +83,7 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
   IconData get icon => AppIcons.timer.iconData;
 
   @override
-  String get version => '0.2.0';
+  String get version => '0.2.2';
 
   @override
   String get entryRoute => KitchenRoutes.base;
