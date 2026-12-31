@@ -63,7 +63,7 @@ dependencies:
   plugin_clock: ^0.1.4
   plugin_kitchen_timer: ^0.1.0
   plugin_photo_frame: ^0.1.0
-  plugin_settings: ^0.1.0
+  plugin_settings: ^0.2.0
   storage_isar:
     git:
       url: https://github.com/cristian2024/flutter_shared.git

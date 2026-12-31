@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 - 2026-12-08
+
+### Añadido
+
+- Resumen bajo el título de cada fila: la `SettingsSummaryQuery` (`settings_contract`) que el plugin de la sección registra con el nombre de su ruta. Con atención, la fila va en ocre.
+- `locator` opcional en `SettingsPlugin`, de donde salen los resúmenes.
+
 ## 0.1.0 - 2026-12-07
 
 ### Añadido

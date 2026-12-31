@@ -1,15 +1,24 @@
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
+import 'package:settings_contract/settings_contract.dart';
 
 import '../i18n/strings.g.dart';
 import '../settings_link.dart';
 
 /// El índice de los ajustes (08.1): cerrar, el título y las secciones en dos
-/// columnas. Cada fila abre la pantalla de su sección.
+/// columnas. Cada fila abre la pantalla de su sección y, si [summaryFor] da
+/// el resumen de su ruta, lo muestra bajo el título.
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key, required this.links, required this.onOpen, required this.onClose});
+  const SettingsScreen({
+    super.key,
+    required this.links,
+    required this.onOpen,
+    required this.onClose,
+    this.summaryFor,
+  });
 
   final List<SettingsLink> links;
+  final SettingsSummaryQuery? Function(String route)? summaryFor;
   final ValueChanged<String> onOpen;
   final VoidCallback onClose;
 
@@ -51,8 +60,12 @@ class SettingsScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: AppLayout.gutter,
                   children: <Widget>[
-                    Expanded(child: _Column(links: ordered.take(leftCount).toList(), onOpen: onOpen)),
-                    Expanded(child: _Column(links: ordered.skip(leftCount).toList(), onOpen: onOpen)),
+                    Expanded(
+                      child: _Column(links: ordered.take(leftCount).toList(), summaryFor: summaryFor, onOpen: onOpen),
+                    ),
+                    Expanded(
+                      child: _Column(links: ordered.skip(leftCount).toList(), summaryFor: summaryFor, onOpen: onOpen),
+                    ),
                   ],
                 ),
               ),
@@ -66,9 +79,10 @@ class SettingsScreen extends StatelessWidget {
 
 /// Una columna de filas.
 class _Column extends StatelessWidget {
-  const _Column({required this.links, required this.onOpen});
+  const _Column({required this.links, required this.summaryFor, required this.onOpen});
 
   final List<SettingsLink> links;
+  final SettingsSummaryQuery? Function(String route)? summaryFor;
   final ValueChanged<String> onOpen;
 
   @override
@@ -77,9 +91,10 @@ class _Column extends StatelessWidget {
         spacing: AppSpacing.s400,
         children: <Widget>[
           for (final SettingsLink link in links)
-            AppSettingsRow(
-              icon: link.section.icon,
+            _SectionRow(
+              link: link,
               title: _title(link.section),
+              summary: summaryFor?.call(link.route),
               onTap: () => onOpen(link.route),
             ),
         ],
@@ -96,4 +111,38 @@ class _Column extends StatelessWidget {
       SettingsSection.language => sections.language,
     };
   }
+}
+
+/// La fila de una sección, con su resumen si lo hay. Se suscribe al montarse:
+/// al cambiar de idioma la página se monta de nuevo y el resumen llega
+/// traducido.
+class _SectionRow extends StatefulWidget {
+  const _SectionRow({required this.link, required this.title, required this.summary, required this.onTap});
+
+  final SettingsLink link;
+  final String title;
+  final SettingsSummaryQuery? summary;
+  final VoidCallback onTap;
+
+  @override
+  State<_SectionRow> createState() => _SectionRowState();
+}
+
+class _SectionRowState extends State<_SectionRow> {
+  late final Stream<SettingsSummary>? _summary = widget.summary?.watchSettingsSummary();
+
+  @override
+  Widget build(BuildContext context) => StreamBuilder<SettingsSummary>(
+        stream: _summary,
+        builder: (BuildContext context, AsyncSnapshot<SettingsSummary> snapshot) {
+          final SettingsSummary? summary = snapshot.data;
+          return AppSettingsRow(
+            icon: widget.link.section.icon,
+            title: widget.title,
+            subtitle: summary?.text,
+            attention: summary?.attention ?? false,
+            onTap: widget.onTap,
+          );
+        },
+      );
 }

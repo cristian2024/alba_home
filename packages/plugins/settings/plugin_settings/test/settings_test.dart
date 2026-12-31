@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:core_contracts/core_contracts.dart';
+import 'package:core_di/core_di.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_settings/plugin_settings.dart';
+import 'package:settings_contract/settings_contract.dart';
+import 'package:settings_contract/testing.dart';
 
 const List<SettingsLink> alarmsAndPhotos = <SettingsLink>[
   SettingsLink(section: SettingsSection.photos, route: '/photos'),
@@ -79,6 +82,24 @@ void main() {
     }
   });
 
+  testWidgets('cada fila lleva el resumen que publica su plugin y lo sigue', (WidgetTester tester) async {
+    final ServiceLocator locator = ServiceLocator();
+    final InMemorySettingsSummaryQuery alarms = InMemorySettingsSummaryQuery(const SettingsSummary('2 activas'));
+    locator.registerSingleton<SettingsSummaryQuery>(alarms, instanceName: '/alarm');
+    addTearDown(alarms.close);
+    await pumpSettings(tester, SettingsPlugin(links: alarmsAndPhotos, locator: locator, localization: localization));
+
+    expect(tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Alarmas')).subtitle, '2 activas');
+    expect(tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Fotos')).subtitle, isNull);
+
+    alarms.summary = const SettingsSummary('Pendiente', attention: true);
+    await tester.pump();
+    await tester.pump();
+    final AppSettingsRow row = tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Alarmas'));
+    expect(row.subtitle, 'Pendiente');
+    expect(row.attention, isTrue);
+  });
+
   testWidgets('una fila abre su pantalla encima y cerrar vuelve', (WidgetTester tester) async {
     await pumpSettings(tester, SettingsPlugin(links: alarmsAndPhotos, localization: localization));
 
@@ -106,7 +127,7 @@ void main() {
     await plugin.initialize();
 
     expect(plugin.id, 'settings');
-    expect(plugin.version, '0.1.0');
+    expect(plugin.version, '0.2.0');
     expect(plugin.entryRoute, '/settings');
     expect(plugin.nameKey, 'settings.name');
     expect(plugin.descriptionKey, 'settings.description');
