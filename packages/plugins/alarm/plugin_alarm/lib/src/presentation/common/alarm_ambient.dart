@@ -14,12 +14,12 @@ abstract final class AlarmPriorities {
   /// 1 · Alarma sonando, a pantalla completa.
   static const int ringing = 1;
 
-  /// 4 · Alarmas sin permiso: banner y bloque urgente.
-  static const int blocked = 4;
+  /// 5 · Alarmas sin permiso: banner y bloque urgente.
+  static const int blocked = 5;
 
   /// La próxima alarma o la pospuesta, como bloque normal. Va detrás de todos
-  /// los avisos de la tabla (que llegan a 9).
-  static const int next = 10;
+  /// los avisos de la tabla (que llegan a 10).
+  static const int next = 11;
 }
 
 /// Ids de los avisos y de sus acciones, para `AmbientAlertSource.onAction`.
