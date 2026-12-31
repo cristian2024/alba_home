@@ -100,6 +100,21 @@ import 'package:shared_preferences/shared_preferences.dart';
     ]);
   });
 
+  test('un adaptador de funcionalidad para Android es un adaptador', () {
+    featureFolder();
+    package('packages/plugins/item_tracker/item_tracker_android', 'item_tracker_android');
+    source('packages/plugins/item_tracker/item_tracker_android/lib/native.dart',
+        "import 'package:item_tracker_domain/item_tracker_domain.dart';\n");
+    source('packages/plugins/item_tracker/plugin_item_tracker/lib/a.dart',
+        "import 'package:item_tracker_android/native.dart';\n");
+    package('apps/app', 'app');
+    source('apps/app/lib/bootstrap.dart', "import 'package:item_tracker_android/native.dart';\n");
+
+    expect(findViolations(root).map((ArchitectureViolation v) => v.file), <String>[
+      'packages/plugins/item_tracker/plugin_item_tracker/lib/a.dart',
+    ]);
+  });
+
   group('Regla 1', () {
     test('detecta un plugin que importa otro plugin', () {
       package('packages/plugins/plugin_a', 'plugin_a');
