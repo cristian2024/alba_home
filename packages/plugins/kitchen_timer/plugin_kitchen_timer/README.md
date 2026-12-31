@@ -21,8 +21,8 @@ Después crea `KitchenTimerPlugin(locator: …)`, llama a `initialize()` y añad
   | Estado | Prioridad | Bloque |
   | :--- | :--- | :--- |
   | Terminado | 2 | «0:00 · Pasta», aviso |
-  | En marcha | 9 | «8:24 · Pasta» |
-  | En pausa | 11 | «3:10 · Huevos» |
+  | En marcha | 10 | «8:24 · Pasta» |
+  | En pausa | 12 | «3:10 · Huevos» |
 
 - **Aviso a pantalla completa** con prioridad 2 y ruta `/kitchen/finished` mientras haya terminados. Acciones `add_minute`, `stop` (el primero) y `stop_all`.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 - 2026-12-31
+
+### Cambiado
+
+- Prioridades de diez niveles (09.2): los bloques de un temporizador en marcha y en pausa pasan al 10 y al 12. Terminado sigue en el 2.
+
 ## 0.2.1 - 2026-12-31
 
 ### Cambiado
