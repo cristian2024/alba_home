@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.13.0+14 - 2026-12-31
+
+### Añadido
+
+- Agenda (`plugin_agenda` 0.1.0): recordatorios y eventos que se repiten y avisan aunque Alba esté cerrada. Es un modo, a la derecha de Cocina, y también se abre desde Ajustes. En el reloj salen lo pendiente y lo próximo de hoy.
+- Sus avisos esperan callados mientras haya otro más importante a pantalla completa: la alarma, un temporizador terminado o la batería crítica.
+
+### Cambiado
+
+- El índice de Ajustes tiene siete secciones y se desliza.
+- Los avisos siguen los diez niveles de prioridad de 09.2, con la agenda en el cuarto.
+- Tests de integración: uno nuevo para los recordatorios, y los toques esperan a que la página deje de deslizarse.
+
 ## 0.12.1+13 - 2026-12-31
 
 ### Cambiado

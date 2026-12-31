@@ -13,7 +13,9 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerDesignSystemLicenses();
   final AlbaEnvironment environment = await bootstrapAlba(
-    languageCode: LocalizationCoordinator.resolveLanguage(PlatformDispatcher.instance.locales),
+    languageCode: LocalizationCoordinator.resolveLanguage(
+      PlatformDispatcher.instance.locales,
+    ),
   );
   runApp(AlbaApp(environment: environment));
 }

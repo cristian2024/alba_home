@@ -13,16 +13,21 @@ class MarkedAssetBundle extends CachingAssetBundle {
 
   @override
   Future<ByteData> load(String key) async {
-    final Object? marked = _markTexts(jsonDecode(await _bundle.loadString(key)));
+    final Object? marked = _markTexts(
+      jsonDecode(await _bundle.loadString(key)),
+    );
     return ByteData.sublistView(utf8.encode(jsonEncode(marked)));
   }
 
   static Object? _markTexts(Object? node) => switch (node) {
-        final Map<String, Object?> map => <String, Object?>{
-            for (final MapEntry<String, Object?> entry in map.entries) entry.key: _markTexts(entry.value),
-          },
-        final List<Object?> list => <Object?>[for (final Object? item in list) _markTexts(item)],
-        final String text => '$mark$text',
-        _ => node,
-      };
+    final Map<String, Object?> map => <String, Object?>{
+      for (final MapEntry<String, Object?> entry in map.entries)
+        entry.key: _markTexts(entry.value),
+    },
+    final List<Object?> list => <Object?>[
+      for (final Object? item in list) _markTexts(item),
+    ],
+    final String text => '$mark$text',
+    _ => node,
+  };
 }

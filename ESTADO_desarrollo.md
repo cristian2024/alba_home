@@ -1,10 +1,10 @@
-# Alba · bitácora de desarrollo (fases 3 a 5)
+# Alba · bitácora de desarrollo (fases 3 a 5 y 7)
 
-Última actualización: 2026-12-31 (app 0.12.1, ambientes, textos en la app y «Ver todos»).
+Última actualización: 2026-12-31 (app 0.13.0 con la agenda).
 
 ## Fase actual
 
-**Fases 3 y 4 cerradas. Fase 5 (app y modo aparato) entera en `main`**, con `apps/alba` 0.12.1+13. En el Mate 20 Lite está instalada la 0.11.0+11. Para cerrarla faltan la llave de firma, revisar el cargador y el visto bueno del usuario tras una semana de uso (ver «Pendientes»).
+**Fases 3 y 4 cerradas. Fase 5 (app y modo aparato) entera en `main`**, y la **fase 7 (agenda)**, programada, en `apps/alba` 0.13.0+14, que es la instalada en el Mate 20 Lite. Para cerrar la 5 faltan la llave de firma, revisar el cargador y el visto bueno del usuario tras una semana de uso (ver «Pendientes»).
 
 ### Fase 3 (visto bueno el 2026-11-22)
 
@@ -98,6 +98,16 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 - **«Ver todos»** (#88 y #89, app 0.12.1+13): la ficha de Cocina destaca en ámbar y con flecha, sin el lavado de la elegida. En Penpot, el componente `Saved/Chip/More` y las pantallas 05.1b, 05.3b y 05.7 «Tiempos guardados», en claro y oscuro (aprobadas el 2026-12-31).
 - **Qué se versiona** (#87 y #91): del diseño, solo `DESIGN.md`, `tokens.json`, `spec.json` y el original del icono. El logo completo (`marca/`), las imágenes, las notas de diseño y Penpot están en esta carpeta, ignorados por git. Al pasar a una rama anterior al #91 y volver, git borra del disco lo que allí estaba versionado: copiar antes `design/`.
 
+### Fase 7 · agenda (en curso, `PLAN.md` §12)
+
+- **Base** (2026-12-31): `agenda_domain` 0.1.0, `agenda_isar` 0.1.0 y `design_system` 0.2.2, con sus tests. Lo hecho se guarda como «hasta qué día», sin historial. Al mover una serie con un recordatorio pendiente, ese queda suelto para que no se pierda.
+- **`plugin_agenda`** 0.1.0 (2026-12-31): pantallas 10.1 a 10.11, avisos, bloques del reloj, resumen de Ajustes y `example/`, con sus tests. `clock_contract` 0.1.1 añade `NightHoursQuery`, y `design_system` 0.2.2, los componentes de la agenda. Comparado con Penpot en imágenes. La agenda vacía empieza 16 más arriba que en Penpot, para que «Nuevo» no toque los puntos de modo.
+- **Decidido al programarlo:** cambiar la repetición afecta a toda la serie sin preguntar; «Hecho» sale solo en recordatorios de hoy o anteriores; «Sonar también de noche» se ofrece también en los eventos, que en Penpot no lo tenían.
+- **Encaje** (2026-12-31): prioridades de diez niveles en alarma, sonidos, batería y Cocina; Ajustes con siete secciones por filas; en el reloj, nombres en dos líneas y lo pendiente de la agenda delante de la alarma (`byPrioritySources`). El reloj publica su horario de noche.
+- **App** 0.13.0+14 (2026-12-31): Agenda es el cuarto modo, a la derecha de Cocina, y también se abre desde Ajustes. Sus avisos esperan callados mientras haya otro más importante a pantalla completa (`AmbientHost.watchFullScreenAbove`).
+- **Probado** (2026-12-31): los cinco tests de integración, en un emulador y en el Mate 20 Lite. Falta usarla a mano en el aparato: escribir con el teclado en horizontal, de noche y con la app cerrada.
+- **PRs:** `design_system` #93, `clock_contract` #94, prioridades #95 a #98, Ajustes #99, reloj #100 y agenda #101.
+
 ### design_system (paso 4)
 
 - `packages/design_system` 0.1.0, solo Flutter. Tokens generados por `tool/generate_tokens.dart` desde `tokens.json` y los iconos de `spec.json`; un test falla si lo versionado no coincide con el JSON.
@@ -151,13 +161,13 @@ Para cerrar la fase 5:
 
 - **Llave de firma y `android/key.properties`** (los crea el usuario). Sin ellos, la release va firmada con la llave de depuración. Pasar a la definitiva obliga a desinstalar Alba, así que se pierden las alarmas y los ajustes: mejor antes de la semana de uso.
 - **Cargador de la mesa de noche:** comprobar que la batería sube con la pantalla encendida (ver el apagado del 2026-12-21).
-- **Instalar la 0.12.1 en el Mate 20 Lite** y pasar allí los tests de integración.
+- **Probar a mano la agenda** en el Mate 20 Lite: escribir con el teclado en horizontal, un aviso de noche y otro con Alba cerrada.
 - **Visto bueno del usuario** tras una semana de uso.
 
 Después:
 
 - **Mejorar las notificaciones de alarma y temporizador** (usuario, 2026-12-21): deben verse también con la pantalla bloqueada, con su botón para apagarlas. Hoy (`androidFullScreenIntent: true`) solo se han probado con la pantalla desbloqueada y otra app delante. Ahí salen como aviso flotante, pero plegado: en EMUI, «Apagar» no se ve hasta desplegarlo con la flecha. Llevaban el icono de Flutter; falta ver cómo queda el de Alba. Falta también probar en el Mate 20 Lite con la pantalla bloqueada y apagada, y revisar los permisos de EMUI (notificaciones en la pantalla de bloqueo, pantalla completa).
-- **Aviso de carga alta:** elegir entre apagarlo por defecto o quitarlo (`PLAN.md` §12).
+- **Aviso de carga alta:** elegir entre apagarlo por defecto o quitarlo (`PLAN.md` §13).
 - `alarm_domain` debe usar `wall_clock`; hoy tiene su propia copia de `WallClock`.
 - Actualizar Dart y Flutter y cambiar los *method channels* por interop nativa directa, solo en los adaptadores.
 - Repasar toda la app con TalkBack.

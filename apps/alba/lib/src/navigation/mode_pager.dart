@@ -27,8 +27,13 @@ class AlbaModes {
   int indexOf(String location) => routes.indexOf(location);
 
   /// Solo los modos con ruta en [available] (el plugin arrancó).
-  AlbaModes onlyAvailable(Set<String> available) =>
-      AlbaModes(routes: <String>[for (final String route in routes) if (available.contains(route)) route], home: home);
+  AlbaModes onlyAvailable(Set<String> available) => AlbaModes(
+    routes: <String>[
+      for (final String route in routes)
+        if (available.contains(route)) route,
+    ],
+    home: home,
+  );
 }
 
 /// Junta las rutas de los modos en un `StatefulShellRoute` con un [ModePager]:
@@ -47,12 +52,26 @@ List<RouteBase> withModePager(List<RouteBase> routes, AlbaModes modes) {
   }
   return <RouteBase>[
     StatefulShellRoute(
-      builder: (BuildContext context, GoRouterState state, StatefulNavigationShell shell) => shell,
-      navigatorContainerBuilder: (BuildContext context, StatefulNavigationShell shell, List<Widget> children) =>
-          ModePager(shell: shell, home: modes.routes.indexOf(modes.home), children: children),
+      builder:
+          (
+            BuildContext context,
+            GoRouterState state,
+            StatefulNavigationShell shell,
+          ) => shell,
+      navigatorContainerBuilder:
+          (
+            BuildContext context,
+            StatefulNavigationShell shell,
+            List<Widget> children,
+          ) => ModePager(
+            shell: shell,
+            home: modes.routes.indexOf(modes.home),
+            children: children,
+          ),
       branches: <StatefulShellBranch>[
         for (final String path in modes.routes)
-          if (byPath[path] case final GoRoute route) StatefulShellBranch(routes: <RouteBase>[route], preload: true),
+          if (byPath[path] case final GoRoute route)
+            StatefulShellBranch(routes: <RouteBase>[route], preload: true),
       ],
     ),
     for (final RouteBase route in routes)
@@ -64,7 +83,12 @@ List<RouteBase> withModePager(List<RouteBase> routes, AlbaModes modes) {
 /// siguiendo al dedo. Los puntos de modo se ven siempre, tenues, y del todo
 /// mientras se desliza. El gesto atrás de Android vuelve al reloj.
 class ModePager extends StatefulWidget {
-  const ModePager({super.key, required this.shell, required this.home, required this.children});
+  const ModePager({
+    super.key,
+    required this.shell,
+    required this.home,
+    required this.children,
+  });
 
   final StatefulNavigationShell shell;
 
@@ -77,7 +101,9 @@ class ModePager extends StatefulWidget {
 }
 
 class _ModePagerState extends State<ModePager> {
-  late final PageController _controller = PageController(initialPage: widget.shell.currentIndex);
+  late final PageController _controller = PageController(
+    initialPage: widget.shell.currentIndex,
+  );
   bool _moving = false;
 
   StatefulNavigationShell get _shell => widget.shell;
@@ -88,8 +114,16 @@ class _ModePagerState extends State<ModePager> {
     // La rama cambió desde fuera (tocar el bloque de un sonido, el gesto
     // atrás): la página la sigue.
     final int index = _shell.currentIndex;
-    if (_controller.hasClients && _controller.page?.round() != index && !_moving) {
-      unawaited(_controller.animateToPage(index, duration: ModePagerLayout.back, curve: Curves.easeOutCubic));
+    if (_controller.hasClients &&
+        _controller.page?.round() != index &&
+        !_moving) {
+      unawaited(
+        _controller.animateToPage(
+          index,
+          duration: ModePagerLayout.back,
+          curve: Curves.easeOutCubic,
+        ),
+      );
     }
   }
 
@@ -153,7 +187,11 @@ class _ModePagerState extends State<ModePager> {
                 opacity: _moving ? 1 : ModePagerLayout.restingDots,
                 duration: ModePagerLayout.dotsFade,
                 child: Center(
-                  child: AppModeDots(count: widget.children.length, index: index, tone: AppToneScope.of(context)),
+                  child: AppModeDots(
+                    count: widget.children.length,
+                    index: index,
+                    tone: AppToneScope.of(context),
+                  ),
                 ),
               ),
             ),

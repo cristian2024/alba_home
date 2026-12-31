@@ -46,23 +46,33 @@ class _AlbaAppState extends State<AlbaApp> {
 
   late final List<String> _entries = <String>[
     for (final HomePlugin plugin in _plugins)
-      if (plugin is HomePluginEntryRoute) (plugin as HomePluginEntryRoute).entryRoute,
+      if (plugin is HomePluginEntryRoute)
+        (plugin as HomePluginEntryRoute).entryRoute,
   ];
 
   /// El inicio: el de los modos si su plugin arrancó o, si no, el primero con
   /// pantalla propia.
-  late final String? _entry = _entries.contains(widget.modes.home) ? widget.modes.home : _entries.firstOrNull;
+  late final String? _entry = _entries.contains(widget.modes.home)
+      ? widget.modes.home
+      : _entries.firstOrNull;
 
   /// Solo los modos cuyo plugin arrancó.
   late final AlbaModes _modes = widget.modes.onlyAvailable(_entries.toSet());
 
   late final GoRouter _router = GoRouter(
     initialLocation: AlbaApp.home,
-    redirect: (BuildContext context, GoRouterState state) => state.matchedLocation == AlbaApp.home ? _entry : null,
+    redirect: (BuildContext context, GoRouterState state) =>
+        state.matchedLocation == AlbaApp.home ? _entry : null,
     routes: <RouteBase>[
-      GoRoute(path: AlbaApp.home, builder: (BuildContext context, GoRouterState state) => const SizedBox.shrink()),
+      GoRoute(
+        path: AlbaApp.home,
+        builder: (BuildContext context, GoRouterState state) =>
+            const SizedBox.shrink(),
+      ),
       ...withModePager(
-        withLanguageRebuild(<RouteBase>[for (final HomePlugin plugin in _plugins) ...plugin.routes]),
+        withLanguageRebuild(<RouteBase>[
+          for (final HomePlugin plugin in _plugins) ...plugin.routes,
+        ]),
         _modes,
       ),
     ],
@@ -70,8 +80,9 @@ class _AlbaAppState extends State<AlbaApp> {
 
   /// Si hay un aviso a pantalla completa: mientras lo haya, no se vuelve al
   /// reloj por no tocar la pantalla.
-  late final Stream<bool> _fullScreenAlert =
-      _ambient.watch().map((AmbientResolution resolution) => resolution.fullScreen != null);
+  late final Stream<bool> _fullScreenAlert = _ambient.watch().map(
+    (AmbientResolution resolution) => resolution.fullScreen != null,
+  );
 
   StreamSubscription<NightPhase>? _phase;
   bool _night = false;
@@ -79,7 +90,9 @@ class _AlbaAppState extends State<AlbaApp> {
   @override
   void initState() {
     super.initState();
-    _phase = widget.environment.nightMode?.watchPhase().listen((NightPhase phase) {
+    _phase = widget.environment.nightMode?.watchPhase().listen((
+      NightPhase phase,
+    ) {
       if (phase.isNight != _night) {
         setState(() => _night = phase.isNight);
       }
@@ -95,37 +108,41 @@ class _AlbaAppState extends State<AlbaApp> {
 
   @override
   Widget build(BuildContext context) {
-    final ValueListenable<String> languageCode = widget.environment.localization.languageCode;
+    final ValueListenable<String> languageCode =
+        widget.environment.localization.languageCode;
     return LanguageScope(
       languageCode: languageCode,
       child: ValueListenableBuilder<String>(
         valueListenable: languageCode,
-        builder: (BuildContext context, String language, Widget? child) => AppToneScope(
-          tone: _night ? AppTone.night : AppTone.surface,
-          child: MaterialApp.router(
-          title: AlbaApp.appName,
-          debugShowCheckedModeBanner: false,
-          theme: _night ? AppTheme.night : AppTheme.light,
-          darkTheme: _night ? AppTheme.night : AppTheme.dark,
-          locale: Locale(language),
-          localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
-          supportedLocales: LocalizationCoordinator.supportedLocales,
-          routerConfig: _router,
-          // Ajusta todo al espacio útil de la pantalla (diálogos incluidos).
-          builder: (BuildContext context, Widget? child) => AppViewport(
-            child: IdleReturn(
-              isHome: () => _router.state.matchedLocation == _entry,
-              onReturn: () => _router.go(AlbaApp.home),
-              blocked: _fullScreenAlert,
-              child: AmbientAlertNavigator(
-                host: _ambient,
-                router: _router,
-                child: child ?? const SizedBox.shrink(),
+        builder: (BuildContext context, String language, Widget? child) =>
+            AppToneScope(
+              tone: _night ? AppTone.night : AppTone.surface,
+              child: MaterialApp.router(
+                title: AlbaApp.appName,
+                debugShowCheckedModeBanner: false,
+                theme: _night ? AppTheme.night : AppTheme.light,
+                darkTheme: _night ? AppTheme.night : AppTheme.dark,
+                locale: Locale(language),
+                localizationsDelegates:
+                    LocalizationCoordinator.localizationsDelegates,
+                supportedLocales: LocalizationCoordinator.supportedLocales,
+                routerConfig: _router,
+                // Ajusta todo al espacio útil de la pantalla (diálogos
+                // incluidos).
+                builder: (BuildContext context, Widget? child) => AppViewport(
+                  child: IdleReturn(
+                    isHome: () => _router.state.matchedLocation == _entry,
+                    onReturn: () => _router.go(AlbaApp.home),
+                    blocked: _fullScreenAlert,
+                    child: AmbientAlertNavigator(
+                      host: _ambient,
+                      router: _router,
+                      child: child ?? const SizedBox.shrink(),
+                    ),
+                  ),
+                ),
               ),
             ),
-          ),
-        ),
-        ),
       ),
     );
   }

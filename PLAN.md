@@ -238,9 +238,21 @@ Los datos son pocos: unas diez alarmas, tiempos guardados de cocina, temporizado
 
 **Recomendación:** `isar_community` **3.4.1**, reutilizando `storage_isar` desde `flutter_packages`. Si más adelante quieres reducir el riesgo, `drift` es la salida natural, y este proyecto, con tan pocos datos, sería un buen lugar para probar el cambio de motor. home_tasks puede seguir en 3.3.2 o subir cuando quiera.
 
-## 12. Para una siguiente versión
+## 12. Fase 7: agenda (recordatorios y eventos)
+
+Reglas y pantallas (`10.x`) aprobadas el 2026-12-31; están en `DESIGN.md`. Alba crea sus propios recordatorios y eventos y funciona sin conexión.
+
+1. **Base:** `agenda_domain` (reglas y copia con versión), `agenda_isar` y lo nuevo de `design_system` (dos iconos y etiquetas de dos líneas en los bloques del reloj).
+2. **`plugin_agenda`:** lista, crear y editar, repetir, borrar, avisos y posponer, con sus textos y su `example/`.
+3. **Encaje:** prioridades de 9 a 10 niveles (los de 4 en adelante suben uno en alarma, batería, sonidos y fotos), índice de Ajustes que se desliza, bloques de dos líneas en el reloj y deslizar de Cocina a Agenda.
+4. **App:** composición, textos, tests de integración y prueba en el Mate 20 Lite.
+
+**Pasar algo entre Alba y home_tasks** es enviar una copia, no sincronizar: después cada app va por su lado. `AgendaSnapshot` ya define el formato, pensado para un QR. Las pantallas de enviar y recibir esperan a que home_tasks tenga eventos; entonces `agenda_domain` se movería a `flutter_shared` para que lo usen las dos.
+
+## 13. Para una siguiente versión
 
 - **Canciones propias para alarmas y recordatorios.** Una carpeta local dedicada a la que llegan por USB, como las fotos. La alarma guarda la ruta de la canción, sin copiarla, para que cambiar o sustituir el archivo se note. Como Alba es el launcher y está siempre abierto, el plugin comprueba el archivo poco antes de cada alarma (y al programarla); si falta, la reprograma con el tono de alarma del sistema. Queda el riesgo de que se borre en ese último margen, en el que el paquete `alarm` sonaría en silencio y solo vibraría.
 - **Sonidos de fondo propios.** Añadir sonidos nuevos al selector de Sonidos y cambiar el audio de cualquiera de los existentes por uno a gusto (por ejemplo, una grabación real de lluvia en vez de la generada). Los archivos llegarían, como las fotos, a una carpeta local por USB. El catálogo dejaría de ser fijo en el código y pasaría a venir de un contrato con su adaptador. Si un archivo propio falta, se vuelve al sonido incluido o se muestra el aviso de 04.5. Necesita diseño en Penpot (cómo se añade o se cambia un sonido, y cómo crece la cuadrícula de 04.1 con más de 8).
 - **Elegir fotos desde el teléfono.** Además de copiarlas por USB, abrir el selector de fotos de Android desde Fotos (06.1 y 06.2), elegir una o varias de la galería del teléfono y que Alba las copie solas a `Alba/Fotos`, donde la presentación las recoge como cualquier otra. Iría en el adaptador de la carpeta, detrás de un contrato propio (por ejemplo, `PhotoImporter`), para que el plugin no conozca el selector. La copia conserva el nombre del archivo (que es el `id` de la foto) y, si ya existe uno igual, añade un sufijo en vez de sustituirlo. Necesita diseño en Penpot (dónde va la acción y cómo se ve mientras copia o si falla una).
 - **Aviso de carga alta con Alba siempre enchufado.** El aviso de 07.1 («Batería al 80 %… desenchufa el cargador») choca con el modo aparato, que pide tener Alba siempre enchufado: sale cada vez que arranca la app y su consejo no se puede seguir. Queda decidido no pedir que se desenchufe (sin ciclo de carga), y se mantiene el aviso de temperatura, que es el riesgo real. Falta elegir entre dejarlo apagado por defecto, con «Apagado» como un valor más de la fila «Carga alta» de 08.3 (si algún día se vuelve al ciclo de carga, se enciende ahí), o quitarlo del todo (aviso, umbral guardado en Isar y fila de 08.3). Las dos cambian el diseño de 07.1 y 08.3 en Penpot.
+- **Prioridades de avisos y bloques en una sola tabla.** Hoy cada plugin guarda sus números (alarma, Cocina, batería, sonidos, reloj y agenda), y añadir un nivel obliga a tocarlos todos; además, el 11 de la próxima alarma está copiado en los tests de sonidos y del reloj y en el ejemplo del reloj. Pasarían a un paquete de `packages/contracts/` con la lista completa, en orden y con nombre (`AmbientPriority.nextAlarm`…), que usarían los plugins, los tests y los ejemplos.
