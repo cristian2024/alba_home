@@ -335,6 +335,7 @@ Francos y táctiles: píldoras grandes, planas, que se reconocen por color y bor
 
 ### Chips
 - **Tiempos guardados** (`Saved/Chip`): píldoras de 72 con nombre y minutos («Pasta 10 min»). La seleccionada lleva lavado ámbar, borde ámbar y texto `amber-ink`.
+- **Ver todos** (`Saved/Chip/More`): misma píldora de 72, con borde ámbar, texto ámbar y flecha, sin lavado. Sale al final de las fichas solo cuando algún tiempo guardado no cabe en las dos filas, y abre «Tiempos guardados».
 
 ### Cards / Containers
 - **Tarjeta de temporizador** (`Timer/Card`, 264 × 268, radio 24, relleno 20): nombre, estado, cifra de 56, pista de 8 y fila de botones «+1 min» y pausa. Estados: en marcha, en pausa (cifra atenuada), terminada (lavado ámbar con borde) y detenida (hundida, con «Deshacer»). La × de detener mide 48 a propósito, para no parar un temporizador sin querer.

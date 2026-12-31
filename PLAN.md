@@ -68,7 +68,7 @@ Un flujo por página, y el sistema de diseño en páginas propias:
 
 ### 3.4 Cómo se trabaja
 
-Igual que en `design_system`: servidor `penpot-mcp` local, plugin conectado desde el navegador y scripts versionados en `design/` para poder rehacer el archivo. Las exportaciones en PNG y un `spec.json` quedan en `design/referencia_penpot/` como referencia para Flutter.
+Igual que en `design_system`: servidor `penpot-mcp` local, plugin conectado desde el navegador y scripts en `design/` para poder rehacer el archivo. Las exportaciones en PNG y un `spec.json` quedan en `design/referencia_penpot/` como referencia para Flutter; en git solo están `tokens.json` y `spec.json`, y el resto de `design/` (imágenes, notas y scripts) se queda en local.
 
 ## 4. Fase 2: auditoría con Impeccable
 

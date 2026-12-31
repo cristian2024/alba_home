@@ -25,10 +25,17 @@ devtools_options.yaml
 *.so
 isar.dll
 
-# Fuera del repo: modelos de la base 3D, logo completo (en design/logo/ está el
-# original del icono), archivos de Penpot y estado local de Impeccable (en
-# design/referencia_penpot/ están las exportaciones que usa el código).
+# Fuera del repo: modelos de la base 3D, logo completo y estado local de Impeccable.
 hardware/
 marca/
-design/penpot/
 .impeccable/
+
+# De design/ solo se versiona lo que usa el código: el original del icono y los
+# datos exportados de Penpot (tokens.json y spec.json). Las imágenes, las notas y
+# los archivos de Penpot se quedan en local.
+design/*
+!design/logo/
+!design/referencia_penpot/
+design/referencia_penpot/*
+!design/referencia_penpot/tokens.json
+!design/referencia_penpot/spec.json
