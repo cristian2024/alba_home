@@ -30,7 +30,7 @@ dependencies:
   photo_frame_contract: ^0.1.0
   photo_frame_domain: ^0.1.0
   photo_source_local_folder: ^0.1.0
-  plugin_photo_frame: ^0.1.0
+  plugin_photo_frame: ^0.1.1
 
 dev_dependencies:
   flutter_lints: ^6.0.0

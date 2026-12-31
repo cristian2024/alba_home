@@ -23,7 +23,17 @@
       "interval": "Cambiar de foto",
       "order": "Orden",
       "show": "Mostrar fotos",
-      "showDetail": "Solo de día. De noche, el reloj va sobre negro"
+      "showDetail": "Solo de día. De noche, el reloj va sobre negro",
+      "count": {
+        "one": "1 foto",
+        "other": "{n} fotos"
+      },
+      "everyInterval": "{count} · cada {interval}",
+      "everyMinute": "{count} · cada minuto",
+      "everyHour": "{count} · cada hora",
+      "empty": "La carpeta está vacía",
+      "hidden": "No se muestran",
+      "noAccess": "Sin permiso para verlas"
     },
     "interval": {
       "title": "Cambiar de foto",

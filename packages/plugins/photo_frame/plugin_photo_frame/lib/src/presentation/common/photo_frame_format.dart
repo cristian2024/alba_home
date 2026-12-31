@@ -1,5 +1,8 @@
+import 'package:core_photo_source/core_photo_source.dart';
 import 'package:photo_frame_domain/photo_frame_domain.dart';
+import 'package:settings_contract/settings_contract.dart';
 
+import '../../domain/photo_frame_service.dart';
 import '../../i18n/strings.g.dart';
 
 /// Textos de los ajustes de las fotos.
@@ -24,6 +27,27 @@ abstract final class PhotoFrameFormat {
       PhotoInterval.hour1 => strings.everyHour,
       _ => strings.every(interval: interval(value)),
     };
+  }
+
+  /// El resumen de las fotos en Ajustes (08.1): «248 fotos · cada 5 min».
+  static SettingsSummary settingsSummary(PhotoFrameSnapshot snapshot) {
+    final PhotosTranslations$photos$settings$es strings = photosStrings.photos.settings;
+    if (snapshot.access != PhotoAccess.granted) {
+      return SettingsSummary(strings.noAccess);
+    }
+    if (!snapshot.settings.showPhotos) {
+      return SettingsSummary(strings.hidden);
+    }
+    if (snapshot.photoCount == 0) {
+      return SettingsSummary(strings.empty);
+    }
+    final String count = strings.count(n: snapshot.photoCount);
+    final PhotoInterval value = snapshot.settings.interval;
+    return SettingsSummary(switch (value) {
+      PhotoInterval.minute1 => strings.everyMinute(count: count),
+      PhotoInterval.hour1 => strings.everyHour(count: count),
+      _ => strings.everyInterval(count: count, interval: interval(value)),
+    });
   }
 
   static String order(PhotoOrder order) {

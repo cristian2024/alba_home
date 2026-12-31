@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-12-08
+
+### Añadido
+
+- Resumen para Ajustes: `PhotoFramePlugin` es una `SettingsSummaryQuery` (`settings_contract`) y se registra con el nombre de `PhotoFrameRoutes.base`. Dice cuántas fotos hay y cada cuánto cambian, o si la carpeta está vacía, si no se muestran o si falta el permiso. Pasa sus tests de contrato.
+
 ## 0.1.0 - 2026-12-07
 
 ### Añadido

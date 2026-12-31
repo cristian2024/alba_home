@@ -23,7 +23,17 @@
       "interval": "Change photo",
       "order": "Order",
       "show": "Show photos",
-      "showDetail": "By day only. At night, the clock sits on black"
+      "showDetail": "By day only. At night, the clock sits on black",
+      "count": {
+        "one": "1 photo",
+        "other": "{n} photos"
+      },
+      "everyInterval": "{count} · every {interval}",
+      "everyMinute": "{count} · every minute",
+      "everyHour": "{count} · every hour",
+      "empty": "The folder is empty",
+      "hidden": "Not shown",
+      "noAccess": "No permission to see them"
     },
     "interval": {
       "title": "Change photo",
