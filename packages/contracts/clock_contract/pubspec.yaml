@@ -1,6 +1,6 @@
 name: clock_contract
-description: API pública del reloj para otros plugins y la app, en Dart puro. La fase de noche (NightModeQuery) para el tono de noche y las horas de silencio.
-version: 0.1.0
+description: API pública del reloj para otros plugins y la app, en Dart puro. La fase de noche (NightModeQuery) para el tono de noche y las horas de silencio, y el horario de noche (NightHoursQuery).
+version: 0.1.1
 publish_to: none
 
 environment:

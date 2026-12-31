@@ -5,6 +5,7 @@ import 'dart:async';
 
 import 'clock_contract.dart';
 
+export 'src/testing/night_hours_query_contract.dart';
 export 'src/testing/night_mode_query_contract.dart';
 
 /// [NightModeQuery] en memoria: el test fija la fase. Cumple
@@ -23,23 +24,50 @@ class InMemoryNightModeQuery implements NightModeQuery {
   }
 
   @override
-  Stream<NightPhase> watchPhase() {
-    StreamSubscription<NightPhase>? subscription;
-    late final StreamController<NightPhase> controller;
-    controller = StreamController<NightPhase>(
-      onListen: () {
-        controller.add(_phase);
-        subscription = _changes.stream.listen(controller.add, onDone: controller.close);
-      },
-      // No devuelve el futuro de cancel(): `first` lo esperaría y, con el
-      // reloj simulado de testWidgets, no se completa.
-      onCancel: () {
-        unawaited(subscription?.cancel());
-      },
-    );
-    return controller.stream;
-  }
+  Stream<NightPhase> watchPhase() => _replayCurrent(() => _phase, _changes.stream);
 
   /// Cierra el stream.
   Future<void> close() => _changes.close();
+}
+
+/// [NightHoursQuery] en memoria: el test fija el horario. Cumple
+/// `nightHoursQueryContract`.
+class InMemoryNightHoursQuery implements NightHoursQuery {
+  /// Sin [hours], de 22:30 a 6:45.
+  InMemoryNightHoursQuery({NightHours? hours}) : _hours = hours ?? NightHours(start: 22 * 60 + 30, end: 6 * 60 + 45);
+
+  final StreamController<NightHours> _changes = StreamController<NightHours>.broadcast();
+  NightHours _hours;
+
+  NightHours get hours => _hours;
+
+  set hours(NightHours value) {
+    _hours = value;
+    _changes.add(value);
+  }
+
+  @override
+  Stream<NightHours> watchNightHours() => _replayCurrent(() => _hours, _changes.stream);
+
+  /// Cierra el stream.
+  Future<void> close() => _changes.close();
+}
+
+/// Emite [current] al suscribirse y después [changes], suscribiéndose en el
+/// mismo momento para no perder nada.
+Stream<T> _replayCurrent<T>(T Function() current, Stream<T> changes) {
+  StreamSubscription<T>? subscription;
+  late final StreamController<T> controller;
+  controller = StreamController<T>(
+    onListen: () {
+      controller.add(current());
+      subscription = changes.listen(controller.add, onDone: controller.close);
+    },
+    // No devuelve el futuro de cancel(): `first` lo esperaría y, con el reloj
+    // simulado de testWidgets, no se completa.
+    onCancel: () {
+      unawaited(subscription?.cancel());
+    },
+  );
+  return controller.stream;
 }

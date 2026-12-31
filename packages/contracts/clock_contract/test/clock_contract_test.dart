@@ -10,6 +10,33 @@ void main() {
     dispose: (NightModeQuery query) => (query as InMemoryNightModeQuery).close(),
   );
 
+  nightHoursQueryContract(
+    'InMemoryNightHoursQuery',
+    create: () async => InMemoryNightHoursQuery(),
+    setHours: (NightHoursQuery query, NightHours hours) async => (query as InMemoryNightHoursQuery).hours = hours,
+    dispose: (NightHoursQuery query) => (query as InMemoryNightHoursQuery).close(),
+  );
+
+  test('NightHours sabe qué horas son de noche, cruce o no la medianoche', () {
+    final NightHours crossing = NightHours(start: 22 * 60 + 30, end: 6 * 60 + 45);
+    expect(crossing.includes(22 * 60 + 29), isFalse);
+    expect(crossing.includes(22 * 60 + 30), isTrue);
+    expect(crossing.includes(0), isTrue);
+    expect(crossing.includes(6 * 60 + 44), isTrue);
+    expect(crossing.includes(6 * 60 + 45), isFalse);
+
+    final NightHours sameDay = NightHours(start: 60, end: 120);
+    expect(sameDay.includes(59), isFalse);
+    expect(sameDay.includes(60), isTrue);
+    expect(sameDay.includes(120), isFalse);
+  });
+
+  test('NightHours rechaza horas imposibles', () {
+    expect(() => NightHours(start: 60, end: 60), throwsArgumentError);
+    expect(() => NightHours(start: -1, end: 60), throwsArgumentError);
+    expect(() => NightHours(start: 0, end: NightHours.minutesPerDay), throwsArgumentError);
+  });
+
   test('InMemoryNightModeQuery empieza con lo que se le pasa', () async {
     final InMemoryNightModeQuery query = InMemoryNightModeQuery(phase: NightPhase.night);
 
