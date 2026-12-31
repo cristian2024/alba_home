@@ -6,7 +6,7 @@ Plugin de cocina de Alba: varios temporizadores a la vez, con nombre y tiempos g
 
 La app registra en el `ServiceLocator`:
 - `KitchenTimerRepository`, con `KitchenTimerIsar` de `kitchen_timer_isar`;
-- `AlarmScheduler` (de `core_alarm_scheduler`), con `AlarmSchedulerModule`. Programa una alarma por temporizador en marcha, así que suena aunque la app muera;
+- `AlarmScheduler` (de `core_alarm_scheduler`), con `AlarmSchedulerModule`. Programa una alarma por temporizador en marcha, así que suena aunque la app muera. Su notificación lleva «Detener», y detenerlo ahí lo quita como desde la pantalla;
 - opcionalmente `AudioPlayback` (de `core_audio`): con la app abierta, suena por él si Android no deja programar alarmas exactas;
 - opcionalmente `Clock`, `IdGenerator`, `WallClock` (de `wall_clock`) y `EventBus` (de `core_events`).
 
@@ -35,6 +35,7 @@ Las alarmas que programa llevan el prefijo `kitchen_timer:` y solo toca las suya
 | `/kitchen` | 05.1, 05.2, 05.2b | Sin temporizadores, los tiempos guardados de un toque. Con uno, la cuenta atrás en grande; con varios, tarjetas (hasta tres centradas, con más se deslizan). Al detener una tarjeta queda 5 s con «Deshacer». Si alguno terminó, enseña los terminados |
 | `/kitchen/new` | 05.3 | Minutos (0–99) y segundos con ruedas, el nombre y los tiempos guardados. Empieza con el más reciente |
 | `/kitchen/new/name` | 05.4 | El nombre, el único sitio con teclado, con sugerencias. En horizontal el teclado tapa casi todo: mientras está abierto, el campo va en la cabecera y las sugerencias se ocultan |
+| `/kitchen/saved` | Tiempos guardados | Todos, con scroll vertical. Se abre con la ficha «Ver todos» de 05.1 y 05.3, que sale solo si alguno no cabe en las dos filas. Tocar uno empieza a contar (desde 05.1) o lo elige (desde 05.3) y devuelve su id con `pop`; mantenerlo pulsado lo edita. No está en Penpot |
 | `/kitchen/saved/:id` | Editar tiempo | Se abre manteniendo pulsada una ficha de tiempo guardado (en 05.1 o 05.3). Ruedas y nombre como 05.3, «Guardar» y «Borrar». No está en Penpot |
 | `/kitchen/finished` | 05.5, 05.6 | Uno terminado a pantalla completa («Añadir 1 min» y «Detener») o varios en tarjetas con ✓ y «Parar los dos» o «Parar todos». Se cierra sola cuando no queda ninguno, si está delante |
 

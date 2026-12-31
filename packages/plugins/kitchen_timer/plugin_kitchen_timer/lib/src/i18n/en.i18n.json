@@ -112,7 +112,8 @@
     },
     "notification": {
       "title": "{name} {ready}",
-      "body": "{duration} timer"
+      "body": "{duration} timer",
+      "stop": "Stop"
     },
     "block": {
       "semantic": "{name}: {remaining}",
@@ -124,6 +125,14 @@
       "softEgg": "Soft-boiled egg",
       "rice": "Rice",
       "tea": "Tea"
+    },
+    "allSaved": {
+      "title": "Saved times",
+      "close": "Back",
+      "more": "See all",
+      "moreSemantic": "See all {n} saved times",
+      "hintStart": "Tap one to start counting; hold to edit it.",
+      "hintChoose": "Tap one to choose it; hold to edit it."
     }
   }
 }

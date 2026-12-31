@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,7 +20,13 @@ import 'kitchen_cubit.dart';
 /// guardados (05.1), uno en grande (05.2b) o varios en tarjetas (05.2). Si
 /// alguno terminó, enseña los terminados (05.5 y 05.6).
 class KitchenScreen extends StatelessWidget {
-  const KitchenScreen({super.key, required this.wallClock, required this.onCreate, required this.onEditSaved});
+  const KitchenScreen({
+    super.key,
+    required this.wallClock,
+    required this.onCreate,
+    required this.onEditSaved,
+    required this.onShowAllSaved,
+  });
 
   final WallClock wallClock;
   final VoidCallback onCreate;
@@ -26,6 +34,9 @@ class KitchenScreen extends StatelessWidget {
   /// Abre «Editar tiempo» con el tiempo guardado de ese id (mantener pulsada
   /// su ficha).
   final ValueChanged<String> onEditSaved;
+
+  /// Abre «Tiempos guardados» y devuelve el id del tocado (`null`: ninguno).
+  final Future<String?> Function() onShowAllSaved;
 
   @override
   Widget build(BuildContext context) => BlocBuilder<KitchenCubit, KitchenViewState>(
@@ -35,7 +46,12 @@ class KitchenScreen extends StatelessWidget {
           if (state.snapshot.finished.isNotEmpty) {
             body = FinishedView(state: state, wallClock: wallClock);
           } else if (cards.isEmpty) {
-            body = _EmptyKitchen(savedTimes: state.snapshot.savedTimes, onCreate: onCreate, onEditSaved: onEditSaved);
+            body = _EmptyKitchen(
+              savedTimes: state.snapshot.savedTimes,
+              onCreate: onCreate,
+              onEditSaved: onEditSaved,
+              onShowAllSaved: onShowAllSaved,
+            );
           } else if (cards.length == 1 && state.stopped.isEmpty) {
             body = _SingleTimer(timer: cards.single, now: state.now, onCreate: onCreate);
           } else {
@@ -48,10 +64,12 @@ class KitchenScreen extends StatelessWidget {
 
 /// 05.1: «Nada en el fuego» y los tiempos guardados, que empiezan de un toque.
 class _EmptyKitchen extends StatelessWidget {
-  const _EmptyKitchen({required this.savedTimes, required this.onCreate, required this.onEditSaved});
-
-  /// Caben dos filas de fichas.
-  static const int maxChips = 4;
+  const _EmptyKitchen({
+    required this.savedTimes,
+    required this.onCreate,
+    required this.onEditSaved,
+    required this.onShowAllSaved,
+  });
 
   /// Encima y debajo de «Nada en el fuego», como en Penpot. Si falta alto
   /// (la barra de estado), se recortan para no tapar los puntos de los modos.
@@ -60,10 +78,26 @@ class _EmptyKitchen extends StatelessWidget {
   final List<SavedTime> savedTimes;
   final VoidCallback onCreate;
   final ValueChanged<String> onEditSaved;
+  final Future<String?> Function() onShowAllSaved;
+
+  /// Empieza el tiempo tocado en «Tiempos guardados».
+  Future<void> _showAll(KitchenCubit cubit) async {
+    final String? id = await onShowAllSaved();
+    if (id == null || cubit.isClosed) {
+      return;
+    }
+    for (final SavedTime time in cubit.state.snapshot.savedTimes) {
+      if (time.id == id) {
+        await cubit.start(time);
+        return;
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final KitchenTranslations$kitchen$es strings = kitchenStrings.kitchen;
+    final KitchenTranslations$kitchen$allSaved$es allStrings = strings.allSaved;
     final AppThemeColors theme = AppThemeColors.of(context);
     final KitchenCubit cubit = context.read<KitchenCubit>();
     return Column(
@@ -92,8 +126,14 @@ class _EmptyKitchen extends StatelessWidget {
             maxRows: KitchenChipRowsLimits.maxRows,
             spacing: AppSpacing.s400,
             runSpacing: AppSpacing.s400,
+            more: AppSavedChip(
+              label: allStrings.more,
+              duration: '${savedTimes.length}',
+              semanticLabel: allStrings.moreSemantic(n: savedTimes.length),
+              onTap: () => unawaited(_showAll(cubit)),
+            ),
             children: <Widget>[
-              for (final SavedTime time in savedTimes.take(maxChips))
+              for (final SavedTime time in savedTimes)
                 KitchenSavedChip(
                   label: time.name,
                   duration: KitchenFormat.duration(time.duration),

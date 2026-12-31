@@ -64,6 +64,103 @@ void main() {
     });
   });
 
+  group('todos los tiempos guardados', () {
+    /// Dos más antiguos que los cuatro de serie: no caben en las dos filas.
+    Future<void> addOlder() async {
+      final DateTime old = DateTime.utc(2020);
+      await harness.repository.saveSavedTime(
+        SavedTime(id: 'lentejas', name: 'Lentejas', duration: const Duration(minutes: 35), lastUsedAt: old),
+      );
+      await harness.repository.saveSavedTime(
+        SavedTime(id: 'pan', name: 'Pan', duration: const Duration(minutes: 25), lastUsedAt: old),
+      );
+    }
+
+    testWidgets('si caben todos, no sale «Ver todos»', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      harness = Harness();
+      await harness.start();
+      await harness.pump(tester, KitchenRoutes.base);
+
+      expect(find.bySemanticsLabel(RegExp('Ver los')), findsNothing);
+      semantics.dispose();
+    });
+
+    testWidgets('desde la cocina vacía, «Ver todos» los enseña y tocar uno empieza', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      harness = Harness();
+      await harness.start();
+      await addOlder();
+      final GoRouter router = await harness.pump(tester, KitchenRoutes.base);
+      await settle(tester);
+
+      expect(find.bySemanticsLabel('Empezar Lentejas, 35 min'), findsNothing);
+      await tester.tap(find.bySemanticsLabel('Ver los 6 tiempos guardados'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.matchedLocation, KitchenRoutes.saved);
+      expect(find.text('Tiempos guardados'), findsOneWidget);
+      expect(find.byType(AppSavedChip), findsNWidgets(6));
+
+      await tester.tap(find.bySemanticsLabel('Empezar Lentejas, 35 min'));
+      await tester.pumpAndSettle();
+      await settle(tester);
+
+      expect(router.state.matchedLocation, KitchenRoutes.base);
+      expect(find.text('35:00'), findsOneWidget);
+      semantics.dispose();
+    });
+
+    testWidgets('desde el nuevo temporizador, tocar uno lo elige', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      await addOlder();
+      final GoRouter router = await harness.pump(tester, KitchenRoutes.base);
+      unawaited(router.push(KitchenRoutes.create));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.widgetWithText(AppSavedChip, 'Ver todos'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppSavedChip>(find.widgetWithText(AppSavedChip, 'Pasta')).selected, isTrue);
+
+      await tester.tap(find.widgetWithText(AppSavedChip, 'Pan'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.matchedLocation, KitchenRoutes.create);
+      expect(tester.widget<AppSettingsField>(find.byType(AppSettingsField)).value, 'Pan');
+    });
+
+    testWidgets('mantener pulsado uno abre «Editar tiempo»', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      await addOlder();
+      final GoRouter router = await harness.pump(tester, KitchenRoutes.base);
+      unawaited(router.push(KitchenRoutes.saved));
+      await tester.pumpAndSettle();
+
+      await tester.longPress(find.widgetWithText(AppSavedChip, 'Pan'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.matchedLocation, KitchenRoutes.editSavedOf('pan'));
+      expect(find.text('Editar tiempo'), findsOneWidget);
+    });
+
+    testWidgets('cerrar vuelve sin empezar nada', (WidgetTester tester) async {
+      harness = Harness();
+      await harness.start();
+      await addOlder();
+      final GoRouter router = await harness.pump(tester, KitchenRoutes.base);
+      unawaited(router.push(KitchenRoutes.saved));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.bySemanticsLabel('Volver'));
+      await tester.pumpAndSettle();
+
+      expect(router.state.matchedLocation, KitchenRoutes.base);
+      expect(await harness.repository.getTimers(), isEmpty);
+    });
+  });
+
   group('un temporizador (05.2b)', () {
     testWidgets('cuenta atrás en grande, pausa, sigue, +1 min y detener sin deshacer', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();

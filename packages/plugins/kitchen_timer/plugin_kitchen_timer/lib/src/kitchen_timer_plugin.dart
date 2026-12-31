@@ -31,6 +31,7 @@ import 'presentation/kitchen_routes.dart';
 import 'presentation/name/timer_name_screen.dart';
 import 'presentation/new_timer/new_timer_cubit.dart';
 import 'presentation/new_timer/new_timer_screen.dart';
+import 'presentation/saved/saved_times_screen.dart';
 
 /// Plugin de cocina: varios temporizadores a la vez.
 ///
@@ -82,7 +83,7 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
   IconData get icon => AppIcons.timer.iconData;
 
   @override
-  String get version => '0.1.1';
+  String get version => '0.2.0';
 
   @override
   String get entryRoute => KitchenRoutes.base;
@@ -129,6 +130,7 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
           texts: (KitchenTimer timer) => (
             title: KitchenFormat.readyTitle(timer.name),
             body: i18n.kitchenStrings.kitchen.notification.body(duration: KitchenFormat.duration(timer.duration)),
+            stop: i18n.kitchenStrings.kitchen.notification.stop,
           ),
         );
         await SeedSavedTimes(repository, ids, clock)(KitchenFormat.defaultSavedTimes);
@@ -252,6 +254,10 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
               wallClock: _dependencies.wallClock,
               onCreate: () => context.push(KitchenRoutes.create),
               onEditSaved: (String id) => context.push(KitchenRoutes.editSavedOf(id)),
+              onShowAllSaved: () => context.push<String>(
+                KitchenRoutes.saved,
+                extra: const SavedTimesRequest(purpose: SavedTimesPurpose.start),
+              ),
             ),
           ),
         ),
@@ -263,8 +269,30 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
               onClose: () => _leave(context),
               onEditName: (String current) => context.push<String>(KitchenRoutes.name, extra: current),
               onEditSaved: (String id) => context.push(KitchenRoutes.editSavedOf(id)),
+              onShowAllSaved: (String? selectedId) => context.push<String>(
+                KitchenRoutes.saved,
+                extra: SavedTimesRequest(purpose: SavedTimesPurpose.choose, selectedId: selectedId),
+              ),
             ),
           ),
+        ),
+        GoRoute(
+          path: KitchenRoutes.saved,
+          builder: (BuildContext context, GoRouterState state) {
+            final Object? extra = state.extra;
+            final SavedTimesRequest request =
+                extra is SavedTimesRequest ? extra : const SavedTimesRequest(purpose: SavedTimesPurpose.start);
+            return BlocProvider<KitchenCubit>(
+              create: (BuildContext context) => KitchenCubit(_dependencies),
+              child: SavedTimesScreen(
+                purpose: request.purpose,
+                selectedId: request.selectedId,
+                onChoose: (String id) => context.pop(id),
+                onEditSaved: (String id) => context.push(KitchenRoutes.editSavedOf(id)),
+                onClose: () => _leave(context),
+              ),
+            );
+          },
         ),
         GoRoute(
           path: KitchenRoutes.editSaved,

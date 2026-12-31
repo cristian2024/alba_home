@@ -16,14 +16,16 @@ abstract final class KitchenChipRowsLimits {
 /// pasado» no cabe junto a «Pasta», va con «Té» y «Arroz» sube junto a
 /// «Pasta». Un `Wrap` las pondría en orden, una por fila, y desbordaría.
 class KitchenChipRows extends MultiChildRenderObjectWidget {
-  const KitchenChipRows({
+  KitchenChipRows({
     super.key,
     required this.perRow,
     required this.maxRows,
     required this.spacing,
     required this.runSpacing,
-    required super.children,
-  });
+    required List<Widget> children,
+    Widget? more,
+  })  : hasMore = more != null,
+        super(children: <Widget>[...children, ?more]);
 
   final int perRow;
 
@@ -32,16 +34,27 @@ class KitchenChipRows extends MultiChildRenderObjectWidget {
   final double spacing;
   final double runSpacing;
 
+  /// Si el último hijo es la ficha «Ver todos». Solo sale cuando alguna ficha
+  /// se queda fuera, al final de la última fila (aunque pase de [perRow]); si
+  /// no cabe, deja fuera una ficha más.
+  final bool hasMore;
+
   @override
-  RenderKitchenChipRows createRenderObject(BuildContext context) =>
-      RenderKitchenChipRows(perRow: perRow, maxRows: maxRows, spacing: spacing, runSpacing: runSpacing);
+  RenderKitchenChipRows createRenderObject(BuildContext context) => RenderKitchenChipRows(
+        perRow: perRow,
+        maxRows: maxRows,
+        spacing: spacing,
+        runSpacing: runSpacing,
+        hasMore: hasMore,
+      );
 
   @override
   void updateRenderObject(BuildContext context, RenderKitchenChipRows renderObject) => renderObject
     ..perRow = perRow
     ..maxRows = maxRows
     ..spacing = spacing
-    ..runSpacing = runSpacing;
+    ..runSpacing = runSpacing
+    ..hasMore = hasMore;
 }
 
 class KitchenChipRowsParentData extends ContainerBoxParentData<RenderBox> {}
@@ -55,10 +68,21 @@ class RenderKitchenChipRows extends RenderBox
     required int maxRows,
     required double spacing,
     required double runSpacing,
+    bool hasMore = false,
   })  : _perRow = perRow,
         _maxRows = maxRows,
         _spacing = spacing,
-        _runSpacing = runSpacing;
+        _runSpacing = runSpacing,
+        _hasMore = hasMore;
+
+  bool _hasMore;
+  bool get hasMore => _hasMore;
+  set hasMore(bool value) {
+    if (value != _hasMore) {
+      _hasMore = value;
+      markNeedsLayout();
+    }
+  }
 
   int _perRow;
   int get perRow => _perRow;
@@ -116,17 +140,42 @@ class RenderKitchenChipRows extends RenderBox
       chips.add(child);
       child = childAfter(child);
     }
+    final RenderBox? more = hasMore && chips.isNotEmpty ? chips.removeLast() : null;
     int count = chips.length;
     ({List<List<int>> rows, List<double> widths}) packed = _pack(chips, count, maxWidth);
     while (packed.rows.length > maxRows && count > 0) {
       count--;
       packed = _pack(chips, count, maxWidth);
     }
-    final List<List<int>> rows = packed.rows;
-    final List<double> widths = packed.widths;
     _shown
       ..clear()
       ..addAll(chips.take(count));
+    if (more != null && count < chips.length) {
+      // «Ver todos» va con el índice siguiente a las fichas: al ordenar queda
+      // la última.
+      int? row = _rowForMore(more, packed, maxWidth);
+      while (row == null && count > 0) {
+        count--;
+        packed = _pack(chips, count, maxWidth);
+        row = _rowForMore(more, packed, maxWidth);
+      }
+      if (row != null) {
+        chips.add(more);
+        if (row == packed.rows.length) {
+          packed.rows.add(<int>[chips.length - 1]);
+          packed.widths.add(more.size.width);
+        } else {
+          packed.rows[row].add(chips.length - 1);
+          packed.widths[row] += spacing + more.size.width;
+        }
+        _shown
+          ..clear()
+          ..addAll(chips.take(count))
+          ..add(more);
+      }
+    }
+    final List<List<int>> rows = packed.rows;
+    final List<double> widths = packed.widths;
     // Luego, en el orden de uso: la fila del primero va arriba y, dentro de
     // cada fila, el más reciente a la izquierda.
     for (final List<int> row in rows) {
@@ -153,6 +202,24 @@ class RenderKitchenChipRows extends RenderBox
       y += height;
     }
     size = constraints.constrain(Size(width, y));
+  }
+
+  /// La fila (en el orden de [_pack]) donde cabe [more] al final: la que se
+  /// ve la última o, si no cabe, una nueva. `null` si tampoco hay sitio.
+  int? _rowForMore(RenderBox more, ({List<List<int>> rows, List<double> widths}) packed, double maxWidth) {
+    final List<List<int>> rows = packed.rows;
+    if (rows.isNotEmpty) {
+      int last = 0;
+      for (int row = 1; row < rows.length; row++) {
+        if (rows[row].reduce(math.min) > rows[last].reduce(math.min)) {
+          last = row;
+        }
+      }
+      if (packed.widths[last] + spacing + more.size.width <= maxWidth) {
+        return last;
+      }
+    }
+    return rows.length < maxRows && more.size.width <= maxWidth ? rows.length : null;
   }
 
   /// De la más ancha a la más estrecha, cada una de las [count] primeras en
