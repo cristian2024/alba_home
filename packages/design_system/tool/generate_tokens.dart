@@ -17,4 +17,12 @@ void main() {
     File('lib/src/tokens/${file.key}').writeAsStringSync(file.value);
     stdout.writeln('lib/src/tokens/${file.key}');
   }
+  final ProcessResult formatted = Process.runSync(
+    Platform.resolvedExecutable,
+    <String>['format', 'lib/src/tokens'],
+  );
+  if (formatted.exitCode != 0) {
+    stderr.write(formatted.stderr);
+    exitCode = formatted.exitCode;
+  }
 }

@@ -45,17 +45,25 @@ class AppCalendarDay extends StatelessWidget {
       child: Center(
         child: Text(
           '$day',
-          style: (isPast ? AppTypography.bodyLarge : AppTypography.labelLarge).copyWith(color: color),
+          style: (isPast ? AppTypography.bodyLarge : AppTypography.labelLarge)
+              .copyWith(color: color),
         ),
       ),
     );
     if (isPast) {
-      return Semantics(label: semanticLabel, enabled: false, excludeSemantics: true, child: label);
+      return Semantics(
+        label: semanticLabel,
+        enabled: false,
+        excludeSemantics: true,
+        child: label,
+      );
     }
     return AppPressable(
       onTap: tap,
       color: selected ? theme.actionPrimaryDefault : null,
-      pressedColor: selected ? theme.actionPrimaryPressed : theme.bgSurfacePressed,
+      pressedColor: selected
+          ? theme.actionPrimaryPressed
+          : theme.bgSurfacePressed,
       borderColor: isToday && !selected ? theme.borderBrand : null,
       borderRadius: BorderRadius.circular(AppRadii.full),
       semanticLabel: semanticLabel,

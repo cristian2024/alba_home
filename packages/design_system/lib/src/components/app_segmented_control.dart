@@ -9,7 +9,12 @@ import 'app_pressable.dart';
 /// Selector de una entre pocas opciones (`Agenda/Kind/*`): píldora hundida de
 /// 48 con un tramo de 160 por opción y la elegida con lavado y borde ámbar.
 class AppSegmentedControl extends StatelessWidget {
-  const AppSegmentedControl({super.key, required this.labels, required this.selectedIndex, required this.onChanged});
+  const AppSegmentedControl({
+    super.key,
+    required this.labels,
+    required this.selectedIndex,
+    required this.onChanged,
+  });
 
   final List<String> labels;
   final int selectedIndex;
@@ -22,7 +27,10 @@ class AppSegmentedControl extends StatelessWidget {
     final AppThemeColors theme = AppThemeColors.of(context);
     final BorderRadius radius = BorderRadius.circular(AppRadii.full);
     return DecoratedBox(
-      decoration: BoxDecoration(color: theme.bgSurfaceSunken, borderRadius: radius),
+      decoration: BoxDecoration(
+        color: theme.bgSurfaceSunken,
+        borderRadius: radius,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: <Widget>[
@@ -30,7 +38,9 @@ class AppSegmentedControl extends StatelessWidget {
             AppPressable(
               onTap: () => onChanged(index),
               color: index == selectedIndex ? theme.bgBrandSubtle : null,
-              pressedColor: index == selectedIndex ? theme.bgBrandMuted : theme.bgSurfacePressed,
+              pressedColor: index == selectedIndex
+                  ? theme.bgBrandMuted
+                  : theme.bgSurfacePressed,
               borderColor: index == selectedIndex ? theme.borderBrand : null,
               borderRadius: radius,
               semanticLabel: labels[index],
@@ -43,7 +53,9 @@ class AppSegmentedControl extends StatelessWidget {
                     labels[index],
                     maxLines: 1,
                     style: AppTypography.label.copyWith(
-                      color: index == selectedIndex ? theme.textOnBrandSubtle : theme.textSecondary,
+                      color: index == selectedIndex
+                          ? theme.textOnBrandSubtle
+                          : theme.textSecondary,
                     ),
                   ),
                 ),

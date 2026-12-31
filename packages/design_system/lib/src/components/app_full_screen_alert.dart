@@ -22,7 +22,12 @@ enum AppFullScreenVariant {
 
 /// Una acción de un aviso: etiqueta, icono y qué hace.
 class AppAlertAction {
-  const AppAlertAction({required this.label, required this.onPressed, this.icon, this.semanticLabel});
+  const AppAlertAction({
+    required this.label,
+    required this.onPressed,
+    this.icon,
+    this.semanticLabel,
+  });
 
   final String label;
   final AppIconData? icon;
@@ -32,7 +37,8 @@ class AppAlertAction {
 
 /// Aviso a pantalla completa (`Alert/FullScreen/*`): sustituye la pantalla
 /// entera. Icono de 40 en círculo de 80, título en Display (en dos líneas si es
-/// largo, como el nombre de un recordatorio), subtítulo y uno o dos botones de 72 centrados (el principal a la derecha).
+/// largo, como el nombre de un recordatorio), subtítulo y uno o dos botones de
+/// 72 centrados (el principal a la derecha).
 class AppFullScreenAlert extends StatelessWidget {
   const AppFullScreenAlert({
     super.key,
@@ -62,7 +68,10 @@ class AppFullScreenAlert extends StatelessWidget {
     final (Color iconBackground, Color iconColor) = switch (variant) {
       AppFullScreenVariant.normal => (theme.bgBrandMuted, theme.textBrand),
       AppFullScreenVariant.danger => (theme.bgDangerSubtle, theme.textDanger),
-      AppFullScreenVariant.night => (AppNightColors.action, AppNightColors.textPrimary),
+      AppFullScreenVariant.night => (
+        AppNightColors.action,
+        AppNightColors.textPrimary,
+      ),
     };
     final AppAlertAction? second = secondary;
     return Semantics(
@@ -73,15 +82,25 @@ class AppFullScreenAlert extends StatelessWidget {
         // Ocupa la pantalla sin `Material` encima: sin este estilo base, los
         // textos heredarían el subrayado amarillo de depuración de Flutter.
         child: DefaultTextStyle(
-          style: AppTypography.body.copyWith(color: night ? AppNightColors.textPrimary : theme.textPrimary),
+          style: AppTypography.body.copyWith(
+            color: night ? AppNightColors.textPrimary : theme.textPrimary,
+          ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.s1200, AppSpacing.s1000, AppSpacing.s1200, AppSpacing.s1200),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.s1200,
+              AppSpacing.s1000,
+              AppSpacing.s1200,
+              AppSpacing.s1200,
+            ),
             child: Column(
               children: <Widget>[
                 Container(
                   width: 80,
                   height: 80,
-                  decoration: BoxDecoration(color: iconBackground, shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: iconBackground,
+                    shape: BoxShape.circle,
+                  ),
                   alignment: Alignment.center,
                   child: AppIcon(icon, size: 40, color: iconColor),
                 ),
@@ -91,7 +110,11 @@ class AppFullScreenAlert extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
-                  style: AppTypography.display.copyWith(color: night ? AppNightColors.textPrimary : theme.textPrimary),
+                  style: AppTypography.display.copyWith(
+                    color: night
+                        ? AppNightColors.textPrimary
+                        : theme.textPrimary,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.s200),
                 ConstrainedBox(
@@ -102,7 +125,9 @@ class AppFullScreenAlert extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: AppTypography.bodyLarge.copyWith(
-                      color: night ? AppNightColors.textSecondary : theme.textSecondary,
+                      color: night
+                          ? AppNightColors.textSecondary
+                          : theme.textSecondary,
                     ),
                   ),
                 ),
@@ -115,14 +140,18 @@ class AppFullScreenAlert extends StatelessWidget {
                       AppButton(
                         label: second.label,
                         icon: second.icon,
-                        variant: night ? AppButtonVariant.night : AppButtonVariant.secondary,
+                        variant: night
+                            ? AppButtonVariant.night
+                            : AppButtonVariant.secondary,
                         semanticLabel: second.semanticLabel,
                         onPressed: second.onPressed,
                       ),
                     AppButton(
                       label: primary.label,
                       icon: primary.icon,
-                      variant: night ? AppButtonVariant.nightPrimary : AppButtonVariant.primary,
+                      variant: night
+                          ? AppButtonVariant.nightPrimary
+                          : AppButtonVariant.primary,
                       semanticLabel: primary.semanticLabel,
                       onPressed: primary.onPressed,
                     ),

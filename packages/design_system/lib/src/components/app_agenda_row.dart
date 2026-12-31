@@ -67,28 +67,34 @@ class AppAgendaRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppThemeColors theme = AppThemeColors.of(context);
     final Color secondaryColor = theme.textSecondary;
-    final (Color background, Color border, Color timeColor, Color nameColor, Color detailColor) = switch (variant) {
+    final (
+      Color background,
+      Color border,
+      Color timeColor,
+      Color nameColor,
+      Color detailColor,
+    ) = switch (variant) {
       AppAgendaRowVariant.normal => (
-          theme.bgSurfaceRaised,
-          theme.borderDefault,
-          theme.textPrimary,
-          theme.textPrimary,
-          secondaryColor,
-        ),
+        theme.bgSurfaceRaised,
+        theme.borderDefault,
+        theme.textPrimary,
+        theme.textPrimary,
+        secondaryColor,
+      ),
       AppAgendaRowVariant.pending => (
-          theme.bgWarningSubtle,
-          theme.borderWarning,
-          theme.textWarning,
-          theme.textPrimary,
-          theme.textWarning,
-        ),
+        theme.bgWarningSubtle,
+        theme.borderWarning,
+        theme.textWarning,
+        theme.textPrimary,
+        theme.textWarning,
+      ),
       AppAgendaRowVariant.done => (
-          theme.bgSurfaceSunken,
-          theme.borderDefault,
-          secondaryColor,
-          secondaryColor,
-          secondaryColor,
-        ),
+        theme.bgSurfaceSunken,
+        theme.borderDefault,
+        secondaryColor,
+        secondaryColor,
+        secondaryColor,
+      ),
     };
     final BorderRadius radius = BorderRadius.circular(AppRadii.large);
     final VoidCallback? tap = onTap;
@@ -106,7 +112,8 @@ class AppAgendaRow extends StatelessWidget {
                 time,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: (isAllDay ? AppTypography.label : AppTypography.title).copyWith(color: timeColor),
+                style: (isAllDay ? AppTypography.label : AppTypography.title)
+                    .copyWith(color: timeColor),
               ),
             ),
             const SizedBox(width: AppSpacing.s300),
@@ -138,7 +145,10 @@ class AppAgendaRow extends StatelessWidget {
             else if (tap != null)
               Padding(
                 padding: const EdgeInsets.only(right: AppSpacing.s600),
-                child: AppIcon(AppIcons.chevronRight, color: theme.textTertiary),
+                child: AppIcon(
+                  AppIcons.chevronRight,
+                  color: theme.textTertiary,
+                ),
               ),
           ],
         ),
@@ -152,7 +162,11 @@ class AppAgendaRow extends StatelessWidget {
             label: label,
             excludeSemantics: true,
             child: DecoratedBox(
-              decoration: BoxDecoration(color: background, borderRadius: radius, border: Border.all(color: border)),
+              decoration: BoxDecoration(
+                color: background,
+                borderRadius: radius,
+                border: Border.all(color: border),
+              ),
               child: content,
             ),
           )

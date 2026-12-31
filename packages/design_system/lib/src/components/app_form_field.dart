@@ -13,7 +13,12 @@ import 'app_switch.dart';
 /// Campo de hora (`Agenda/Field/Time`), de 72 de alto: título, hora en
 /// Display y *chevron* («Empieza · 15:00»).
 class AppTimeField extends StatelessWidget {
-  const AppTimeField({super.key, required this.label, required this.time, required this.onTap});
+  const AppTimeField({
+    super.key,
+    required this.label,
+    required this.time,
+    required this.onTap,
+  });
 
   final String label;
 
@@ -34,7 +39,10 @@ class AppTimeField extends StatelessWidget {
       child: SizedBox(
         height: AppSizes.controlLarge,
         child: Padding(
-          padding: const EdgeInsets.only(left: AppSpacing.s500, right: AppSpacing.s600),
+          padding: const EdgeInsets.only(
+            left: AppSpacing.s500,
+            right: AppSpacing.s600,
+          ),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -42,10 +50,16 @@ class AppTimeField extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: theme.textPrimary,
+                  ),
                 ),
               ),
-              Text(time, maxLines: 1, style: AppTypography.display.copyWith(color: theme.textPrimary)),
+              Text(
+                time,
+                maxLines: 1,
+                style: AppTypography.display.copyWith(color: theme.textPrimary),
+              ),
               const SizedBox(width: AppSpacing.s300),
               AppIcon(AppIcons.chevronRight, color: theme.textTertiary),
             ],
@@ -59,7 +73,13 @@ class AppTimeField extends StatelessWidget {
 /// Campo con interruptor (`Agenda/Field/Switch` y `Switch-Detail`), de 72 de
 /// alto: título, detalle opcional e interruptor. Se pulsa entero.
 class AppSwitchField extends StatelessWidget {
-  const AppSwitchField({super.key, required this.label, required this.value, required this.onChanged, this.detail});
+  const AppSwitchField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onChanged,
+    this.detail,
+  });
 
   final String label;
   final String? detail;
@@ -81,7 +101,10 @@ class AppSwitchField extends StatelessWidget {
       child: SizedBox(
         height: AppSizes.controlLarge,
         child: Padding(
-          padding: const EdgeInsets.only(left: AppSpacing.s500, right: AppSpacing.s300),
+          padding: const EdgeInsets.only(
+            left: AppSpacing.s500,
+            right: AppSpacing.s300,
+          ),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -94,19 +117,27 @@ class AppSwitchField extends StatelessWidget {
                       label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: theme.textPrimary,
+                      ),
                     ),
                     if (below != null)
                       Text(
                         below,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTypography.caption.copyWith(color: theme.textSecondary),
+                        style: AppTypography.caption.copyWith(
+                          color: theme.textSecondary,
+                        ),
                       ),
                   ],
                 ),
               ),
-              AppSwitch(value: value, onChanged: onChanged, semanticLabel: label),
+              AppSwitch(
+                value: value,
+                onChanged: onChanged,
+                semanticLabel: label,
+              ),
             ],
           ),
         ),

@@ -11,6 +11,7 @@
 ### Cambiado
 
 - `AppFullScreenAlert`: un título largo pasa a dos líneas y después acaba en «…»; antes se cortaba.
+- `tool/generate_tokens.dart` formatea los archivos que genera.
 
 ## 0.2.1 - 2026-12-05
 
