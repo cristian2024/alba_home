@@ -6,10 +6,12 @@ import 'package:core_di/core_di.dart';
 import 'package:core_events/core_events.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:core_utils/core_utils.dart';
+import 'package:flutter/services.dart';
 import 'package:plugin_clock/plugin_clock.dart';
 
 import 'alba_composition.dart';
 import 'ambient/ambient_host.dart';
+import 'i18n/injected_translations.dart';
 
 /// Lo que la app necesita tras arrancar.
 class AlbaEnvironment {
@@ -43,7 +45,8 @@ class AlbaEnvironment {
 }
 
 /// Arranque:
-/// 1. Idioma ([languageCode]) y servicios base: `EventBus`, `IdGenerator`,
+/// 1. Textos que la app inyecta en los paquetes (de [assetBundle], por defecto
+///    `rootBundle`), idioma ([languageCode]) y servicios base: `EventBus`, `IdGenerator`,
 ///    [clock] (el del sistema; uno fijo en los tests) y el [AmbientHost], que el reloj pide como `AmbientFeed`.
 /// 2. Adaptadores ([adapters], por defecto [albaAdapters]): cada uno abre sus
 ///    recursos y registra sus contratos.
@@ -58,9 +61,11 @@ Future<AlbaEnvironment> bootstrapAlba({
   ServiceLocator? locator,
   LocalizationCoordinator? localization,
   Clock clock = const SystemClock(),
+  AssetBundle? assetBundle,
 }) async {
   final ServiceLocator services = locator ?? ServiceLocator.instance;
   final LocalizationCoordinator l10n = localization ?? LocalizationCoordinator.instance;
+  await injectTranslations(l10n, bundle: assetBundle ?? rootBundle, packages: injectedTranslationPackages);
   l10n.setLanguage(languageCode);
   services
     ..registerSingleton<EventBus>(EventBus(), dispose: (EventBus bus) => bus.dispose())

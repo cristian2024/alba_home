@@ -16,8 +16,17 @@ Compone el reloj, la alarma, la batería, los sonidos, la cocina, las fotos, el 
 - **Noche**: con la fase del reloj (`NightModeQuery`), toda la app pasa a negro y ámbar.
 - **Pantalla**: `AppViewport` ajusta todo al espacio útil (el diseño es de 891 × 411 dp; el Mate 20 Lite da unos 750 × 330 con su densidad de fábrica).
 - **Idioma**: el elegido en Ajustes o, si no, el del sistema (español o inglés); las páginas abiertas cambian de idioma con `LanguageRebuilder`.
+- **Textos**: los define la app (ver [Textos](#textos)).
 
 Mantener la hora abre Ajustes (08.1) con sus seis secciones (`albaSettingsLinks`): la guía de Huawei, Alarmas, Horario de noche, Avisos de batería, Fotos e Idioma. Cada fila lleva el resumen que publica su plugin con el nombre de su ruta («1 activa · próxima a las 6:30»); la de Huawei va en ocre mientras está pendiente.
+
+## Textos
+
+Todos los textos que se ven son de la app: `assets/i18n/<paquete>/es.json` y `en.json`, uno por paquete, incluidos los comunes de `core_ui`. `bootstrapAlba` los inyecta antes de iniciar los plugins (`injectTranslations`, con la lista de `lib/src/i18n/injected_translations.dart`).
+
+- **Para cambiar un texto** se edita solo aquí. El JSON del paquete es su contrato (qué claves hay y qué datos lleva cada una) y el respaldo si faltara el de la app.
+- **Clave o paquete nuevos**: se añaden también aquí, en los dos idiomas; un paquete nuevo, además, a `injectedTranslationPackages` y a `assets:` del `pubspec.yaml`. `test/injected_translations_test.dart` falla si falta o sobra una clave o no coinciden sus parámetros.
+- Los que muestra Android fuera de la app (el nombre del aviso silencioso) están en `android/app/src/main/res/values*/strings.xml`, que sustituyen a los del paquete con el mismo nombre.
 
 ## Uso
 
@@ -46,7 +55,7 @@ Para Android son dos apps, cada una con sus alarmas y ajustes. Sin `--flavor` se
 - Pantalla de inicio: filtro `HOME` + `DEFAULT` y `launchMode="singleTask"`, para que el botón de inicio llegue a la misma actividad.
 - Almacenamiento (`READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE`) y `requestLegacyExternalStorage` para leer y crear `Alba/Fotos`, la carpeta a la que llegan las fotos por USB.
 - Identificador de producción `com.uranodev.alba`. No se cambia: Android lo trataría como otra app y se perderían las alarmas, los ajustes y la elección como pantalla de inicio.
-- Icono adaptable en `mipmap-anydpi-v26`, dibujado en `drawable/ic_launcher_foreground.xml`; el maestro está en `design/logo/final/alba-icono-app.svg`.
+- Icono adaptable en `mipmap-anydpi-v26`, dibujado en `drawable/ic_launcher_foreground.xml`; el maestro está en `design/logo/alba-icono-app.svg` y el resto del logo, fuera del repo, en `../marca/`.
 - Firma de release desde `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), que no se versiona, igual que la llave. Sin ese archivo, la release se firma con la llave de depuración.
 
 ## Tests

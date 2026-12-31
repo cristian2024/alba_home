@@ -1,0 +1,26 @@
+{
+  "huawei": {
+    "name": "Huawei guide",
+    "description": "The steps so EMUI doesn't close Alba at night.",
+    "title": "Stop Huawei closing Alba",
+    "back": "Back",
+    "why": "EMUI closes apps it thinks are idle. Without this setting, it may stop Alba at night and the alarm wouldn't ring.",
+    "openSettings": "Open settings",
+    "unavailable": "This phone doesn't have that settings screen.",
+    "pending": "Not checked",
+    "done": "Done",
+    "markDone": "I've done it",
+    "undo": "Undo",
+    "markDoneSemantic": "I've turned off «Manage automatically» for Alba",
+    "undoSemantic": "Mark the guide as pending",
+    "step1": "Battery › App launch.",
+    "step2": "Find Alba and turn off «Manage automatically».",
+    "step3": "Leave the three options on.",
+    "step4": "Come back here and tap «I've done it».",
+    "stepSemantic": "Step {number}: {text}",
+    "summary": {
+      "pending": "Pending · recommended",
+      "done": "Done"
+    }
+  }
+}

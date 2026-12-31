@@ -1,0 +1,16 @@
+{
+  "settings": {
+    "name": "Settings",
+    "description": "Alba's settings index.",
+    "title": "Settings",
+    "close": "Close",
+    "sections": {
+      "huawei": "Keep Huawei from closing Alba",
+      "alarms": "Alarms",
+      "night": "Night hours",
+      "battery": "Battery alerts",
+      "photos": "Photos",
+      "language": "Language"
+    }
+  }
+}

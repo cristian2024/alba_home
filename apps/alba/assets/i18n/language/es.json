@@ -1,0 +1,13 @@
+{
+  "language": {
+    "name": "Idioma",
+    "description": "El idioma de Alba, que se cambia al momento.",
+    "title": "Idioma",
+    "back": "Volver",
+    "note": "Cambia al momento, también los días y los meses del reloj.",
+    "names": {
+      "es": "Español",
+      "en": "English"
+    }
+  }
+}

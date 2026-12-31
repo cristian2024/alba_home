@@ -5,6 +5,7 @@ import 'package:ambient_sounds_domain/testing.dart';
 import 'package:alba/src/alba_app.dart';
 import 'package:alba/src/alba_bootstrap.dart';
 import 'package:alba/src/alba_composition.dart';
+import 'package:alba/src/i18n/injected_translations.dart';
 import 'package:alba/src/navigation/mode_pager.dart';
 import 'package:battery_guard_domain/battery_guard_domain.dart';
 import 'package:battery_guard_domain/testing.dart';
@@ -49,6 +50,9 @@ import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 import 'package:plugin_language/plugin_language.dart';
 import 'package:plugin_photo_frame/plugin_photo_frame.dart';
 import 'package:plugin_settings/plugin_settings.dart';
+
+import 'helpers/app_translations.dart';
+import 'helpers/marked_asset_bundle.dart';
 
 /// Los adaptadores en memoria, en lugar de Isar, del paquete `alarm`, de
 /// `just_audio`, de shared_preferences, del lector de batería de Android y de
@@ -176,6 +180,7 @@ void main() {
     List<KitchenTimer> timers = const <KitchenTimer>[],
     int hour = 12,
     int minute = 0,
+    AssetBundle? assetBundle,
   }) async {
     tester.view
       ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight)
@@ -210,6 +215,9 @@ void main() {
       locator: ServiceLocator(),
       localization: LocalizationCoordinator(),
       clock: clock,
+      // Uno nuevo por test: `rootBundle` guarda en caché futuros del reloj
+      // simulado de un test anterior, que ya no se completan.
+      assetBundle: assetBundle ?? PlatformAssetBundle(),
     );
     await tester.pumpWidget(AlbaApp(environment: environment));
     for (int i = 0; i < 4; i++) {
@@ -292,6 +300,52 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('La carpeta está vacía'), findsOneWidget);
+  });
+
+  testWidgets('todos los textos que se ven son los de la app, no los de los paquetes', (WidgetTester tester) async {
+    const String mark = MarkedAssetBundle.mark;
+    final Alarm work = Alarm(id: 'work', time: AlarmTime(16, 30), label: 'Trabajo', soundId: 'sunrise');
+    await start(tester, alarms: <Alarm>[work], assetBundle: MarkedAssetBundle(PlatformAssetBundle()));
+    final LocalizationCoordinator localization = environment.localization;
+    // Los textos de slang son globales: las marcas pasarían al test siguiente.
+    addTearDown(() {
+      for (final String packageName in injectedTranslationPackages) {
+        for (final String languageCode in LocalizationCoordinator.supportedLanguageCodes) {
+          localization.overrideTranslations(packageName, languageCode, const <String, Object?>{});
+        }
+      }
+      localization.setLanguage(LocalizationCoordinator.defaultLanguageCode);
+    });
+
+    for (final String languageCode in LocalizationCoordinator.supportedLanguageCodes) {
+      localization.setLanguage(languageCode);
+      final List<String> fromPackage = <String>[];
+      int checked = 0;
+      for (final String packageName in injectedTranslationPackages) {
+        for (final String key in plainKeys(await appTranslations(PlatformAssetBundle(), packageName, languageCode))) {
+          checked++;
+          if (!localization.translate(key).startsWith(mark)) {
+            fromPackage.add('$packageName ($languageCode): $key');
+          }
+        }
+      }
+      expect(checked, greaterThan(250));
+      expect(fromPackage, isEmpty);
+    }
+
+    // Con plurales, listas y parámetros, que no se pueden pedir por su clave.
+    localization.setLanguage('es');
+    await tester.pump();
+    expect(find.textContaining('${mark}miércoles'), findsWidgets);
+    expect(find.textContaining('${mark}noviembre'), findsWidgets);
+    final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2100));
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    final Finder alarmsRow = find.widgetWithText(AppSettingsRow, '${mark}Alarmas');
+    expect(tester.widget<AppSettingsRow>(alarmsRow).subtitle, contains('${mark}1 activa'));
   });
 
   testWidgets('desde Ajustes se cambia el idioma y se marca la guía de Huawei', (WidgetTester tester) async {

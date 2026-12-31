@@ -1,0 +1,13 @@
+{
+  "language": {
+    "name": "Language",
+    "description": "Alba's language, which changes straight away.",
+    "title": "Language",
+    "back": "Back",
+    "note": "Changes straight away, including the clock's days and months.",
+    "names": {
+      "es": "Español",
+      "en": "English"
+    }
+  }
+}

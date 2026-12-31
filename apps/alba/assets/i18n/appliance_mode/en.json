@@ -1,0 +1,6 @@
+{
+  "appliance": {
+    "name": "Appliance mode",
+    "description": "Full screen without system bars, and always on while plugged in."
+  }
+}

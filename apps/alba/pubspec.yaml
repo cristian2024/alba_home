@@ -1,7 +1,7 @@
 name: alba
 description: Reloj de mesa de noche y cocina. Punto de composición de Alba, que ensambla los plugins y elige los adaptadores.
 publish_to: none
-version: 0.11.0+11
+version: 0.12.0+12
 
 environment:
   sdk: ^3.11.0
@@ -103,3 +103,16 @@ flutter:
   # Sin `--flavor`, siempre el ambiente de pruebas: nunca la Alba de verdad.
   default-flavor: pruebas
   uses-material-design: true
+  # Todos los textos que se ven: uno por paquete e idioma.
+  assets:
+    - assets/i18n/alarm/
+    - assets/i18n/ambient_sounds/
+    - assets/i18n/appliance_mode/
+    - assets/i18n/battery_guard/
+    - assets/i18n/clock/
+    - assets/i18n/core_ui/
+    - assets/i18n/huawei_guide/
+    - assets/i18n/kitchen_timer/
+    - assets/i18n/language/
+    - assets/i18n/photo_frame/
+    - assets/i18n/settings/

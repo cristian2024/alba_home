@@ -1,0 +1,61 @@
+{
+  "sounds": {
+    "name": "Sonidos",
+    "description": "Sonidos en bucle para dormir, con apagado automático.",
+    "title": "Sonidos",
+    "hint": "Toca uno para dormir con él",
+    "playing": "sonando",
+    "paused": "en pausa",
+    "tilePlaying": "Reproduciendo",
+    "tilePaused": "En pausa",
+    "volume": "Volumen {percent} %",
+    "volumeSemantic": "Volumen al {percent} %",
+    "volumeDown": "Bajar el volumen",
+    "volumeUp": "Subir el volumen",
+    "offAt": "Apagar a las {time}",
+    "stays": "No se apaga",
+    "offAtSemantic": "Apagado automático: a las {time}. Cambiar",
+    "staysSemantic": "Apagado automático: no se apaga. Cambiar",
+    "pause": "Pausa",
+    "resume": "Seguir",
+    "pauseSemantic": "Pausar {sound}",
+    "resumeSemantic": "Seguir con {sound}",
+    "change": "Cambiar sonido",
+    "failed": {
+      "title": "No se pudo reproducir {sound}",
+      "message": "Falta el archivo o está dañado. Prueba otro sonido.",
+      "retry": "Reintentar"
+    },
+    "timer": {
+      "title": "Apagar el sonido",
+      "back": "Volver",
+      "minutes15": "15 min",
+      "minutes30": "30 min",
+      "minutes45": "45 min",
+      "hour1": "1 hora",
+      "hours2": "2 horas",
+      "never": "No apagar",
+      "endsAt": "Se apagará a las {time}.",
+      "fade": "El último minuto baja poco a poco para no despertarte.",
+      "forever": "Sonará hasta que lo pares."
+    },
+    "block": {
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes}",
+      "playing": "Sonando",
+      "semantic": "{sound}: se apaga en {left}",
+      "semanticForever": "{sound} sonando"
+    },
+    "catalog": {
+      "rain": { "name": "Lluvia", "detail": "Suave y constante" },
+      "waves": { "name": "Olas", "detail": "Mar en calma" },
+      "fan": { "name": "Ventilador", "detail": "Zumbido grave" },
+      "brownNoise": { "name": "Ruido marrón", "detail": "Tapa los ruidos" },
+      "wind": { "name": "Viento", "detail": "Entre los árboles" },
+      "fireplace": { "name": "Chimenea", "detail": "Leña que cruje" },
+      "storm": { "name": "Tormenta", "detail": "Truenos lejanos" },
+      "crickets": { "name": "Grillos", "detail": "Noche de verano" }
+    }
+  }
+}

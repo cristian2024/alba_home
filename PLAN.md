@@ -68,7 +68,7 @@ Un flujo por página, y el sistema de diseño en páginas propias:
 
 ### 3.4 Cómo se trabaja
 
-Igual que en `design_system`: servidor `penpot-mcp` local, plugin conectado desde el navegador y scripts versionados en `phone_work/design/` para poder rehacer el archivo. Las exportaciones en PNG y un `spec.json` quedan en `design/referencia_penpot/` como referencia para Flutter.
+Igual que en `design_system`: servidor `penpot-mcp` local, plugin conectado desde el navegador y scripts versionados en `design/` para poder rehacer el archivo. Las exportaciones en PNG y un `spec.json` quedan en `design/referencia_penpot/` como referencia para Flutter.
 
 ## 4. Fase 2: auditoría con Impeccable
 
@@ -84,7 +84,7 @@ Mismas pautas que `home_tasks`: Melos 8 con pub workspaces, `flutter_bloc`, `go_
 ### 5.1 Estructura
 
 ```
-phone_work/
+alba_home/
 ├── apps/app/                       Punto de composición (launcher, modo aparato)
 ├── packages/
 │   ├── core/                       Contratos transversales (Dart puro salvo core_ui)
@@ -171,9 +171,9 @@ Comunicación entre plugins, como en home_tasks: eventos para hechos (`AlarmRang
 
 ## 8. Fase 6: base 3D
 
-Va en paralelo en otro chat, con el prompt de `hardware/stand/PROMPT_base_3d.md`. Lo que sigue es el resumen.
+Va en paralelo en otro chat, con el prompt de `../hardware/stand/PROMPT_base_3d.md`. Lo que sigue es el resumen.
 
-- OpenSCAD paramétrico en `hardware/stand/`, para el teléfono en horizontal y con el ángulo de lectura como parámetro.
+- OpenSCAD paramétrico en `../hardware/stand/`, para el teléfono en horizontal y con el ángulo de lectura como parámetro.
 - Canal para USB-C en el costado derecho (el conector queda de lado en horizontal), ventilación detrás de la batería y apoyo de goma.
 - PETG. Medidas del teléfono confirmadas con calibrador antes de imprimir.
 
@@ -187,7 +187,7 @@ Va en paralelo en otro chat, con el prompt de `hardware/stand/PROMPT_base_3d.md`
 | 4 | Idiomas | Español e inglés |
 | 5 | Penpot | Archivo nuevo para este proyecto |
 | 6 | Base de datos | `isar_community` 3.4.1 (ver §11) |
-| 7 | Base 3D | En paralelo, en otro chat, con `hardware/stand/PROMPT_base_3d.md` |
+| 7 | Base 3D | En paralelo, en otro chat, con `../hardware/stand/PROMPT_base_3d.md` |
 
 Con el modo claro y oscuro, cada pantalla de Penpot del §3.2 que no sea el reloj de noche va en tres variantes cuando aplique: **claro**, **oscuro** y, en el reloj, **noche**.
 

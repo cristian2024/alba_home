@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.12.0+12 - 2026-12-31
+
+### Añadido
+
+- Tests que comprueban que la app define todos los textos de sus paquetes, en español e inglés, y que son los que se ven.
+
+### Cambiado
+
+- La app es la dueña de los textos: están todos en `assets/i18n/<paquete>/<idioma>.json` y se inyectan al arrancar. Los de los paquetes quedan como contrato y respaldo. No cambia ningún texto de las pantallas.
+- El nombre del aviso silencioso en los ajustes de Android también es de la app: «Alarma con Alba abierta».
+
 ## 0.11.0+11 - 2026-12-30
 
 ### Añadido

@@ -5,7 +5,8 @@ Reloj de mesa de noche y cocina sobre un Huawei Mate 20 Lite (Android 10, EMUI 1
 Mismas pautas que home_tasks y la skill `flutter-guidelines`; aquí va lo propio de Alba y lo que conviene tener a mano.
 
 ## Límites
-- **No tocar `hardware/` ni `design/penpot/`.**
+- **No tocar `../hardware/` ni `design/penpot/`.**
+- Este repo es la carpeta `alba_home` del workspace `phone_work`. Lo que no usa el código va al lado, fuera de git: `../marca/` (logo completo y su guía) y `../hardware/` (base 3D). En el repo solo está el original del icono, `design/logo/alba-icono-app.svg`.
 - home_tasks y flutter_shared son otros repos: desde aquí no se modifican. Un cambio en un paquete compartido se hace en `flutter_shared`, con su rama, su PR y su etiqueta.
 - **Commits, push y PRs solo cuando el usuario lo pida**, sin atribución a Claude.
 - Si algo del diseño no se puede implementar tal cual o choca con Flutter o Android, avisar antes de desviarse.
@@ -49,6 +50,7 @@ Mismas pautas que home_tasks y la skill `flutter-guidelines`; aquí va lo propio
 - Las de la skill `flutter-guidelines`: tipos explícitos (`always_specify_types`, `toleratedCodes` vacío en `tool/analyze.dart`), nada de funciones que devuelven widgets, widgets reutilizables agnósticos, getters privados para `widget.x` repetido, estilos del tema y secciones de textos leídas varias veces (`final AlarmTranslations$alarm$edit$es editStrings = alarmStrings.alarm.edit;`) en variables al inicio del método, constantes en su `abstract final class`, nombres descriptivos, `Semantics` o `tooltip` en todo lo interactivo.
 - Dominio en Dart puro, UUID v4 y `DateTime` en UTC, con `Clock` e `IdGenerator` inyectados. Igualdad con `Equatable`.
 - Textos con slang, en español e inglés, inyectados por el consumidor (`core_ui`). Nada de textos escritos a mano en la UI.
+- **La app es la fuente de la verdad de los textos:** se editan en `apps/alba/assets/i18n/<paquete>/<idioma>.json`. El JSON del paquete es contrato de claves y respaldo. Una clave nueva va, en la misma rama, al paquete y a la app; si no, falla `injected_translations_test.dart`.
 - Colores, medidas y textos siempre desde `design_system` (`AppThemeColors.of(context)`, `AppTypography`, `AppSpacing`…), nunca valores a mano. Los tokens de `packages/design_system/lib/src/tokens/` se generan desde `design/referencia_penpot/` con `dart run tool/generate_tokens.dart` y no se editan a mano.
 - Variantes de Penpot con `AppTone` (`surface`, `photo`, `night`) y `AppUrgency`; el modo noche del reloj usa `AppTheme.night`.
 - Cifras de la hora con cifras tabulares (ya incluidas en todos los estilos de `AppTypography`), Inter como asset de `design_system`.
@@ -61,4 +63,5 @@ Mismas pautas que home_tasks y la skill `flutter-guidelines`; aquí va lo propio
 - **`pumpAndSettle`** no termina con animaciones infinitas visibles (indicadores, el segundero): usar `pump()`.
 - **Isar en tests:** `setUpAll(initializeIsarForTests)` de `storage_isar`, también con `testWidgets`.
 - **Streams contra una base real:** esperar la emisión inicial con `StreamQueue` antes de escribir.
+- **`rootBundle`** en `testWidgets` guarda en caché futuros del reloj simulado de un test anterior y el siguiente se cuelga: un `PlatformAssetBundle()` nuevo por test.
 - **`router.push`** devuelve un futuro que se completa al volver: no hacer `await`; `unawaited` y `pumpAndSettle()`.
