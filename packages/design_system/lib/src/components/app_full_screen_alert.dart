@@ -31,8 +31,8 @@ class AppAlertAction {
 }
 
 /// Aviso a pantalla completa (`Alert/FullScreen/*`): sustituye la pantalla
-/// entera. Icono de 40 en círculo de 80, título en Display, subtítulo y uno o
-/// dos botones de 72 centrados (el principal a la derecha).
+/// entera. Icono de 40 en círculo de 80, título en Display (en dos líneas si es
+/// largo, como el nombre de un recordatorio), subtítulo y uno o dos botones de 72 centrados (el principal a la derecha).
 class AppFullScreenAlert extends StatelessWidget {
   const AppFullScreenAlert({
     super.key,
@@ -88,7 +88,8 @@ class AppFullScreenAlert extends StatelessWidget {
                 const SizedBox(height: AppSpacing.s500),
                 Text(
                   title,
-                  maxLines: 1,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
                   textAlign: TextAlign.center,
                   style: AppTypography.display.copyWith(color: night ? AppNightColors.textPrimary : theme.textPrimary),
                 ),
@@ -98,6 +99,7 @@ class AppFullScreenAlert extends StatelessWidget {
                   child: Text(
                     subtitle,
                     maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: AppTypography.bodyLarge.copyWith(
                       color: night ? AppNightColors.textSecondary : theme.textSecondary,

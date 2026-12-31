@@ -19,7 +19,7 @@ Esos archivos no se editan a mano. Un test falla si no coinciden con el JSON, as
 - `AppNightColors`: ámbar sobre negro, iguales en los dos temas.
 - `AppSpacing`, `AppRadii` (`2xLarge` → `x2xLarge`), `AppSizes`, `AppLayout` (lienzo de 891 × 411) y `AppOpacity`.
 - `AppTypography`: los 13 estilos de Penpot (`clockHero` de 205 a `caption` de 14), con Inter del paquete y cifras tabulares en todos. Un `TextStyle` propio debe indicar `package: AppTypography.fontPackage`.
-- `AppIcons`: los 58 iconos de Penpot (Lucide con el trazo convertido en relleno), dibujados con `AppIcon`. Cada uno lleva además su glifo en la fuente `AlbaIcons` (`iconData`) para los contratos que piden un `IconData` (`HomePlugin.icon`, cápsulas y avisos); `AppIcons.byCodepoint` vuelve del glifo al icono. La fuente la genera `python3 tool/generate_icon_font.py` (con fontTools) desde los mismos trazados.
+- `AppIcons`: los 60 iconos de Penpot (Lucide con el trazo convertido en relleno), dibujados con `AppIcon`. Cada uno lleva además su glifo en la fuente `AlbaIcons` (`iconData`) para los contratos que piden un `IconData` (`HomePlugin.icon`, cápsulas y avisos); `AppIcons.byCodepoint` vuelve del glifo al icono. La fuente la genera `python3 tool/generate_icon_font.py` (con fontTools) desde los mismos trazados.
 
 ## Temas
 
@@ -44,13 +44,17 @@ Los estados y avisos reciben además `AppUrgency`: `normal`, `warning` (ocre) o 
 | `AppIconButton` | `Button/Icon72`, `Button/Icon48` | Círculo de 72 o 48. `semanticLabel` obligatorio («Pausar Pasta»). |
 | `AppPressable` | — | La base de lo pulsable: color al pulsar, onda opcional (`splashColor`), anillo de foco de 3 px, semántica de botón y atenuado sin `onTap`. |
 | `AppClockTime` | `Clock/Time/*` | La hora a 205, 160, 96 o 56, en cifras tabulares. |
-| `AppStatusBlock` | `Status/Block/*` | Icono, valor y etiqueta, de 140 × 120, a los lados de la hora. |
+| `AppStatusBlock` | `Status/Block/*` | Icono, valor y etiqueta, de 140 × 120, a los lados de la hora. Con `maxLabelLines: 2` admite un nombre largo y crece una línea. |
 | `AppStatusCapsule` | `Status/Capsule/*` | Píldora de 60 con icono y texto. Pulsable si recibe `onTap`. |
 | `AppModeDots` | `Mode/Dots/*` | Puntos de modo; el actual, alargado. |
 | `AppAlertBanner` | `Alert/Banner/*` | Banner de 96 con botón de 72 a 12 de los bordes. Variantes `info`, `warning`, `critical`, `photo` y `night`. |
 | `AppFullScreenAlert` | `Alert/FullScreen/*` | Aviso que sustituye la pantalla, con una o dos `AppAlertAction`. |
 | `AppTimerCard` | `Timer/Card/*` | Temporizador de 264 × 268: en marcha, en pausa, terminado o detenido con «Deshacer». |
 | `AppSavedChip` | `Saved/Chip/*` | Tiempo guardado de cocina, píldora de 72. |
+| `AppAgendaRow` | `Agenda/Row/*` | Fila de 72 con hora, icono, nombre y detalle. Variantes normal, pendiente y hecha; con `action`, un botón de 48 separado para TalkBack. |
+| `AppCalendarDay` | `Agenda/Day/*` | Día del calendario, de 48: normal, hoy, elegido y pasado (sin `onTap`). |
+| `AppSegmentedControl` | `Agenda/Kind/*` | Una entre pocas opciones, en tramos de 160 × 48. |
+| `AppTimeField`, `AppSwitchField` | `Agenda/Field/*` | Campos de 72 con una hora en Display o un interruptor con detalle opcional. |
 | `AppAlarmRow` | `Alarm/Row/*` | Fila de 96 con hora, nombre, días e interruptor. La fila y el interruptor son controles separados para TalkBack. Con `blocked`, detalle en rojo y escudo (03.7). |
 | `AppSwitch` | `Settings/Switch/*` | Interruptor de 72 × 48. |
 | `AppDayToggle` | `Day/Toggle/*` | Día de la semana, círculo de 64. |

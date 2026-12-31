@@ -207,6 +207,17 @@ components:
     rounded: "{rounded.large}"
     padding: "18px 24px"
     height: "96px"
+  row-agenda:
+    backgroundColor: "{colors.cream-surface}"
+    textColor: "{colors.ink-primary}"
+    typography: "{typography.body-large}"
+    rounded: "{rounded.large}"
+    padding: "12px 24px"
+    height: "72px"
+    width: "827px"
+  row-agenda-pending:
+    backgroundColor: "{colors.ochre-wash}"
+    textColor: "{colors.ochre-ink}"
   row-settings:
     backgroundColor: "{colors.cream-surface}"
     textColor: "{colors.ink-primary}"
@@ -218,13 +229,13 @@ components:
 
 # Design System: Alba
 
-<!-- Fuente: exportación final de Penpot (design/referencia_penpot/tokens.json y spec.json, 2026-11-21). Los tokens del frontmatter son el tema claro resuelto a hex, con los valores clave del oscuro (-dark, ember-*) y de noche (night-*). La tabla completa de semánticos por tema está en tokens.json; esta página no la sustituye. -->
+<!-- Fuente: exportación final de Penpot (design/referencia_penpot/tokens.json y spec.json, 2026-11-21; agenda añadida el 2026-12-31). Los tokens del frontmatter son el tema claro resuelto a hex, con los valores clave del oscuro (-dark, ember-*) y de noche (night-*). La tabla completa de semánticos por tema está en tokens.json; esta página no la sustituye. -->
 
 ## Overview
 
 **Creative North Star: "El reloj de la casa"**
 
-Alba es un objeto doméstico, no un teléfono. Vive en la mesilla y en la encimera, siempre enchufado y siempre en horizontal. Se lee a dos metros, medio dormido o con las manos ocupadas. La hora y la foto mandan; todo lo demás aparece solo cuando hace falta y se va solo, porque a los 60 s sin tocar vuelve al reloj. No hay barra de estado, ni menús, ni listas largas, ni nada que recuerde a Android.
+Alba es un objeto doméstico, no un teléfono. Vive en la mesilla y en la encimera, siempre enchufado y siempre en horizontal. Se lee a dos metros, medio dormido o con las manos ocupadas. La hora y la foto mandan; todo lo demás aparece solo cuando hace falta y se va solo, porque a los 60 s sin tocar vuelve al reloj. No hay barra de estado, ni menús, ni nada que recuerde a Android.
 
 El mundo es cálido y de pocos materiales. De día y en oscuro se usan neutros crema y tierra con un único acento ámbar, el del fuego del hogar. De noche, todo es ámbar apagado sobre negro puro, para que la pantalla no deslumbre. Los controles son píldoras grandes y francas, planas, que se distinguen por color y por borde, no por relieve. La densidad es baja a propósito: una sola idea por pantalla.
 
@@ -299,7 +310,7 @@ Neutros cálidos de papel y brasa, un acento ámbar y estados en tonos tierra (t
 
 ## Layout
 
-El lienzo es fijo, de 891 × 411 dp en horizontal, sin desplazamiento y sin variante vertical. Los márgenes son de 32 y la separación entre elementos de 16; el espaciado sale de una escala de 4 (2 a 80). El reloj ocupa el centro; los bloques de estado (dos como máximo) se apoyan a izquierda y derecha en la banda inferior, alineados con la base de la hora. Los banners entran arriba, a 24 del borde, con 827 de ancho. Las cabeceras van arriba: título a la izquierda y acción principal a la derecha; esa acción es de 72 donde se toca con las manos ocupadas (Cocina) y de 48 en configuración. Ajustes es un índice de dos columnas de tres filas para no tener que desplazar. Navegación: deslizar del reloj a Sonidos o a Cocina, mantener la hora 2 s abre Ajustes y a los 60 s sin tocar se vuelve al reloj.
+El lienzo es fijo, de 891 × 411 dp en horizontal y sin variante vertical. Nada se desplaza, salvo la lista de la Agenda y el índice de Ajustes, que lo hacen en vertical y dejan asomar lo siguiente por el borde inferior. Los márgenes son de 32 y la separación entre elementos de 16; el espaciado sale de una escala de 4 (2 a 80). El reloj ocupa el centro; los bloques de estado (dos como máximo) se apoyan a izquierda y derecha en la banda inferior, alineados con la base de la hora. Los banners entran arriba, a 24 del borde, con 827 de ancho. Las cabeceras van arriba: título a la izquierda y acción principal a la derecha; esa acción es de 72 donde se toca con las manos ocupadas (Cocina) y de 48 en configuración. Ajustes es un índice de dos columnas sin límite de secciones: caben tres filas y la cuarta asoma. Navegación: Sonidos ⇄ Reloj ⇄ Cocina ⇄ Agenda deslizando, mantener la hora 2 s abre Ajustes y a los 60 s sin tocar se vuelve al reloj.
 
 ## Elevation & Depth
 
@@ -329,7 +340,7 @@ Francos y táctiles: píldoras grandes, planas, que se reconocen por color y bor
 - **Shape:** píldora (999).
 - **Large** (72 de alto, 32 de relleno lateral, icono de 24 + etiqueta 20/600): la acción por defecto en alarma, cocina, avisos y cabeceras de cocina.
 - **Primary:** ámbar con texto `ink-on-brand`. **Secondary:** `cream-sunken` con borde de 1 px. **Ghost:** sin fondo. **Night / Night-Primary:** `night-amber-faint` con texto `night-amber`, y su variante con borde.
-- **Standard** (48, etiqueta 16/500): solo en configuración (cabeceras de Alarma y Ajustes).
+- **Standard** (48, etiqueta 16/500): solo en configuración (cabeceras de Alarma y Ajustes, y al crear o editar en la Agenda) y en los botones de fila de la Agenda.
 - **Icon72:** círculo de 72 con icono de 32 (pausa, play, cerrar, detener con un solo temporizador).
 - **Pulsado:** el fondo baja un paso (`amber-hearth-pressed`, `ember-*`). Al no haber puntero, no hay estado *hover* propio en el aparato.
 
@@ -341,24 +352,36 @@ Francos y táctiles: píldoras grandes, planas, que se reconocen por color y bor
 - **Tarjeta de temporizador** (`Timer/Card`, 264 × 268, radio 24, relleno 20): nombre, estado, cifra de 56, pista de 8 y fila de botones «+1 min» y pausa. Estados: en marcha, en pausa (cifra atenuada), terminada (lavado ámbar con borde) y detenida (hundida, con «Deshacer»). La × de detener mide 48 a propósito, para no parar un temporizador sin querer.
 - **Fila de alarma** (`Alarm/Row`, 827 × 96, radio 16): hora de 56, nombre, días e interruptor de 72 × 48.
 - **Fila de ajustes** (`Settings/Row`, 827 × 80): icono en círculo de 48, título y valor o *chevron*.
+- **Fila de agenda** (`Agenda/Row`, 827 × 72, radio 16): hora en Title, icono (campana para recordatorio, calendario para evento), nombre y detalle. Variantes: recordatorio, recordatorio de hoy (con «Hecho»), evento, día entero, pendiente (lavado ocre con borde) y hecho (hundida, con «Deshacer»). «Hecho» solo sale en lo de hoy y en lo pendiente; el resto lleva flecha.
 - **Sonido** (`Sound/Tile`, 196 × 156, radio 24): icono, nombre y detalle; tiene variantes seleccionado y de noche.
 
 ### Inputs / Fields
-- **Campo de texto** (solo en 05.4, nombre del temporizador): superficie con borde ámbar al tener el foco y cursor ámbar. Se usa el teclado del sistema y debajo hay sugerencias en fichas.
+- **Campo de texto** (solo para nombres: temporizador en 05.4 y agenda en 10.4): superficie con borde ámbar al tener el foco y cursor ámbar. Se usa el teclado del sistema y debajo hay sugerencias en fichas.
 - **Ruedas** (`Wheel/Picker`): minutos y segundos con cifras de 96 en una banda hundida. Sustituyen al teclado en todo lo demás.
+- **Campos de la agenda** (`Agenda/Kind`, `Agenda/Field/*`): selector de recordatorio o evento (320 × 48, solo al crear), hora con cifra de 40 e interruptores en filas de 72.
+- **Calendario** (`Agenda/Day`): días de 48; hoy con borde ámbar, elegido en ámbar lleno y pasados atenuados y sin acción.
 
 ### Navigation
-- No hay barra de navegación. Los modos se recorren deslizando, con puntos de modo (`Mode/Dots`) que aparecen solo al moverse. Ajustes se abre manteniendo la hora (con anillo de progreso). Desde Ajustes se entra a Alarma y a Fotos.
+- No hay barra de navegación. Los modos se recorren deslizando, con puntos de modo (`Mode/Dots`) que aparecen solo al moverse; hay tantos puntos como modos. Ajustes se abre manteniendo la hora (con anillo de progreso). Desde Ajustes se entra a Alarma, a Agenda y a Fotos. Tocar un bloque de estado abre su pantalla.
 
 ### Reloj y bloques de estado (componentes de firma)
 - **`Clock/Time/*`**: la hora en cuatro tamaños (205, 160, 96 y 56), en variantes Photo, Surface y Night.
-- **`Status/Block/*`**: icono, valor en Display y etiqueta en Label, de 140 de ancho, sin fondo, apoyados a los lados de la hora. Variantes Normal, Warning y Danger para foto, superficie y noche.
+- **`Status/Block/*`**: icono, valor en Display y etiqueta en Label, de 140 de ancho, sin fondo, apoyados a los lados de la hora. Variantes Normal, Warning y Danger para foto, superficie y noche. En los de la agenda la etiqueta es el nombre, en una o dos líneas; si no cabe, acaba en «…». Con dos líneas el bloque crece hacia arriba y la última sigue alineada con la base de la hora.
 - **`Status/Capsule/*`**: versión compacta para los avisos.
 
 ### Avisos
 - **Banner** (`Alert/Banner/*`, 827 × 96, radio 16): icono en círculo de 56, título en Label-large, texto en Body y botón Large de 72 a 12 del borde por arriba, abajo y a la derecha. Variantes Info, Warning, Critical, Photo (sobre el degradado, con borde `photo-edge`) y Night.
-- **Pantalla completa** (`Alert/FullScreen/*`): icono de 40 en círculo de 80, título, subtítulo y dos botones de 72. Se usa para lo que no puede esperar (batería crítica, posponer o apagar la alarma).
-- **Prioridad:** nueve niveles (pantalla 09.2). De noche solo suben la alarma, la batería que no llega a la alarma y la batería crítica.
+- **Pantalla completa** (`Alert/FullScreen/*`): icono de 40 en círculo de 80, título, subtítulo y dos botones de 72. Se usa para lo que no puede esperar (alarma, temporizador terminado, batería crítica, avisos de la agenda) y para elegir entre un día o toda la serie.
+- **Prioridad:** diez niveles (pantalla 09.2): alarma sonando, temporizador terminado, batería crítica, agenda, alarmas sin permiso, no llega a la alarma, temperatura alta, batería baja, carga alta y fotos nuevas. Qué se muestra de noche en cada nivel está en la misma pantalla.
+
+### Agenda (pantallas 10.x)
+- **Recordatorio:** algo que hay que hacer, a una hora. «Hecho» o «Posponer» (10 min, 1 h o mañana a la misma hora, sin límite y sin mover la serie). Si nadie responde, suena una vez más a los 10 minutos y queda pendiente en silencio hasta marcarlo.
+- **Evento:** algo que ocurre, con principio y fin o de día entero. Avisa al empezar, 10 min, 30 min, 1 h (por defecto) o 1 día antes, o no avisa. «Entendido» o «Recordar al empezar». El de día entero avisa a las 9:00. Puede acabar pasada la medianoche; no hay eventos de varios días.
+- **Repetir:** nunca, cada día, ciertos días, cada mes o cada año, sin fecha de fin. El día 31 pasa al último día en los meses cortos y el 29 de febrero al 28. Cambiar o borrar pregunta «Solo el miércoles 18» (con su fecha) o «Toda la serie». Borrar algo que no se repite no pregunta: la fila queda unos segundos con «Deshacer».
+- **Aviso:** pantalla completa con sonido suave, 1 minuto como máximo. Si coincide con la alarma, un temporizador terminado o la batería crítica, espera sin sonar y sale al cerrarlo.
+- **De noche:** negro y ámbar, sin sonido, y sigue pendiente por la mañana. Al crear algo dentro del horario de noche aparece «Sonar también de noche», apagado.
+- **En el reloj:** lo próximo de hoy, después de los temporizadores, el sonido y la próxima alarma; los de día entero, solo si no queda nada con hora. Un pendiente pasa delante de todos, con la campana en ocre; si hay varios, «2 · Pendientes». De noche solo sale lo de esa noche.
+- **Lista:** una sola para recordatorios y eventos, por días y con lo pendiente arriba. Lo hecho desaparece tras unos segundos con «Deshacer»; no hay historial.
 
 ## Do's and Don'ts
 
@@ -371,9 +394,9 @@ Francos y táctiles: píldoras grandes, planas, que se reconocen por color y bor
 - **Do** escribir los textos de los botones con el nombre del objeto para TalkBack («Detener Pasta», «Pausar Pasta»).
 
 ### Don't:
-- **Don't** mostrar barra de estado, menú de tres puntos, listas que se desplazan ni nada que haga que Alba parezca un teléfono.
+- **Don't** mostrar barra de estado, menú de tres puntos, listas que se desplazan (salvo la Agenda y el índice de Ajustes) ni nada que haga que Alba parezca un teléfono.
 - **Don't** usar sombras ni elevación.
 - **Don't** usar blanco o colores saturados de noche: solo `night-*`.
 - **Don't** usar el ámbar de marca para avisos.
 - **Don't** bajar de 14 en ningún texto de interfaz.
-- **Don't** abrir el teclado salvo para nombrar un temporizador; en el resto, ruedas y fichas.
+- **Don't** abrir el teclado salvo para poner nombre a un temporizador o a algo de la agenda; en el resto, ruedas y fichas.

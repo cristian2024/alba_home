@@ -48,7 +48,7 @@ void main() {
   });
 
   test('hay un icono por cada uno de spec.json y todos se pueden dibujar', () {
-    expect(AppIcons.all, hasLength(58));
+    expect(AppIcons.all, hasLength(60));
     for (final AppIconData icon in AppIcons.all) {
       final Rect bounds = SvgPathParser.parse(icon.pathData).getBounds();
       expect(bounds.left, greaterThanOrEqualTo(0), reason: icon.name);

@@ -1,4 +1,4 @@
-"""Genera assets/fonts/AlbaIcons.ttf con los 58 iconos de Penpot.
+"""Genera assets/fonts/AlbaIcons.ttf con los iconos de Penpot.
 
 Los iconos se dibujan desde sus trazados con `AppIcon`; la fuente da además un
 `IconData` por icono (`AppIconData.iconData`) para los contratos que usan el de

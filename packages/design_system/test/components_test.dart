@@ -296,6 +296,28 @@ void main() {
       expect(taps, 1);
     });
 
+    testWidgets('AppStatusBlock crece una línea con un nombre largo y lo corta en la segunda', (
+      WidgetTester tester,
+    ) async {
+      Future<Size> sizeWith(String label, {int maxLabelLines = 2}) async {
+        await pumpOnDevice(
+          tester,
+          AppStatusBlock(icon: AppIcons.calendar, value: '21:00', label: label, maxLabelLines: maxLabelLines),
+        );
+        return tester.getSize(find.byType(AppStatusBlock));
+      }
+
+      final double line = AppTypography.label.fontSize! * AppTypography.label.height!;
+      final Size twoLines = Size(AppStatusBlock.width, AppStatusBlock.height + line);
+      const String long = 'Recoger el paquete de la oficina de correos antes de que cierre';
+
+      expect(await sizeWith('Cena'), const Size(AppStatusBlock.width, AppStatusBlock.height));
+      expect(await sizeWith('Cena con los primos'), twoLines);
+      expect(await sizeWith(long), twoLines);
+      expect(await sizeWith(long, maxLabelLines: 1), const Size(AppStatusBlock.width, AppStatusBlock.height));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('AppStatusBlock se lee como etiqueta y valor', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpOnDevice(tester, const AppStatusBlock(icon: AppIcons.alarm, value: '6:30', label: 'Alarma'));
@@ -929,6 +951,176 @@ void main() {
       expect(find.bySemanticsLabel('Noche'), findsOneWidget);
       expect(tester.getSize(find.byType(AppIcon).last), const Size(48, 48));
       semantics.dispose();
+    });
+  });
+
+  group('Agenda', () {
+    testWidgets('AppAgendaRow: la fila y el botón son controles separados', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      int opened = 0;
+      int done = 0;
+      await pumpOnDevice(
+        tester,
+        SizedBox(
+          width: 827,
+          child: AppAgendaRow(
+            time: '20:00',
+            icon: AppIcons.bell,
+            name: 'Sacar la basura',
+            detail: 'Miércoles y viernes',
+            onTap: () => opened++,
+            action: AppAlertAction(
+              label: 'Hecho',
+              icon: AppIcons.check,
+              semanticLabel: 'Hecho, Sacar la basura',
+              onPressed: () => done++,
+            ),
+          ),
+        ),
+      );
+
+      expect(tester.getSize(find.byType(AppAgendaRow)), const Size(827, AppAgendaRow.height));
+      final Rect row = tester.getRect(find.byType(AppAgendaRow));
+      expect(tester.getRect(find.byType(AppButton)).right, row.right - 12);
+      expect(tester.getTopLeft(find.text('Sacar la basura')).dx, row.left + 176);
+      await tester.tap(find.bySemanticsLabel('Hecho, Sacar la basura'));
+      expect((opened, done), (0, 1));
+      await tester.tap(find.bySemanticsLabel('20:00, Sacar la basura, Miércoles y viernes'));
+      expect((opened, done), (1, 1));
+      semantics.dispose();
+    });
+
+    testWidgets('AppAgendaRow pendiente va en ocre; hecha, hundida y sin atenuar', (WidgetTester tester) async {
+      Future<void> pump(AppAgendaRowVariant variant, VoidCallback? onTap) => pumpOnDevice(
+            tester,
+            SizedBox(
+              width: 827,
+              child: AppAgendaRow(
+                time: '09:00',
+                icon: AppIcons.bell,
+                name: 'Regar',
+                detail: 'Pendiente',
+                variant: variant,
+                onTap: onTap,
+              ),
+            ),
+          );
+      await pump(AppAgendaRowVariant.pending, () {});
+      final AppThemeColors theme = AppThemeColors.of(tester.element(find.byType(AppAgendaRow)));
+      expect(tester.widget<Text>(find.text('09:00')).style?.color, theme.textWarning);
+
+      await pump(AppAgendaRowVariant.done, null);
+      expect(tester.widget<Text>(find.text('Regar')).style?.color, theme.textSecondary);
+      expect(find.byType(Opacity), findsNothing);
+      expect(find.byType(AppPressable), findsNothing);
+    });
+
+    testWidgets('AppAgendaRow que no se pulsa: el lector separa su botón de la fila', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      int undone = 0;
+      await pumpOnDevice(
+        tester,
+        SizedBox(
+          width: 827,
+          child: AppAgendaRow(
+            time: '09:00',
+            icon: AppIcons.check,
+            name: 'Regar',
+            detail: 'Hecho',
+            variant: AppAgendaRowVariant.done,
+            onTap: null,
+            action: AppAlertAction(label: 'Deshacer', icon: AppIcons.repeat, onPressed: () => undone++),
+          ),
+        ),
+      );
+      await tester.tap(find.bySemanticsLabel('Deshacer'));
+      expect(undone, 1);
+      semantics.dispose();
+    });
+
+    testWidgets('AppCalendarDay: el elegido va en ámbar y uno pasado no se toca', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      int taps = 0;
+      await pumpOnDevice(
+        tester,
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: <Widget>[
+            const AppCalendarDay(day: 17, semanticLabel: 'Martes 17', onTap: null),
+            AppCalendarDay(day: 18, semanticLabel: 'Miércoles 18', isToday: true, onTap: () => taps++),
+            AppCalendarDay(day: 20, semanticLabel: 'Viernes 20', selected: true, onTap: () => taps++),
+          ],
+        ),
+      );
+      final AppThemeColors theme = AppThemeColors.of(tester.element(find.byType(Row).first));
+
+      expect(tester.getSize(find.byType(AppCalendarDay).first), const Size(48, 48));
+      expect(tester.widget<Text>(find.text('17')).style?.color, theme.textTertiary);
+      expect(tester.widget<Text>(find.text('18')).style?.color, theme.textBrand);
+      expect(tester.widget<Text>(find.text('20')).style?.color, theme.textOnBrand);
+      await tester.tap(find.bySemanticsLabel('Martes 17'), warnIfMissed: false);
+      expect(taps, 0);
+      await tester.tap(find.bySemanticsLabel('Miércoles 18'));
+      expect(taps, 1);
+      semantics.dispose();
+    });
+
+    testWidgets('AppSegmentedControl avisa del tramo tocado', (WidgetTester tester) async {
+      int? chosen;
+      await pumpOnDevice(
+        tester,
+        AppSegmentedControl(
+          labels: const <String>['Recordatorio', 'Evento'],
+          selectedIndex: 0,
+          onChanged: (int index) => chosen = index,
+        ),
+      );
+
+      expect(tester.getSize(find.byType(AppSegmentedControl)), const Size(320, 48));
+      await tester.tap(find.text('Evento'));
+      expect(chosen, 1);
+    });
+
+    testWidgets('AppSwitchField cambia al tocarlo entero y AppTimeField se abre', (WidgetTester tester) async {
+      final List<bool> changes = <bool>[];
+      int opened = 0;
+      await pumpOnDevice(
+        tester,
+        SizedBox(
+          width: 368,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              AppSwitchField(label: 'Todo el día', detail: 'Detalle', value: false, onChanged: changes.add),
+              AppTimeField(label: 'Empieza', time: '15:00', onTap: () => opened++),
+            ],
+          ),
+        ),
+      );
+
+      await tester.tap(find.text('Todo el día'));
+      await tester.tap(find.byType(AppSwitch));
+      expect(changes, <bool>[true, true]);
+      await tester.tap(find.text('15:00'));
+      expect(opened, 1);
+      expect(tester.getSize(find.byType(AppTimeField)), const Size(368, 72));
+    });
+
+    testWidgets('AppFullScreenAlert admite un título de dos líneas sin desbordar', (WidgetTester tester) async {
+      await pumpOnDevice(
+        tester,
+        SizedBox(
+          width: AppLayout.screenWidth,
+          height: AppLayout.screenHeight,
+          child: AppFullScreenAlert(
+            icon: AppIcons.bellRing,
+            title: 'Llevar los papeles del coche al taller y recoger el paquete de la vecina del 3',
+            subtitle: 'Recordatorio de las 20:00',
+            primary: AppAlertAction(label: 'Hecho', onPressed: () {}),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 

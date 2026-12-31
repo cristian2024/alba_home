@@ -10,6 +10,10 @@ import 'app_status_colors.dart';
 /// Bloque de estado (`Status/Block/*`), de 140 × 120 y sin fondo salvo si es
 /// urgente: icono de 28, valor en Display y etiqueta en Label, centrados. Va a
 /// los lados de la hora («6:30 · Alarma», «18 % · Batería»).
+///
+/// Con [maxLabelLines] 2 la etiqueta puede ser un nombre largo («Cena con los
+/// primos»): si ocupa dos líneas, el bloque crece una. Alineado por abajo, su
+/// última línea sigue a la altura de los demás.
 class AppStatusBlock extends StatelessWidget {
   const AppStatusBlock({
     super.key,
@@ -19,6 +23,7 @@ class AppStatusBlock extends StatelessWidget {
     this.tone = AppTone.surface,
     this.urgency = AppUrgency.normal,
     this.semanticLabel,
+    this.maxLabelLines = 1,
   });
 
   final AppIconData icon;
@@ -30,8 +35,30 @@ class AppStatusBlock extends StatelessWidget {
   /// Lectura completa para TalkBack; sin ella, «[label], [value]».
   final String? semanticLabel;
 
+  /// Líneas de [label] como mucho; lo que no quepa acaba en «…».
+  final int maxLabelLines;
+
   static const double width = 140;
+
+  /// Con la etiqueta en una línea.
   static const double height = 120;
+
+  static const double _topPadding = 8;
+  static const double _iconSize = 28;
+  static const double _iconGap = 4;
+  static const double _labelGap = 2;
+
+  /// Lo que queda debajo de la etiqueta cuando ocupa una línea.
+  static double get _bottomPadding =>
+      height -
+      _topPadding -
+      _iconSize -
+      _iconGap -
+      _lineHeight(AppTypography.display) -
+      _labelGap -
+      _lineHeight(AppTypography.label);
+
+  static double _lineHeight(TextStyle style) => style.fontSize! * style.height!;
 
   @override
   Widget build(BuildContext context) {
@@ -41,26 +68,27 @@ class AppStatusBlock extends StatelessWidget {
       excludeSemantics: true,
       child: Container(
         width: width,
-        height: height,
+        constraints: const BoxConstraints(minHeight: height),
         decoration: BoxDecoration(
           color: colors.blockBackground,
           borderRadius: BorderRadius.circular(AppRadii.large),
         ),
-        padding: const EdgeInsets.only(top: 8),
+        padding: EdgeInsets.only(top: _topPadding, bottom: _bottomPadding),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            AppIcon(icon, size: 28, color: colors.icon),
-            const SizedBox(height: 4),
+            AppIcon(icon, size: _iconSize, color: colors.icon),
+            const SizedBox(height: _iconGap),
             Text(
               value,
               maxLines: 1,
               textAlign: TextAlign.center,
               style: AppTypography.display.copyWith(color: colors.text),
             ),
-            const SizedBox(height: 2),
+            const SizedBox(height: _labelGap),
             Text(
               label,
-              maxLines: 1,
+              maxLines: maxLabelLines,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: AppTypography.label.copyWith(color: colors.secondaryText),
