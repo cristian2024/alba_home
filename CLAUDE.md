@@ -5,8 +5,8 @@ Reloj de mesa de noche y cocina sobre un Huawei Mate 20 Lite (Android 10, EMUI 1
 Mismas pautas que home_tasks y la skill `flutter-guidelines`; aquí va lo propio de Alba y lo que conviene tener a mano.
 
 ## Límites
-- **No tocar `../hardware/` ni `design/penpot/`.**
-- Este repo es la carpeta `alba_home` del workspace `phone_work`. Lo que no usa el código va al lado, fuera de git: `../marca/` (logo completo y su guía) y `../hardware/` (base 3D). En el repo solo está el original del icono, `design/logo/alba-icono-app.svg`.
+- **No tocar `hardware/` ni `design/penpot/`.**
+- Lo que no usa el código está en esta carpeta, pero ignorado por git: `marca/` (logo completo y su guía) y `hardware/` (base 3D). En el repo solo está el original del icono, `design/logo/alba-icono-app.svg`.
 - home_tasks y flutter_shared son otros repos: desde aquí no se modifican. Un cambio en un paquete compartido se hace en `flutter_shared`, con su rama, su PR y su etiqueta.
 - **Commits, push y PRs solo cuando el usuario lo pida**, sin atribución a Claude.
 - Si algo del diseño no se puede implementar tal cual o choca con Flutter o Android, avisar antes de desviarse.

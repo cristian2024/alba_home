@@ -55,7 +55,7 @@ Para Android son dos apps, cada una con sus alarmas y ajustes. Sin `--flavor` se
 - Pantalla de inicio: filtro `HOME` + `DEFAULT` y `launchMode="singleTask"`, para que el botón de inicio llegue a la misma actividad.
 - Almacenamiento (`READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE`) y `requestLegacyExternalStorage` para leer y crear `Alba/Fotos`, la carpeta a la que llegan las fotos por USB.
 - Identificador de producción `com.uranodev.alba`. No se cambia: Android lo trataría como otra app y se perderían las alarmas, los ajustes y la elección como pantalla de inicio.
-- Icono adaptable en `mipmap-anydpi-v26`, dibujado en `drawable/ic_launcher_foreground.xml`; el maestro está en `design/logo/alba-icono-app.svg` y el resto del logo, fuera del repo, en `../marca/`.
+- Icono adaptable en `mipmap-anydpi-v26`, dibujado en `drawable/ic_launcher_foreground.xml`; el maestro está en `design/logo/alba-icono-app.svg` y el resto del logo, fuera de git, en `marca/`.
 - Firma de release desde `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), que no se versiona, igual que la llave. Sin ese archivo, la release se firma con la llave de depuración.
 
 ## Tests
