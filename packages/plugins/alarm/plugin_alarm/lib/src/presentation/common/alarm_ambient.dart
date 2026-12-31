@@ -52,13 +52,22 @@ abstract final class AlarmAmbient {
     }
     final String count = strings.active(n: active);
     return SettingsSummary(
-      next == null ? count : strings.withNext(active: count, time: AlarmFormat.localTime(next.ringsAt, wallClock)),
+      next == null
+          ? count
+          : strings.withNext(
+              active: count,
+              time: AlarmFormat.localTime(next.ringsAt, wallClock),
+            ),
     );
   }
 
   /// La próxima alarma (o la pospuesta) como bloque; urgente si Android la
   /// bloquea.
-  static List<AmbientStatus> statuses({required NextAlarm? next, required bool canRing, required WallClock wallClock}) {
+  static List<AmbientStatus> statuses({
+    required NextAlarm? next,
+    required bool canRing,
+    required WallClock wallClock,
+  }) {
     if (next == null) {
       return const <AmbientStatus>[];
     }
@@ -82,10 +91,16 @@ abstract final class AlarmAmbient {
       AmbientStatus(
         id: 'alarm.next',
         sourceId: sourceId,
-        icon: next.isSnoozed ? AppIcons.timer.iconData : AppIcons.alarm.iconData,
+        icon: next.isSnoozed
+            ? AppIcons.timer.iconData
+            : AppIcons.alarm.iconData,
         label: time,
-        detail: next.isSnoozed ? _strings.snoozed.status : _strings.status.block,
-        semanticLabel: next.isSnoozed ? _strings.snoozed.title(time: time) : _strings.status.blockSemantic(time: time),
+        detail: next.isSnoozed
+            ? _strings.snoozed.status
+            : _strings.status.block,
+        semanticLabel: next.isSnoozed
+            ? _strings.snoozed.title(time: time)
+            : _strings.status.blockSemantic(time: time),
         priority: AlarmPriorities.next,
         route: next.isSnoozed ? AlarmRoutes.snoozed : AlarmRoutes.base,
       ),
@@ -120,7 +135,10 @@ abstract final class AlarmAmbient {
                 label: _strings.ringing.snooze(minutes: alarm.snooze.inMinutes),
                 isPrimary: true,
               ),
-            AmbientAlertAction(id: AlarmAlertIds.dismiss, label: _strings.ringing.holdToDismiss),
+            AmbientAlertAction(
+              id: AlarmAlertIds.dismiss,
+              label: _strings.ringing.holdToDismiss,
+            ),
           ],
           route: AlarmRoutes.ringing,
         ),
@@ -135,10 +153,16 @@ abstract final class AlarmAmbient {
           presentation: AmbientAlertPresentation.banner,
           urgency: AmbientUrgency.urgent,
           icon: AppIcons.alarmOff.iconData,
-          title: _strings.permission.clockTitle(time: AlarmFormat.localTime(next.ringsAt, wallClock)),
+          title: _strings.permission.clockTitle(
+            time: AlarmFormat.localTime(next.ringsAt, wallClock),
+          ),
           message: _strings.permission.bannerBody,
           actions: <AmbientAlertAction>[
-            AmbientAlertAction(id: AlarmAlertIds.activate, label: _strings.permission.activate, isPrimary: true),
+            AmbientAlertAction(
+              id: AlarmAlertIds.activate,
+              label: _strings.permission.activate,
+              isPrimary: true,
+            ),
           ],
           route: AlarmRoutes.base,
         ),
