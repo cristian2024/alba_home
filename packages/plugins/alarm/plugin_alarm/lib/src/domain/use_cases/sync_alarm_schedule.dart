@@ -4,9 +4,9 @@ import 'package:core_utils/core_utils.dart';
 
 import '../alarm_sound.dart';
 
-/// Textos de la notificación del sistema para [alarm] (título y cuerpo), ya
-/// traducidos. Los pone la capa de presentación.
-typedef AlarmNotificationTexts = ({String title, String? body}) Function(Alarm alarm);
+/// Textos de la notificación del sistema para [alarm] (título, cuerpo y botón
+/// que la apaga), ya traducidos. Los pone la capa de presentación.
+typedef AlarmNotificationTexts = ({String title, String? body, String? stop}) Function(Alarm alarm);
 
 /// Qué programado es de la alarma. El `AlarmScheduler` es de toda la app:
 /// otros plugins programan con su espacio de nombres delante del id
@@ -103,13 +103,14 @@ class SyncAlarmSchedule {
   Future<void> _scheduleAt(Alarm alarm, DateTime at, DateTime now) async {
     // Una posposición que venció con la app cerrada suena ya.
     final DateTime when = at.isAfter(now) ? at : now.add(const Duration(seconds: 1));
-    final ({String title, String? body}) text = _texts(alarm);
+    final ({String title, String? body, String? stop}) text = _texts(alarm);
     await _scheduler.schedule(
       ScheduledAlarm(
         id: alarm.id,
         at: when,
         title: text.title,
         body: text.body,
+        stopLabel: text.stop,
         soundAsset: AlarmSounds.byId(alarm.soundId).asset,
         fadeIn: alarm.rise,
         vibrate: alarm.vibrate,

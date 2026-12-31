@@ -98,6 +98,7 @@
       "preview": "Play {sound}"
     },
     "ringing": {
+      "notificationStop": "Turn off",
       "holdToDismiss": "Hold to turn off",
       "holding": "Keep holding…",
       "snooze": "Snooze {minutes} min",
@@ -128,6 +129,14 @@
       "capsule": "Alarm {time}",
       "block": "Alarm",
       "blockSemantic": "Next alarm at {time}"
+    },
+    "settings": {
+      "active": {
+        "one": "{n} on",
+        "other": "{n} on"
+      },
+      "withNext": "{active} · next at {time}",
+      "none": "None on"
     }
   }
 }
