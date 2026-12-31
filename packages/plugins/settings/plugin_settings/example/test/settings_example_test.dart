@@ -5,7 +5,9 @@ import 'package:plugin_settings/plugin_settings.dart';
 import 'package:settings_example/main.dart';
 
 void main() {
-  testWidgets('las seis secciones abren su pantalla de muestra y se vuelve', (WidgetTester tester) async {
+  testWidgets('las siete secciones abren su pantalla de muestra y se vuelve', (
+    WidgetTester tester,
+  ) async {
     tester.view
       ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight)
       ..devicePixelRatio = 1;
@@ -20,7 +22,7 @@ void main() {
 
     await tester.pumpWidget(SettingsExampleApp(plugin: plugin));
     await tester.pumpAndSettle();
-    expect(find.byType(AppSettingsRow), findsNWidgets(6));
+    expect(find.byType(AppSettingsRow), findsNWidgets(7));
 
     await tester.tap(find.text('Fotos'));
     await tester.pumpAndSettle();

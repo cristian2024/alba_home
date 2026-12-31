@@ -30,14 +30,24 @@ Future<GoRouter> pumpSettings(
   final GoRouter router = GoRouter(
     initialLocation: onTop ? '/' : SettingsRoutes.base,
     routes: <RouteBase>[
-      GoRoute(path: '/', builder: (BuildContext context, GoRouterState state) => const Scaffold(body: Text('inicio'))),
+      GoRoute(
+        path: '/',
+        builder: (BuildContext context, GoRouterState state) =>
+            const Scaffold(body: Text('inicio')),
+      ),
       for (final String route in <String>['/alarm', '/photos'])
-        GoRoute(path: route, builder: (BuildContext context, GoRouterState state) => Scaffold(body: Text(route))),
+        GoRoute(
+          path: route,
+          builder: (BuildContext context, GoRouterState state) =>
+              Scaffold(body: Text(route)),
+        ),
       ...plugin.routes,
     ],
   );
   addTearDown(router.dispose);
-  await tester.pumpWidget(MaterialApp.router(theme: AppTheme.light, routerConfig: router));
+  await tester.pumpWidget(
+    MaterialApp.router(theme: AppTheme.light, routerConfig: router),
+  );
   if (onTop) {
     unawaited(router.push<void>(SettingsRoutes.base));
   }
@@ -50,58 +60,125 @@ void main() {
 
   setUp(() => localization = LocalizationCoordinator());
 
-  testWidgets('con alarmas y fotos, una fila en cada columna en el orden de Penpot', (WidgetTester tester) async {
-    await pumpSettings(tester, SettingsPlugin(links: alarmsAndPhotos, localization: localization));
+  testWidgets(
+    'con alarmas y fotos, una fila en cada columna en el orden de Penpot',
+    (WidgetTester tester) async {
+      await pumpSettings(
+        tester,
+        SettingsPlugin(links: alarmsAndPhotos, localization: localization),
+      );
 
-    expect(find.text('Ajustes'), findsOneWidget);
-    final Offset alarms = tester.getTopLeft(find.widgetWithText(AppSettingsRow, 'Alarmas'));
-    final Offset photos = tester.getTopLeft(find.widgetWithText(AppSettingsRow, 'Fotos'));
-    expect(alarms, const Offset(AppLayout.margin, 88));
-    expect(photos.dy, alarms.dy);
-    expect(photos.dx, greaterThan(AppLayout.screenWidth / 2));
-  });
+      expect(find.text('Ajustes'), findsOneWidget);
+      final Offset alarms = tester.getTopLeft(
+        find.widgetWithText(AppSettingsRow, 'Alarmas'),
+      );
+      final Offset photos = tester.getTopLeft(
+        find.widgetWithText(AppSettingsRow, 'Fotos'),
+      );
+      expect(alarms, const Offset(AppLayout.margin, 88));
+      expect(photos.dy, alarms.dy);
+      expect(photos.dx, greaterThan(AppLayout.screenWidth / 2));
+    },
+  );
 
-  testWidgets('las seis secciones van en dos columnas de tres', (WidgetTester tester) async {
+  testWidgets(
+    'las siete secciones van por filas y la última asoma, así que se desliza',
+    (WidgetTester tester) async {
+      await pumpSettings(
+        tester,
+        SettingsPlugin(
+          localization: localization,
+          links: <SettingsLink>[
+            for (final SettingsSection section
+                in SettingsSection.values.reversed)
+              SettingsLink(section: section, route: '/alarm'),
+          ],
+        ),
+      );
+
+      Offset at(String title) =>
+          tester.getTopLeft(find.widgetWithText(AppSettingsRow, title));
+      const List<String> left = <String>[
+        'Que Huawei no cierre Alba',
+        'Alarmas',
+        'Horario de noche',
+        'Idioma',
+      ];
+      const List<String> right = <String>[
+        'Avisos de batería',
+        'Agenda',
+        'Fotos',
+      ];
+      for (int row = 0; row < left.length; row++) {
+        expect(at(left[row]), Offset(AppLayout.margin, 88 + 96.0 * row));
+      }
+      for (int row = 0; row < right.length; row++) {
+        expect(at(right[row]).dx, greaterThan(AppLayout.screenWidth / 2));
+        expect(at(right[row]).dy, 88 + 96.0 * row);
+      }
+
+      await tester.drag(find.text('Fotos'), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(
+        tester.getBottomLeft(find.widgetWithText(AppSettingsRow, 'Idioma')).dy,
+        lessThan(AppLayout.screenHeight),
+      );
+    },
+  );
+
+  testWidgets('cada fila lleva el resumen que publica su plugin y lo sigue', (
+    WidgetTester tester,
+  ) async {
+    final ServiceLocator locator = ServiceLocator();
+    final InMemorySettingsSummaryQuery alarms = InMemorySettingsSummaryQuery(
+      const SettingsSummary('2 activas'),
+    );
+    locator.registerSingleton<SettingsSummaryQuery>(
+      alarms,
+      instanceName: '/alarm',
+    );
+    addTearDown(alarms.close);
     await pumpSettings(
       tester,
       SettingsPlugin(
+        links: alarmsAndPhotos,
+        locator: locator,
         localization: localization,
-        links: <SettingsLink>[
-          for (final SettingsSection section in SettingsSection.values.reversed)
-            SettingsLink(section: section, route: '/alarm'),
-        ],
       ),
     );
 
-    double x(String title) => tester.getTopLeft(find.widgetWithText(AppSettingsRow, title)).dx;
-    for (final String left in <String>['Que Huawei no cierre Alba', 'Alarmas', 'Horario de noche']) {
-      expect(x(left), AppLayout.margin);
-    }
-    for (final String right in <String>['Avisos de batería', 'Fotos', 'Idioma']) {
-      expect(x(right), greaterThan(AppLayout.screenWidth / 2));
-    }
-  });
-
-  testWidgets('cada fila lleva el resumen que publica su plugin y lo sigue', (WidgetTester tester) async {
-    final ServiceLocator locator = ServiceLocator();
-    final InMemorySettingsSummaryQuery alarms = InMemorySettingsSummaryQuery(const SettingsSummary('2 activas'));
-    locator.registerSingleton<SettingsSummaryQuery>(alarms, instanceName: '/alarm');
-    addTearDown(alarms.close);
-    await pumpSettings(tester, SettingsPlugin(links: alarmsAndPhotos, locator: locator, localization: localization));
-
-    expect(tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Alarmas')).subtitle, '2 activas');
-    expect(tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Fotos')).subtitle, isNull);
+    expect(
+      tester
+          .widget<AppSettingsRow>(
+            find.widgetWithText(AppSettingsRow, 'Alarmas'),
+          )
+          .subtitle,
+      '2 activas',
+    );
+    expect(
+      tester
+          .widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Fotos'))
+          .subtitle,
+      isNull,
+    );
 
     alarms.summary = const SettingsSummary('Pendiente', attention: true);
     await tester.pump();
     await tester.pump();
-    final AppSettingsRow row = tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Alarmas'));
+    final AppSettingsRow row = tester.widget<AppSettingsRow>(
+      find.widgetWithText(AppSettingsRow, 'Alarmas'),
+    );
     expect(row.subtitle, 'Pendiente');
     expect(row.attention, isTrue);
   });
 
-  testWidgets('una fila abre su pantalla encima y cerrar vuelve', (WidgetTester tester) async {
-    await pumpSettings(tester, SettingsPlugin(links: alarmsAndPhotos, localization: localization));
+  testWidgets('una fila abre su pantalla encima y cerrar vuelve', (
+    WidgetTester tester,
+  ) async {
+    await pumpSettings(
+      tester,
+      SettingsPlugin(links: alarmsAndPhotos, localization: localization),
+    );
 
     await tester.tap(find.text('Fotos'));
     await tester.pumpAndSettle();
@@ -114,8 +191,33 @@ void main() {
     expect(find.text('inicio'), findsOneWidget);
   });
 
-  testWidgets('sin pantalla a la que volver, cerrar va a la de salida', (WidgetTester tester) async {
-    await pumpSettings(tester, SettingsPlugin(links: alarmsAndPhotos, localization: localization), onTop: false);
+  testWidgets('con openRoute la app decide cómo se abre', (
+    WidgetTester tester,
+  ) async {
+    final List<String> opened = <String>[];
+    await pumpSettings(
+      tester,
+      SettingsPlugin(
+        links: alarmsAndPhotos,
+        localization: localization,
+        openRoute: (BuildContext context, String route) => opened.add(route),
+      ),
+    );
+
+    await tester.tap(find.text('Fotos'));
+    await tester.pumpAndSettle();
+    expect(opened, <String>['/photos']);
+    expect(find.text('Ajustes'), findsOneWidget);
+  });
+
+  testWidgets('sin pantalla a la que volver, cerrar va a la de salida', (
+    WidgetTester tester,
+  ) async {
+    await pumpSettings(
+      tester,
+      SettingsPlugin(links: alarmsAndPhotos, localization: localization),
+      onTop: false,
+    );
 
     await tester.tap(find.bySemanticsLabel('Cerrar'));
     await tester.pumpAndSettle();
@@ -123,11 +225,14 @@ void main() {
   });
 
   test('se describe y sus textos se pueden sustituir', () async {
-    final SettingsPlugin plugin = SettingsPlugin(links: alarmsAndPhotos, localization: localization);
+    final SettingsPlugin plugin = SettingsPlugin(
+      links: alarmsAndPhotos,
+      localization: localization,
+    );
     await plugin.initialize();
 
     expect(plugin.id, 'settings');
-    expect(plugin.version, '0.2.0');
+    expect(plugin.version, '0.2.1');
     expect(plugin.entryRoute, '/settings');
     expect(plugin.nameKey, 'settings.name');
     expect(plugin.descriptionKey, 'settings.description');
@@ -147,6 +252,9 @@ void main() {
   test('sin localización usa la de siempre', () async {
     await SettingsPlugin(links: alarmsAndPhotos).initialize();
 
-    expect(LocalizationCoordinator.instance.translate('settings.close'), 'Cerrar');
+    expect(
+      LocalizationCoordinator.instance.translate('settings.close'),
+      'Cerrar',
+    );
   });
 }
