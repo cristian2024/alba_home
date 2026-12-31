@@ -8,6 +8,7 @@ import 'package:photo_frame_contract/photo_frame_contract.dart';
 
 import '../../ambient_feed.dart';
 import '../../clock_dependencies.dart';
+import '../common/clock_limits.dart';
 
 /// Lo que muestra el reloj.
 class ClockState extends Equatable {
@@ -45,18 +46,24 @@ class ClockState extends Equatable {
     double? scrimOpacity,
     List<AmbientStatus>? statuses,
     AmbientAlert? Function()? banner,
-  }) =>
-      ClockState(
-        now: now ?? this.now,
-        phase: phase ?? this.phase,
-        photo: photo == null ? this.photo : photo(),
-        scrimOpacity: scrimOpacity ?? this.scrimOpacity,
-        statuses: statuses ?? this.statuses,
-        banner: banner == null ? this.banner : banner(),
-      );
+  }) => ClockState(
+    now: now ?? this.now,
+    phase: phase ?? this.phase,
+    photo: photo == null ? this.photo : photo(),
+    scrimOpacity: scrimOpacity ?? this.scrimOpacity,
+    statuses: statuses ?? this.statuses,
+    banner: banner == null ? this.banner : banner(),
+  );
 
   @override
-  List<Object?> get props => <Object?>[now, phase, photo, scrimOpacity, statuses, banner];
+  List<Object?> get props => <Object?>[
+    now,
+    phase,
+    photo,
+    scrimOpacity,
+    statuses,
+    banner,
+  ];
 }
 
 /// Sigue la hora (al minuto), la fase de noche, la foto y lo que publican los
@@ -70,15 +77,19 @@ class ClockCubit extends Cubit<ClockState> {
     required double scrimLuminance,
     required double textLuminance,
     Duration? tick = const Duration(seconds: 1),
-  })  : _scrimLuminance = scrimLuminance,
-        _textLuminance = textLuminance,
-        super(
-          ClockState(
-            now: _minute(_dependencies.clock.nowUtc()),
-            phase: _dependencies.nightMode.current,
-          ),
-        ) {
-    _subscriptions.add(_dependencies.nightMode.watchPhase().listen((NightPhase phase) => _emit(state.copyWith(phase: phase))));
+  }) : _scrimLuminance = scrimLuminance,
+       _textLuminance = textLuminance,
+       super(
+         ClockState(
+           now: _minute(_dependencies.clock.nowUtc()),
+           phase: _dependencies.nightMode.current,
+         ),
+       ) {
+    _subscriptions.add(
+      _dependencies.nightMode.watchPhase().listen(
+        (NightPhase phase) => _emit(state.copyWith(phase: phase)),
+      ),
+    );
     final CurrentPhotoQuery? photos = _dependencies.photos;
     if (photos != null) {
       _subscriptions.add(photos.watchCurrentPhoto().listen(_onPhoto));
@@ -95,11 +106,13 @@ class ClockCubit extends Cubit<ClockState> {
   final ClockDependencies _dependencies;
   final double _scrimLuminance;
   final double _textLuminance;
-  final List<StreamSubscription<Object?>> _subscriptions = <StreamSubscription<Object?>>[];
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
   Timer? _timer;
 
   /// Pone la hora al minuto actual.
-  void tickNow() => _emit(state.copyWith(now: _minute(_dependencies.clock.nowUtc())));
+  void tickNow() =>
+      _emit(state.copyWith(now: _minute(_dependencies.clock.nowUtc())));
 
   /// Pasa [actionId] del banner al plugin que lo publicó.
   Future<void> onBannerAction(String actionId) async {
@@ -111,11 +124,15 @@ class ClockCubit extends Cubit<ClockState> {
   }
 
   Future<void> _onPhoto(CurrentPhoto? photo) async {
-    _emit(state.copyWith(photo: () => photo, scrimOpacity: PhotoScrim.baseline));
+    _emit(
+      state.copyWith(photo: () => photo, scrimOpacity: PhotoScrim.baseline),
+    );
     if (photo == null) {
       return;
     }
-    final double? luminance = await _dependencies.photoLuminance.of(photo.filePath);
+    final double? luminance = await _dependencies.photoLuminance.of(
+      photo.filePath,
+    );
     if (luminance == null || state.photo != photo) {
       return;
     }
@@ -131,19 +148,36 @@ class ClockCubit extends Cubit<ClockState> {
   }
 
   void _onAmbient(AmbientResolution resolution) => _emit(
-        state.copyWith(statuses: arrangeStatuses(resolution.statuses.take(2).toList()), banner: () => resolution.banner),
-      );
+    state.copyWith(
+      statuses: arrangeStatuses(
+        resolution.statuses.take(ClockLimits.maxBlocks).toList(),
+        byPrioritySources: _dependencies.byPrioritySources,
+      ),
+      banner: () => resolution.banner,
+    ),
+  );
 
   /// El orden en pantalla de los bloques que se ven (el primero a la
   /// izquierda), como en Penpot: los normales a la izquierda y los de aviso o
   /// urgentes a la derecha (02.6, 07.2, 07.4); entre iguales, por prioridad
   /// (02.4, 07.5). Un bloque solo va a la izquierda.
-  static List<AmbientStatus> arrangeStatuses(List<AmbientStatus> statuses) => <AmbientStatus>[
-        for (final AmbientStatus status in statuses)
-          if (status.urgency == AmbientUrgency.normal) status,
-        for (final AmbientStatus status in statuses)
-          if (status.urgency != AmbientUrgency.normal) status,
-      ];
+  ///
+  /// Los de [byPrioritySources] cuentan como normales aunque sean de aviso: lo
+  /// pendiente de la agenda va delante de la alarma (10.12b).
+  static List<AmbientStatus> arrangeStatuses(
+    List<AmbientStatus> statuses, {
+    Set<String> byPrioritySources = const <String>{},
+  }) {
+    bool isRight(AmbientStatus status) =>
+        status.urgency != AmbientUrgency.normal &&
+        !byPrioritySources.contains(status.sourceId);
+    return <AmbientStatus>[
+      for (final AmbientStatus status in statuses)
+        if (!isRight(status)) status,
+      for (final AmbientStatus status in statuses)
+        if (isRight(status)) status,
+    ];
+  }
 
   void _emit(ClockState next) {
     if (!isClosed) {
@@ -151,7 +185,8 @@ class ClockCubit extends Cubit<ClockState> {
     }
   }
 
-  static DateTime _minute(DateTime utc) => DateTime.utc(utc.year, utc.month, utc.day, utc.hour, utc.minute);
+  static DateTime _minute(DateTime utc) =>
+      DateTime.utc(utc.year, utc.month, utc.day, utc.hour, utc.minute);
 
   @override
   Future<void> close() {

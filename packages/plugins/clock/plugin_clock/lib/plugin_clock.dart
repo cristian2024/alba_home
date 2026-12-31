@@ -4,5 +4,6 @@ library;
 
 export 'src/ambient_feed.dart';
 export 'src/clock_plugin.dart';
-export 'src/presentation/clock/photo_luminance.dart' show DecodedPhotoLuminance, PhotoLuminance;
+export 'src/presentation/clock/photo_luminance.dart'
+    show DecodedPhotoLuminance, PhotoLuminance;
 export 'src/presentation/clock_routes.dart';

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.6 - 2026-12-31
+
+### Añadido
+
+- `NightHoursQuery` (`clock_contract`): publica el horario de noche.
+- `byPrioritySources`: los plugins cuyos bloques de aviso van por prioridad y no a la derecha, como lo pendiente de la agenda (10.12b).
+
+### Cambiado
+
+- La etiqueta de un bloque puede ocupar dos líneas y crece hacia arriba (10.12c).
+- Prioridades de diez niveles (09.2): el bloque «Modo noche» pasa del 11 al 12.
+
 ## 0.1.5 - 2026-12-08
 
 ### Añadido
