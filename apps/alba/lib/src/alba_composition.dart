@@ -13,7 +13,10 @@ import 'package:core_ui/core_ui.dart';
 import 'package:display_control_android/display_control_android.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:huawei_guide_android/huawei_guide_android.dart';
+import 'package:huawei_guide_shared_preferences/huawei_guide_shared_preferences.dart';
 import 'package:kitchen_timer_isar/kitchen_timer_isar.dart';
+import 'package:language_shared_preferences/language_shared_preferences.dart';
 import 'package:photo_frame_shared_preferences/photo_frame_shared_preferences.dart';
 import 'package:photo_source_local_folder/photo_source_local_folder.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
@@ -21,7 +24,9 @@ import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
 import 'package:plugin_appliance_mode/plugin_appliance_mode.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
+import 'package:plugin_huawei_guide/plugin_huawei_guide.dart';
 import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
+import 'package:plugin_language/plugin_language.dart';
 import 'package:plugin_photo_frame/plugin_photo_frame.dart';
 import 'package:plugin_settings/plugin_settings.dart';
 import 'package:storage_isar/storage_isar.dart';
@@ -33,8 +38,8 @@ typedef AlbaPluginFactory = HomePlugin Function(ServiceLocator locator, Localiza
 
 /// Adaptadores que elige Alba. Es el único sitio que nombra tecnologías:
 /// cambiar Isar, el paquete `alarm`, `just_audio`, shared_preferences, el
-/// lector de batería de Android, la pantalla o la carpeta de las fotos es
-/// cambiar esta lista.
+/// lector de batería de Android, la pantalla, la carpeta de las fotos o los
+/// ajustes de EMUI es cambiar esta lista.
 List<DependencyModule> albaAdapters() => const <DependencyModule>[
       // Isar exige todos los esquemas al abrir la base: van los de todos los
       // plugins, también los desactivados.
@@ -46,21 +51,27 @@ List<DependencyModule> albaAdapters() => const <DependencyModule>[
       AmbientSoundsSharedPreferences(),
       PhotoSourceLocalFolderModule(),
       PhotoFrameSharedPreferences(),
+      LanguageSharedPreferences(),
+      HuaweiGuideSharedPreferences(),
+      HuaweiGuideAndroidModule(),
     ];
 
 /// Plugins de Alba, en el orden en que se registran. Las fotos van antes que
 /// el reloj, que toma la foto actual (`CurrentPhotoQuery`) al iniciarse, y la
 /// batería después de la alarma, que registra la próxima alarma
 /// (`NextAlarmQuery`). El modo aparato va primero, para ocultar las barras
-/// cuanto antes. El inicio es el reloj ([albaModes]).
+/// cuanto antes, y el idioma después, para poner el elegido antes de que el
+/// resto pinte nada. El inicio es el reloj ([albaModes]).
 const List<AlbaPluginFactory> albaPlugins = <AlbaPluginFactory>[
   _applianceMode,
+  _language,
   _photoFrame,
   _clock,
   _alarm,
   _batteryGuard,
   _ambientSounds,
   _kitchenTimer,
+  _huaweiGuide,
   _settings,
 ];
 
@@ -71,11 +82,16 @@ const AlbaModes albaModes = AlbaModes(
   home: ClockRoutes.base,
 );
 
-/// Las secciones de Ajustes que ya tienen pantalla; el resto llega en la
-/// fase 5.
+/// Las secciones de Ajustes (08.1) y la pantalla de cada una, que es de su
+/// plugin. Cada plugin publica el resumen de su fila con el nombre de esa
+/// ruta.
 const List<SettingsLink> albaSettingsLinks = <SettingsLink>[
+  SettingsLink(section: SettingsSection.huawei, route: HuaweiGuideRoutes.base),
   SettingsLink(section: SettingsSection.alarms, route: AlarmRoutes.base),
+  SettingsLink(section: SettingsSection.night, route: ClockRoutes.nightSchedule),
+  SettingsLink(section: SettingsSection.battery, route: BatteryGuardRoutes.settings),
   SettingsLink(section: SettingsSection.photos, route: PhotoFrameRoutes.base),
+  SettingsLink(section: SettingsSection.language, route: LanguageRoutes.base),
 ];
 
 /// Mantener la hora abre Ajustes.
@@ -114,5 +130,11 @@ HomePlugin _applianceMode(ServiceLocator locator, LocalizationCoordinator locali
 HomePlugin _photoFrame(ServiceLocator locator, LocalizationCoordinator localization) =>
     PhotoFramePlugin(locator: locator, localization: localization);
 
+HomePlugin _language(ServiceLocator locator, LocalizationCoordinator localization) =>
+    LanguagePlugin(locator: locator, localization: localization);
+
+HomePlugin _huaweiGuide(ServiceLocator locator, LocalizationCoordinator localization) =>
+    HuaweiGuidePlugin(locator: locator, localization: localization);
+
 HomePlugin _settings(ServiceLocator locator, LocalizationCoordinator localization) =>
-    SettingsPlugin(links: albaSettingsLinks, localization: localization);
+    SettingsPlugin(links: albaSettingsLinks, locator: locator, localization: localization);

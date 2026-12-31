@@ -12,12 +12,13 @@ import 'alba_bootstrap.dart';
 import 'alba_composition.dart';
 import 'ambient/ambient_alert_navigator.dart';
 import 'ambient/ambient_host.dart';
+import 'navigation/idle_return.dart';
 import 'navigation/language_routes.dart';
 import 'navigation/mode_pager.dart';
 
 /// Raíz de la app: tema (de noche, negro y ámbar en todas las pantallas),
-/// idioma, rutas de los plugins listos, avisos a pantalla completa y el paso
-/// entre modos deslizando.
+/// idioma, rutas de los plugins listos, avisos a pantalla completa, el paso
+/// entre modos deslizando y la vuelta al reloj tras un minuto sin tocar.
 ///
 /// El inicio (`/`) lleva a la pantalla del primer plugin con entrada propia:
 /// el reloj.
@@ -67,6 +68,11 @@ class _AlbaAppState extends State<AlbaApp> {
     ],
   );
 
+  /// Si hay un aviso a pantalla completa: mientras lo haya, no se vuelve al
+  /// reloj por no tocar la pantalla.
+  late final Stream<bool> _fullScreenAlert =
+      _ambient.watch().map((AmbientResolution resolution) => resolution.fullScreen != null);
+
   StreamSubscription<NightPhase>? _phase;
   bool _night = false;
 
@@ -107,10 +113,15 @@ class _AlbaAppState extends State<AlbaApp> {
           routerConfig: _router,
           // Ajusta todo al espacio útil de la pantalla (diálogos incluidos).
           builder: (BuildContext context, Widget? child) => AppViewport(
-            child: AmbientAlertNavigator(
-              host: _ambient,
-              router: _router,
-              child: child ?? const SizedBox.shrink(),
+            child: IdleReturn(
+              isHome: () => _router.state.matchedLocation == _entry,
+              onReturn: () => _router.go(AlbaApp.home),
+              blocked: _fullScreenAlert,
+              child: AmbientAlertNavigator(
+                host: _ambient,
+                router: _router,
+                child: child ?? const SizedBox.shrink(),
+              ),
             ),
           ),
         ),

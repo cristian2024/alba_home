@@ -30,23 +30,29 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:huawei_guide_domain/huawei_guide_domain.dart';
+import 'package:huawei_guide_domain/testing.dart';
 import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 import 'package:kitchen_timer_domain/testing.dart';
+import 'package:language_domain/language_domain.dart';
+import 'package:language_domain/testing.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
 import 'package:plugin_appliance_mode/plugin_appliance_mode.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
+import 'package:plugin_huawei_guide/plugin_huawei_guide.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
 import 'package:photo_frame_domain/photo_frame_domain.dart';
 import 'package:photo_frame_domain/testing.dart';
 import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
+import 'package:plugin_language/plugin_language.dart';
 import 'package:plugin_photo_frame/plugin_photo_frame.dart';
 import 'package:plugin_settings/plugin_settings.dart';
 
 /// Los adaptadores en memoria, en lugar de Isar, del paquete `alarm`, de
 /// `just_audio`, de shared_preferences, del lector de batería de Android y de
-/// la carpeta de las fotos.
+/// la carpeta de las fotos y de los ajustes de EMUI.
 class _InMemoryAdapters implements DependencyModule {
   _InMemoryAdapters(Clock clock) : scheduler = InMemoryAlarmScheduler(clock: clock);
 
@@ -62,6 +68,9 @@ class _InMemoryAdapters implements DependencyModule {
   final InMemoryKitchenTimerRepository kitchen = InMemoryKitchenTimerRepository();
   final InMemoryPhotoSource photos = InMemoryPhotoSource();
   final InMemoryDisplayControl display = InMemoryDisplayControl();
+  final InMemoryLanguagePreferenceRepository language = InMemoryLanguagePreferenceRepository();
+  final InMemoryHuaweiGuideRepository huaweiGuide = InMemoryHuaweiGuideRepository();
+  final InMemoryAppLaunchSettings appLaunch = InMemoryAppLaunchSettings();
 
   @override
   Future<void> register(ServiceLocator services) async => services
@@ -76,6 +85,9 @@ class _InMemoryAdapters implements DependencyModule {
     ..registerSingleton<KitchenTimerRepository>(kitchen)
     ..registerSingleton<PhotoSource>(photos)
     ..registerSingleton<DisplayControl>(display)
+    ..registerSingleton<LanguagePreferenceRepository>(language)
+    ..registerSingleton<HuaweiGuideRepository>(huaweiGuide)
+    ..registerSingleton<AppLaunchSettings>(appLaunch)
     ..registerSingleton<PhotoFrameRepository>(InMemoryPhotoFrameRepository());
 }
 
@@ -114,9 +126,17 @@ HomePlugin _applianceMode(ServiceLocator locator, LocalizationCoordinator locali
 HomePlugin _photoFrame(ServiceLocator locator, LocalizationCoordinator localization) =>
     PhotoFramePlugin(locator: locator, localization: localization, tickEvery: null);
 
-/// Los ajustes de verdad, con las secciones de la app.
+/// El idioma de verdad.
+HomePlugin _language(ServiceLocator locator, LocalizationCoordinator localization) =>
+    LanguagePlugin(locator: locator, localization: localization);
+
+/// La guía de Huawei de verdad.
+HomePlugin _huaweiGuide(ServiceLocator locator, LocalizationCoordinator localization) =>
+    HuaweiGuidePlugin(locator: locator, localization: localization);
+
+/// Los ajustes de verdad, con las secciones de la app y sus resúmenes.
 HomePlugin _settings(ServiceLocator locator, LocalizationCoordinator localization) =>
-    SettingsPlugin(links: albaSettingsLinks, localization: localization);
+    SettingsPlugin(links: albaSettingsLinks, locator: locator, localization: localization);
 
 /// Un plugin que falla al iniciar no impide arrancar a los demás.
 class _BrokenPlugin extends HomePlugin {
@@ -176,12 +196,14 @@ void main() {
       adapters: <DependencyModule>[adapters],
       plugins: <AlbaPluginFactory>[
         _applianceMode,
+        _language,
         _photoFrame,
         _clock,
         _alarm,
         _batteryGuard,
         _ambientSounds,
         _kitchenTimer,
+        _huaweiGuide,
         _settings,
         (ServiceLocator l, LocalizationCoordinator c) => _BrokenPlugin(),
       ],
@@ -211,12 +233,14 @@ void main() {
 
     expect(environment.plugins.map((HomePlugin plugin) => plugin.id), <String>[
       ApplianceModePlugin.pluginId,
+      LanguagePlugin.pluginId,
       PhotoFramePlugin.pluginId,
       ClockPlugin.pluginId,
       AlarmPlugin.pluginId,
       BatteryGuardPlugin.pluginId,
       AmbientSoundsPlugin.pluginId,
       KitchenTimerPlugin.pluginId,
+      HuaweiGuidePlugin.pluginId,
       SettingsPlugin.pluginId,
     ]);
     expect(find.text('12:00'), findsOneWidget);
@@ -235,8 +259,9 @@ void main() {
     expect(find.text('Trabajo'), findsOneWidget);
   });
 
-  testWidgets('mantener la hora abre Ajustes, con las alarmas y las fotos', (WidgetTester tester) async {
-    await start(tester);
+  testWidgets('mantener la hora abre Ajustes, con las seis secciones y su resumen', (WidgetTester tester) async {
+    final Alarm work = Alarm(id: 'work', time: AlarmTime(16, 30), label: 'Trabajo', soundId: 'sunrise');
+    await start(tester, alarms: <Alarm>[work]);
 
     final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
     await tester.pump();
@@ -245,6 +270,15 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('Ajustes'), findsOneWidget);
+    String? summary(String title) => tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, title)).subtitle;
+    expect(summary('Que Huawei no cierre Alba'), 'Pendiente · recomendado');
+    expect(tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Que Huawei no cierre Alba')).attention, isTrue);
+    expect(summary('Alarmas'), '1 activa · próxima a las 16:30');
+    expect(summary('Horario de noche'), 'De 22:30 a 6:45');
+    expect(summary('Avisos de batería'), 'Baja al 20 %, alta al 80 %');
+    expect(summary('Fotos'), 'La carpeta está vacía');
+    expect(summary('Idioma'), 'Español');
+    await adapters.repository.deleteAlarm(work.id);
 
     await tester.tap(find.text('Alarmas'));
     await tester.pump();
@@ -258,6 +292,45 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 500));
     expect(find.text('La carpeta está vacía'), findsOneWidget);
+  });
+
+  testWidgets('desde Ajustes se cambia el idioma y se marca la guía de Huawei', (WidgetTester tester) async {
+    await start(tester);
+    final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2100));
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.tap(find.text('Que Huawei no cierre Alba'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Abrir ajustes'));
+    await tester.pump();
+    expect(adapters.appLaunch.openCount, 1);
+    await tester.tap(find.text('Ya lo hice'));
+    await tester.pump();
+    expect(await adapters.huaweiGuide.isDone(), isTrue);
+    await tester.tap(find.bySemanticsLabel('Volver').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Que Huawei no cierre Alba')).subtitle, 'Hecho');
+
+    await tester.tap(find.text('Idioma'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('English'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(environment.localization.languageCode.value, 'en');
+    expect(await adapters.language.get(), 'en');
+    await tester.tap(find.bySemanticsLabel('Back').first);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('Settings'), findsOneWidget);
+    expect(tester.widget<AppSettingsRow>(find.widgetWithText(AppSettingsRow, 'Language')).subtitle, 'English');
+    environment.localization.setLanguage('es');
   });
 
   testWidgets('el modo aparato oculta las barras y, enchufado, no deja apagar la pantalla', (WidgetTester tester) async {
@@ -299,6 +372,104 @@ void main() {
     expect(find.text('La carpeta está vacía'), findsNothing);
     expect(find.text('Ajustes'), findsNothing);
     expect(find.byType(AppClockTime), findsOneWidget);
+  });
+
+  testWidgets('tras un minuto sin tocar vuelve al reloj', (WidgetTester tester) async {
+    await start(tester);
+    final TestGesture gesture = await tester.startGesture(tester.getCenter(find.byType(AppClockTime)));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 2100));
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.tap(find.text('Fotos'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.pump(const Duration(seconds: 59));
+    expect(find.text('La carpeta está vacía'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(milliseconds: 500));
+    expect(find.text('La carpeta está vacía'), findsNothing);
+    expect(find.text('Ajustes'), findsNothing);
+    expect(find.byType(AppClockTime), findsOneWidget);
+  });
+
+  testWidgets('no quita la alarma sonando aunque pase un minuto sin tocar', (WidgetTester tester) async {
+    final Alarm work = Alarm(id: 'work', time: AlarmTime(16, 30), label: 'Trabajo', soundId: 'sunrise');
+    await start(tester, alarms: <Alarm>[work]);
+
+    adapters.scheduler.fire(work.id);
+    for (int i = 0; i < 5; i++) {
+      await tester.pump();
+    }
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pump(const Duration(seconds: 61));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(find.text('Mantén para apagar'), findsOneWidget);
+  });
+
+  group('la alarma sonando no se quita de delante', () {
+    final Alarm work = Alarm(id: 'work', time: AlarmTime(16, 30), label: 'Trabajo', soundId: 'sunrise');
+
+    Future<void> ring(WidgetTester tester) async {
+      await start(tester, alarms: <Alarm>[work]);
+      adapters.scheduler.fire(work.id);
+      for (int i = 0; i < 5; i++) {
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 500));
+      expect(find.text('Mantén para apagar'), findsOneWidget);
+    }
+
+    Future<void> navigationMessage(WidgetTester tester, MethodCall call) => tester.binding.defaultBinaryMessenger
+        .handlePlatformMessage(SystemChannels.navigation.name, SystemChannels.navigation.codec.encodeMethodCall(call), null);
+
+    Future<void> settle(WidgetTester tester) async {
+      for (int i = 0; i < 5; i++) {
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pump(const Duration(milliseconds: 500));
+    }
+
+    testWidgets('con el botón de inicio vuelve a salir', (WidgetTester tester) async {
+      await ring(tester);
+
+      // Lo que manda MainActivity al pulsar inicio.
+      await navigationMessage(
+        tester,
+        const MethodCall('pushRouteInformation', <String, Object?>{'location': '/'}),
+      );
+      await settle(tester);
+
+      expect(find.text('Mantén para apagar'), findsOneWidget);
+    });
+
+    testWidgets('con el gesto atrás vuelve a salir', (WidgetTester tester) async {
+      await ring(tester);
+
+      await navigationMessage(tester, const MethodCall('popRoute'));
+      await settle(tester);
+
+      expect(find.text('Mantén para apagar'), findsOneWidget);
+    });
+
+    testWidgets('al apagarla vuelve al reloj y no se abre otra vez', (WidgetTester tester) async {
+      await ring(tester);
+
+      final TestGesture gesture = await tester.startGesture(tester.getCenter(find.text('Mantén para apagar')));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 1100));
+      await gesture.up();
+      await settle(tester);
+      await settle(tester);
+
+      expect(find.text('Mantén para apagar'), findsNothing);
+      expect(find.byType(AppClockTime), findsOneWidget);
+    });
   });
 
   testWidgets('las fotos dan al reloj la foto actual', (WidgetTester tester) async {
