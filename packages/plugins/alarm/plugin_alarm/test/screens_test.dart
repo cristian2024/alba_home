@@ -38,35 +38,61 @@ void main() {
       await harness.pump(tester, AlarmRoutes.base);
 
       expect(find.text('No hay alarmas'), findsOneWidget);
-      expect(find.text('Nueva'), findsNothing, reason: 'vacía, la única acción es la del centro');
-      expect(tester.getSize(find.widgetWithText(AppButton, 'Nueva alarma')).height, AppSizes.controlLarge);
+      expect(
+        find.text('Nueva'),
+        findsNothing,
+        reason: 'vacía, la única acción es la del centro',
+      );
+      expect(
+        tester.getSize(find.widgetWithText(AppButton, 'Nueva alarma')).height,
+        AppSizes.controlLarge,
+      );
       await tester.tap(find.text('Nueva alarma'));
       await tester.pumpAndSettle();
       expect(find.text('Nueva alarma'), findsOneWidget);
       expect(find.text('Guardar'), findsOneWidget);
     });
 
-    testWidgets('con alarmas: próxima, días, «suena en» y desactivada, como en 03.1', (WidgetTester tester) async {
+    testWidgets(
+      'con alarmas: próxima, días, «suena en» y desactivada, como en 03.1',
+      (WidgetTester tester) async {
+        await harness.start(
+          alarms: <Alarm>[
+            alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays),
+            alarm(
+              'weekend',
+              9,
+              0,
+              label: 'Fin de semana',
+              repeat: Weekday.weekend,
+              enabled: false,
+            ),
+            alarm('nap', 16, 30, label: 'Fin de la siesta'),
+          ],
+        );
+        await harness.pump(tester, AlarmRoutes.base);
+
+        expect(find.text('Próxima: 6:30, en 7 h 13 min'), findsOneWidget);
+        // 48, como en Penpot (en el teléfono, 72 era demasiado).
+        expect(
+          tester.getSize(find.widgetWithText(AppButton, 'Nueva')).height,
+          AppSizes.controlMedium,
+        );
+        expect(find.text('Lun a vie · suena en 7 h 13 min'), findsOneWidget);
+        expect(find.text('Sáb y dom · desactivada'), findsOneWidget);
+        expect(find.text('Solo mañana'), findsOneWidget);
+        expect(find.text('06:30'), findsOneWidget);
+      },
+    );
+
+    testWidgets('el interruptor desactiva la alarma y tocar la fila la abre', (
+      WidgetTester tester,
+    ) async {
       await harness.start(
         alarms: <Alarm>[
           alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays),
-          alarm('weekend', 9, 0, label: 'Fin de semana', repeat: Weekday.weekend, enabled: false),
-          alarm('nap', 16, 30, label: 'Fin de la siesta'),
         ],
       );
-      await harness.pump(tester, AlarmRoutes.base);
-
-      expect(find.text('Próxima: 6:30, en 7 h 13 min'), findsOneWidget);
-      // 48, como en Penpot (en el teléfono, 72 era demasiado).
-      expect(tester.getSize(find.widgetWithText(AppButton, 'Nueva')).height, AppSizes.controlMedium);
-      expect(find.text('Lun a vie · suena en 7 h 13 min'), findsOneWidget);
-      expect(find.text('Sáb y dom · desactivada'), findsOneWidget);
-      expect(find.text('Solo mañana'), findsOneWidget);
-      expect(find.text('06:30'), findsOneWidget);
-    });
-
-    testWidgets('el interruptor desactiva la alarma y tocar la fila la abre', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays)]);
       await harness.pump(tester, AlarmRoutes.base);
 
       await tester.tap(find.byType(AppSwitch));
@@ -79,25 +105,42 @@ void main() {
       expect(find.text('Editar alarma'), findsOneWidget);
     });
 
-    testWidgets('sin permiso: banner rojo, filas bloqueadas y «Activar» pide el permiso (03.7)', (WidgetTester tester) async {
-      harness.scheduler
-        ..currentPermissions = const AlarmPermissions(exactAlarms: false, notifications: true, fullScreen: true)
-        ..permissionsAfterRequest = AlarmPermissions.granted;
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays)]);
-      await harness.pump(tester, AlarmRoutes.base);
+    testWidgets(
+      'sin permiso: banner rojo, filas bloqueadas y «Activar» pide el permiso (03.7)',
+      (WidgetTester tester) async {
+        harness.scheduler
+          ..currentPermissions = const AlarmPermissions(
+            exactAlarms: false,
+            notifications: true,
+            fullScreen: true,
+          )
+          ..permissionsAfterRequest = AlarmPermissions.granted;
+        await harness.start(
+          alarms: <Alarm>[
+            alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays),
+          ],
+        );
+        await harness.pump(tester, AlarmRoutes.base);
 
-      expect(find.text('Las alarmas no sonarán'), findsOneWidget);
-      expect(find.textContaining('Próxima'), findsNothing, reason: 'bloqueadas no suenan');
-      expect(find.text('Lun a vie · bloqueada por Android'), findsOneWidget);
-      expect(find.byType(AppSwitch), findsNothing);
+        expect(find.text('Las alarmas no sonarán'), findsOneWidget);
+        expect(
+          find.textContaining('Próxima'),
+          findsNothing,
+          reason: 'bloqueadas no suenan',
+        );
+        expect(find.text('Lun a vie · bloqueada por Android'), findsOneWidget);
+        expect(find.byType(AppSwitch), findsNothing);
 
-      await tester.tap(find.text('Activar'));
-      await tester.pumpAndSettle();
-      expect(harness.scheduler.permissionRequests, 1);
-      expect(find.text('Las alarmas no sonarán'), findsNothing);
-    });
+        await tester.tap(find.text('Activar'));
+        await tester.pumpAndSettle();
+        expect(harness.scheduler.permissionRequests, 1);
+        expect(find.text('Las alarmas no sonarán'), findsNothing);
+      },
+    );
 
-    testWidgets('volver solo aparece si hay a dónde volver', (WidgetTester tester) async {
+    testWidgets('volver solo aparece si hay a dónde volver', (
+      WidgetTester tester,
+    ) async {
       await harness.start();
       final GoRouter router = await harness.pump(tester, '/');
       expect(find.byType(AppIconButton), findsNothing);
@@ -109,8 +152,14 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('«suena en» se actualiza con el paso del tiempo', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays)]);
+    testWidgets('«suena en» se actualiza con el paso del tiempo', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays),
+        ],
+      );
       await harness.pump(tester, AlarmRoutes.base);
 
       harness.clock.advance(const Duration(hours: 1));
@@ -120,14 +169,19 @@ void main() {
   });
 
   group('edición (03.3, 03.3b, 03.4)', () {
-    testWidgets('crear: las ruedas fijan la hora y Guardar la programa', (WidgetTester tester) async {
+    testWidgets('crear: las ruedas fijan la hora y Guardar la programa', (
+      WidgetTester tester,
+    ) async {
       await harness.start();
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.create));
       await tester.pumpAndSettle();
 
       expect(find.text('Sonará en 43 min'), findsOneWidget);
-      tester.semantics.performAction(find.semantics.byLabel('Horas'), SemanticsAction.increase);
+      tester.semantics.performAction(
+        find.semantics.byLabel('Horas'),
+        SemanticsAction.increase,
+      );
       await tester.pumpAndSettle();
       expect(find.text('Sonará en 1 h 43 min'), findsOneWidget);
 
@@ -139,8 +193,14 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('editar: nombre, sonido y posposición desde sus diálogos', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays)]);
+    testWidgets('editar: nombre, sonido y posposición desde sus diálogos', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays),
+        ],
+      );
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.edit('work')));
       await tester.pumpAndSettle();
@@ -159,12 +219,20 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Campana'));
       await tester.pump();
-      expect(harness.audio.state.track?.id, 'bell', reason: 'suena al elegirlo');
+      expect(
+        harness.audio.state.track?.id,
+        'bell',
+        reason: 'suena al elegirlo',
+      );
       expect(harness.audio.state.loop, isFalse);
       await tester.tap(find.text('Listo'));
       await tester.pumpAndSettle();
       expect(find.text('Campana · sube en 1 min'), findsOneWidget);
-      expect(harness.audio.state.isPlaying, isFalse, reason: 'se calla al cerrar');
+      expect(
+        harness.audio.state.isPlaying,
+        isFalse,
+        reason: 'se calla al cerrar',
+      );
 
       await tester.tap(find.text('10 min · hasta 3 veces'));
       await tester.pumpAndSettle();
@@ -184,61 +252,94 @@ void main() {
       expect(saved.maxSnoozes, 2);
     });
 
-    testWidgets('repetir: días, atajos y frase de cuándo suena', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo')]);
+    testWidgets('repetir: días, atajos y frase de cuándo suena', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo')],
+      );
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.edit('work')));
       await tester.pumpAndSettle();
 
       await tester.tap(find.text('Solo mañana'));
       await tester.pumpAndSettle();
-      expect(find.text('Sin días marcados, suena una sola vez.'), findsOneWidget);
+      expect(
+        find.text('Sin días marcados, suena una sola vez.'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.text('Entre semana'));
       await tester.pumpAndSettle();
-      expect(find.text('Sonará de lunes a viernes a las 6:30.\nSin días marcados, suena una sola vez.'), findsOneWidget);
+      expect(
+        find.text(
+          'Sonará de lunes a viernes a las 6:30.\nSin días marcados, suena una sola vez.',
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Vie'));
       await tester.tap(find.text('Sáb'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('lunes, martes, miércoles, jueves, sábado'), findsOneWidget);
+      expect(
+        find.textContaining('lunes, martes, miércoles, jueves, sábado'),
+        findsOneWidget,
+      );
 
       await tester.tap(find.bySemanticsLabel('Listo'));
       await tester.pumpAndSettle();
       expect(find.text('Lun, Mar, Mié, Jue, Sáb'), findsOneWidget);
     });
 
-    testWidgets('salir con cambios pregunta; «Seguir editando» se queda y «Descartar» sale', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays)]);
-      final GoRouter router = await harness.pump(tester, '/');
-      unawaited(router.push(AlarmRoutes.edit('work')));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'salir con cambios pregunta; «Seguir editando» se queda y «Descartar» sale',
+      (WidgetTester tester) async {
+        await harness.start(
+          alarms: <Alarm>[
+            alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays),
+          ],
+        );
+        final GoRouter router = await harness.pump(tester, '/');
+        unawaited(router.push(AlarmRoutes.edit('work')));
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.bySemanticsLabel('Descartar'));
-      await tester.pumpAndSettle();
-      expect(find.text('inicio'), findsOneWidget);
+        await tester.tap(find.bySemanticsLabel('Descartar'));
+        await tester.pumpAndSettle();
+        expect(find.text('inicio'), findsOneWidget);
 
-      unawaited(router.push(AlarmRoutes.edit('work')));
-      await tester.pumpAndSettle();
-      tester.semantics.performAction(find.semantics.byLabel('Minutos'), SemanticsAction.increase);
-      await tester.pumpAndSettle();
-      await tester.tap(find.bySemanticsLabel('Descartar'));
-      await tester.pumpAndSettle();
-      expect(find.text('¿Descartar los cambios?'), findsOneWidget);
-      expect(find.text('La alarma seguirá como estaba: 6:30, de lunes a viernes.'), findsOneWidget);
+        unawaited(router.push(AlarmRoutes.edit('work')));
+        await tester.pumpAndSettle();
+        tester.semantics.performAction(
+          find.semantics.byLabel('Minutos'),
+          SemanticsAction.increase,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Descartar'));
+        await tester.pumpAndSettle();
+        expect(find.text('¿Descartar los cambios?'), findsOneWidget);
+        expect(
+          find.text('La alarma seguirá como estaba: 6:30, de lunes a viernes.'),
+          findsOneWidget,
+        );
 
-      await tester.tap(find.text('Seguir editando'));
-      await tester.pumpAndSettle();
-      expect(find.text('Editar alarma'), findsOneWidget);
+        await tester.tap(find.text('Seguir editando'));
+        await tester.pumpAndSettle();
+        expect(find.text('Editar alarma'), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Descartar'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Descartar'));
-      await tester.pumpAndSettle();
-      expect(find.text('inicio'), findsOneWidget);
-      expect((await harness.repository.getAlarm('work'))!.time, AlarmTime(6, 30));
-    });
+        await tester.tap(find.bySemanticsLabel('Descartar'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Descartar'));
+        await tester.pumpAndSettle();
+        expect(find.text('inicio'), findsOneWidget);
+        expect(
+          (await harness.repository.getAlarm('work'))!.time,
+          AlarmTime(6, 30),
+        );
+      },
+    );
 
-    testWidgets('una alarma nueva siempre pregunta antes de descartar', (WidgetTester tester) async {
+    testWidgets('una alarma nueva siempre pregunta antes de descartar', (
+      WidgetTester tester,
+    ) async {
       await harness.start();
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.create));
@@ -250,7 +351,9 @@ void main() {
     });
 
     testWidgets('eliminar la borra y sale', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo')]);
+      await harness.start(
+        alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo')],
+      );
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.edit('work')));
       await tester.pumpAndSettle();
@@ -261,7 +364,9 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('editar una alarma que ya no existe vuelve atrás', (WidgetTester tester) async {
+    testWidgets('editar una alarma que ya no existe vuelve atrás', (
+      WidgetTester tester,
+    ) async {
       await harness.start();
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.edit('borrada')));
@@ -281,8 +386,14 @@ void main() {
       }
     }
 
-    testWidgets('muestra nombre, hora, posponer y cuántas quedan', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay)]);
+    testWidgets('muestra nombre, hora, posponer y cuántas quedan', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay),
+        ],
+      );
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing);
 
@@ -292,8 +403,14 @@ void main() {
       expect(find.text('Se puede posponer 3 veces más'), findsOneWidget);
     });
 
-    testWidgets('posponer cierra la pantalla y la alarma queda pospuesta', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay)]);
+    testWidgets('posponer cierra la pantalla y la alarma queda pospuesta', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay),
+        ],
+      );
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing);
 
@@ -304,8 +421,14 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('tocar la hora o fuera de los botones no hace nada', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay)]);
+    testWidgets('tocar la hora o fuera de los botones no hace nada', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay),
+        ],
+      );
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing);
 
@@ -317,8 +440,14 @@ void main() {
       expect(find.text('Mantén para apagar'), findsOneWidget);
     });
 
-    testWidgets('al posponer, la pantalla no se vacía mientras se cierra', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay)]);
+    testWidgets('al posponer, la pantalla no se vacía mientras se cierra', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay),
+        ],
+      );
       await ring(tester);
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.ringing));
@@ -331,13 +460,21 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
 
       expect((await harness.repository.getSession())!.isSnoozed, isTrue);
-      expect(find.text('23:30'), findsOneWidget, reason: 'se cierra con la hora puesta, no en blanco');
+      expect(
+        find.text('23:30'),
+        findsOneWidget,
+        reason: 'se cierra con la hora puesta, no en blanco',
+      );
       await tester.pumpAndSettle();
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('mantener 1 s apaga; soltar antes no', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo')]);
+    testWidgets('mantener 1 s apaga; soltar antes no', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo')],
+      );
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing);
       final Finder hold = find.text('Mantén para apagar');
@@ -348,18 +485,31 @@ void main() {
       expect(find.text('Sigue pulsando…'), findsOneWidget);
       bool hintVisible() => tester
           .widget<Visibility>(
-            find.ancestor(of: find.textContaining('Se puede posponer'), matching: find.byType(Visibility)),
+            find.ancestor(
+              of: find.textContaining('Se puede posponer'),
+              matching: find.byType(Visibility),
+            ),
           )
           .visible;
-      expect(hintVisible(), isFalse, reason: 'la pista deja sitio a la barra (03.5b)');
+      expect(
+        hintVisible(),
+        isFalse,
+        reason: 'la pista deja sitio a la barra (03.5b)',
+      );
       await gesture.up();
       await tester.pumpAndSettle();
       expect(hintVisible(), isTrue);
       final AlarmSession? afterRelease = await harness.repository.getSession();
       expect(afterRelease, isNotNull);
-      expect(afterRelease!.isSnoozed, isFalse, reason: 'soltar antes no pospone');
+      expect(
+        afterRelease!.isSnoozed,
+        isFalse,
+        reason: 'soltar antes no pospone',
+      );
 
-      gesture = await tester.startGesture(tester.getCenter(find.text('Mantén para apagar')));
+      gesture = await tester.startGesture(
+        tester.getCenter(find.text('Mantén para apagar')),
+      );
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 1100));
       await gesture.up();
@@ -369,8 +519,12 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('con TalkBack, mantener pulsado apaga al momento', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo')]);
+    testWidgets('con TalkBack, mantener pulsado apaga al momento', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo')],
+      );
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing);
 
@@ -383,8 +537,14 @@ void main() {
       expect(await harness.repository.getSession(), isNull);
     });
 
-    testWidgets('sin posposiciones: sin botón de posponer', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo').copyWith(maxSnoozes: 0)]);
+    testWidgets('sin posposiciones: sin botón de posponer', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 23, 30, label: 'Trabajo').copyWith(maxSnoozes: 0),
+        ],
+      );
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing);
 
@@ -392,16 +552,28 @@ void main() {
       expect(find.text('ya no se puede posponer'), findsOneWidget);
     });
 
-    testWidgets('de noche va en negro y ámbar (03.5n)', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo')]);
+    testWidgets('de noche va en negro y ámbar (03.5n)', (
+      WidgetTester tester,
+    ) async {
+      await harness.start(
+        alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo')],
+      );
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing, tone: AppTone.night);
 
-      expect(tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor, AppNightColors.bg);
-      expect(tester.widget<Text>(find.text('23:30')).style!.color, AppNightColors.textPrimary);
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
+        AppNightColors.bg,
+      );
+      expect(
+        tester.widget<Text>(find.text('23:30')).style!.color,
+        AppNightColors.textPrimary,
+      );
     });
 
-    testWidgets('sin nada sonando, la pantalla se cierra sola', (WidgetTester tester) async {
+    testWidgets('sin nada sonando, la pantalla se cierra sola', (
+      WidgetTester tester,
+    ) async {
       await harness.start();
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.ringing));
@@ -410,31 +582,40 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('pospuesta (03.6b): cuándo vuelve, «Seguir durmiendo» y «Apagar alarma»', (WidgetTester tester) async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay)]);
-      await ring(tester);
-      harness.clock.advance(const Duration(minutes: 13));
-      await harness.plugin.onAction('alarm.ringing', 'snooze');
-      await tester.pump();
-      final GoRouter router = await harness.pump(tester, '/');
+    testWidgets(
+      'pospuesta (03.6b): cuándo vuelve, «Seguir durmiendo» y «Apagar alarma»',
+      (WidgetTester tester) async {
+        await harness.start(
+          alarms: <Alarm>[
+            alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay),
+          ],
+        );
+        await ring(tester);
+        harness.clock.advance(const Duration(minutes: 13));
+        await harness.plugin.onAction('alarm.ringing', 'snooze');
+        await tester.pump();
+        final GoRouter router = await harness.pump(tester, '/');
 
-      unawaited(router.push(AlarmRoutes.snoozed));
-      await tester.pumpAndSettle();
-      expect(find.text('Vuelve a sonar a las 23:40'), findsOneWidget);
-      expect(find.text('Trabajo · pospuesta 1 de 3 veces'), findsOneWidget);
-      await tester.tap(find.text('Seguir durmiendo'));
-      await tester.pumpAndSettle();
-      expect(find.text('inicio'), findsOneWidget);
+        unawaited(router.push(AlarmRoutes.snoozed));
+        await tester.pumpAndSettle();
+        expect(find.text('Vuelve a sonar a las 23:40'), findsOneWidget);
+        expect(find.text('Trabajo · pospuesta 1 de 3 veces'), findsOneWidget);
+        await tester.tap(find.text('Seguir durmiendo'));
+        await tester.pumpAndSettle();
+        expect(find.text('inicio'), findsOneWidget);
 
-      unawaited(router.push(AlarmRoutes.snoozed));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Apagar alarma'));
-      await tester.pumpAndSettle();
-      expect(await harness.repository.getSession(), isNull);
-      expect(find.text('inicio'), findsOneWidget);
-    });
+        unawaited(router.push(AlarmRoutes.snoozed));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Apagar alarma'));
+        await tester.pumpAndSettle();
+        expect(await harness.repository.getSession(), isNull);
+        expect(find.text('inicio'), findsOneWidget);
+      },
+    );
 
-    testWidgets('pospuesta sin sesión se cierra sola', (WidgetTester tester) async {
+    testWidgets('pospuesta sin sesión se cierra sola', (
+      WidgetTester tester,
+    ) async {
       await harness.start();
       final GoRouter router = await harness.pump(tester, '/');
       unawaited(router.push(AlarmRoutes.snoozed));
@@ -450,25 +631,36 @@ void main() {
       expect(harness.plugin.nameKey, 'alarm.name');
       expect(harness.plugin.descriptionKey, 'alarm.description');
       expect(harness.plugin.icon, AppIcons.alarm.iconData);
-      expect(harness.plugin.version, '0.2.1');
+      expect(harness.plugin.version, '0.2.2');
       expect(harness.plugin.entryRoute, AlarmRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(5));
       expect(AlarmRoutes.edit('a b'), '/alarm/a%20b/edit');
     });
 
-    test('registra NextAlarmQuery, programa al arrancar y traduce su nombre', () async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo')]);
+    test(
+      'registra NextAlarmQuery, programa al arrancar y traduce su nombre',
+      () async {
+        await harness.start(
+          alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo')],
+        );
 
-      expect(harness.locator.get<NextAlarmQuery>(), isA<NextAlarmQuery>());
-      expect((await harness.scheduler.scheduled()).single.title, 'Trabajo');
-      expect(harness.localization.translate('alarm.name'), 'Alarma');
-    });
+        expect(harness.locator.get<NextAlarmQuery>(), isA<NextAlarmQuery>());
+        expect((await harness.scheduler.scheduled()).single.title, 'Trabajo');
+        expect(harness.localization.translate('alarm.name'), 'Alarma');
+      },
+    );
 
     test('cápsulas: la próxima, la pospuesta y la bloqueada', () async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay)]);
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay),
+        ],
+      );
 
-      AmbientStatusLike next = AmbientStatusLike.of(await harness.plugin.watchStatuses().first);
+      AmbientStatusLike next = AmbientStatusLike.of(
+        await harness.plugin.watchStatuses().first,
+      );
       expect(next.label, '23:30');
       expect(next.detail, 'Alarma');
       expect(next.route, AlarmRoutes.base);
@@ -483,7 +675,11 @@ void main() {
       expect(next.detail, 'Pospuesta');
       expect(next.route, AlarmRoutes.snoozed);
 
-      harness.scheduler.currentPermissions = const AlarmPermissions(exactAlarms: false, notifications: true, fullScreen: true);
+      harness.scheduler.currentPermissions = const AlarmPermissions(
+        exactAlarms: false,
+        notifications: true,
+        fullScreen: true,
+      );
       await (harness.locator.get<NextAlarmQuery>() as dynamic).refresh();
       await pumpEventQueue();
       next = AmbientStatusLike.of(await harness.plugin.watchStatuses().first);
@@ -492,19 +688,38 @@ void main() {
     });
 
     test('resume en Ajustes las activas y la próxima', () async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30), alarm('off', 9, 0, enabled: false)]);
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('work', 6, 30),
+          alarm('off', 9, 0, enabled: false),
+        ],
+      );
 
-      expect(harness.locator.get<SettingsSummaryQuery>(instanceName: AlarmRoutes.base), same(harness.plugin));
-      expect(await harness.plugin.watchSettingsSummary().first, const SettingsSummary('1 activa · próxima a las 6:30'));
+      expect(
+        harness.locator.get<SettingsSummaryQuery>(
+          instanceName: AlarmRoutes.base,
+        ),
+        same(harness.plugin),
+      );
+      expect(
+        await harness.plugin.watchSettingsSummary().first,
+        const SettingsSummary('1 activa · próxima a las 6:30'),
+      );
 
       await harness.repository.saveAlarm(alarm('late', 7, 15));
       await pumpEventQueue();
-      expect((await harness.plugin.watchSettingsSummary().first).text, '2 activas · próxima a las 6:30');
+      expect(
+        (await harness.plugin.watchSettingsSummary().first).text,
+        '2 activas · próxima a las 6:30',
+      );
 
       await harness.repository.saveAlarm(alarm('work', 6, 30, enabled: false));
       await harness.repository.saveAlarm(alarm('late', 7, 15, enabled: false));
       await pumpEventQueue();
-      expect(await harness.plugin.watchSettingsSummary().first, const SettingsSummary('Ninguna activa'));
+      expect(
+        await harness.plugin.watchSettingsSummary().first,
+        const SettingsSummary('Ninguna activa'),
+      );
     });
 
     test('sin alarmas no publica cápsulas ni avisos', () async {
@@ -514,46 +729,71 @@ void main() {
       expect(await harness.plugin.watchAlerts().first, isEmpty);
     });
 
-    test('avisos: la alarma sonando a pantalla completa y sus acciones', () async {
-      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo')]);
-      harness.scheduler.fire('work');
-      await pumpEventQueue();
+    test(
+      'avisos: la alarma sonando a pantalla completa y sus acciones',
+      () async {
+        await harness.start(
+          alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo')],
+        );
+        harness.scheduler.fire('work');
+        await pumpEventQueue();
 
-      final List<Object> alerts = await harness.plugin.watchAlerts().first;
-      expect(alerts, hasLength(1));
-      final dynamic ringing = alerts.single;
-      expect(ringing.id, 'alarm.ringing');
-      expect(ringing.priority, 1);
-      expect(ringing.title, 'Trabajo');
-      expect((ringing.actions as List<dynamic>).map((dynamic a) => a.id), <String>['snooze', 'dismiss']);
+        final List<Object> alerts = await harness.plugin.watchAlerts().first;
+        expect(alerts, hasLength(1));
+        final dynamic ringing = alerts.single;
+        expect(ringing.id, 'alarm.ringing');
+        expect(ringing.priority, 1);
+        expect(ringing.title, 'Trabajo');
+        expect(
+          (ringing.actions as List<dynamic>).map((dynamic a) => a.id),
+          <String>['snooze', 'dismiss'],
+        );
 
-      await harness.plugin.onAction('alarm.ringing', 'dismiss');
-      await pumpEventQueue();
-      expect(await harness.plugin.watchAlerts().first, isEmpty);
-    });
+        await harness.plugin.onAction('alarm.ringing', 'dismiss');
+        await pumpEventQueue();
+        expect(await harness.plugin.watchAlerts().first, isEmpty);
+      },
+    );
 
-    test('aviso de permiso: banner con «Activar», que pide el permiso', () async {
-      harness.scheduler
-        ..currentPermissions = const AlarmPermissions(exactAlarms: false, notifications: true, fullScreen: true)
-        ..permissionsAfterRequest = AlarmPermissions.granted;
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays)]);
+    test(
+      'aviso de permiso: banner con «Activar», que pide el permiso',
+      () async {
+        harness.scheduler
+          ..currentPermissions = const AlarmPermissions(
+            exactAlarms: false,
+            notifications: true,
+            fullScreen: true,
+          )
+          ..permissionsAfterRequest = AlarmPermissions.granted;
+        await harness.start(
+          alarms: <Alarm>[
+            alarm('work', 6, 30, label: 'Trabajo', repeat: Weekday.weekdays),
+          ],
+        );
 
-      final dynamic banner = (await harness.plugin.watchAlerts().first).single;
-      expect(banner.id, 'alarm.blocked');
-      expect(banner.title, 'La alarma de las 6:30 no sonará');
+        final dynamic banner =
+            (await harness.plugin.watchAlerts().first).single;
+        expect(banner.id, 'alarm.blocked');
+        expect(banner.title, 'La alarma de las 6:30 no sonará');
 
-      await harness.plugin.onAction('alarm.blocked', 'activate');
-      await pumpEventQueue();
-      expect(await harness.plugin.watchAlerts().first, isEmpty);
-      await harness.plugin.onAction('desconocido', 'nada');
-    });
+        await harness.plugin.onAction('alarm.blocked', 'activate');
+        await pumpEventQueue();
+        expect(await harness.plugin.watchAlerts().first, isEmpty);
+        await harness.plugin.onAction('desconocido', 'nada');
+      },
+    );
 
     test('al cambiar de idioma vuelve a publicar en el nuevo', () async {
-      await harness.start(alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo')]);
+      await harness.start(
+        alarms: <Alarm>[alarm('work', 6, 30, label: 'Trabajo')],
+      );
 
       harness.localization.setLanguage('en');
       await pumpEventQueue();
-      expect(AmbientStatusLike.of(await harness.plugin.watchStatuses().first).detail, 'Alarm');
+      expect(
+        AmbientStatusLike.of(await harness.plugin.watchStatuses().first).detail,
+        'Alarm',
+      );
       harness.localization.setLanguage('es');
     });
   });
@@ -561,7 +801,12 @@ void main() {
 
 /// Lectura cómoda de la única cápsula publicada.
 class AmbientStatusLike {
-  AmbientStatusLike(this.label, this.detail, this.route, {required this.urgent});
+  AmbientStatusLike(
+    this.label,
+    this.detail,
+    this.route, {
+    required this.urgent,
+  });
 
   factory AmbientStatusLike.of(List<Object> statuses) {
     final dynamic status = statuses.single;

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 - 2026-12-31
+
+### Cambiado
+
+- Prioridades de diez niveles (09.2), con la agenda en el cuarto: las alarmas sin permiso pasan al 5 y el bloque de la próxima alarma, al 11.
+
 ## 0.2.1 - 2026-12-30
 
 ### Cambiado

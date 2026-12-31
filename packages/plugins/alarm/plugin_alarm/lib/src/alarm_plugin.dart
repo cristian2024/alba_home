@@ -47,24 +47,31 @@ import 'presentation/ringing/ringing_cubit.dart';
 /// además [AmbientStatusSource] (la próxima alarma) y [AmbientAlertSource]
 /// (la alarma sonando y el aviso de permiso).
 class AlarmPlugin extends HomePlugin
-    implements HomePluginEntryRoute, AmbientStatusSource, AmbientAlertSource, SettingsSummaryQuery {
+    implements
+        HomePluginEntryRoute,
+        AmbientStatusSource,
+        AmbientAlertSource,
+        SettingsSummaryQuery {
   AlarmPlugin({
     required ServiceLocator locator,
     LocalizationCoordinator? localization,
     Duration? refreshEvery = const Duration(minutes: 1),
-  })  : _locator = locator,
-        _localization = localization ?? LocalizationCoordinator.instance,
-        _refreshEvery = refreshEvery;
+  }) : _locator = locator,
+       _localization = localization ?? LocalizationCoordinator.instance,
+       _refreshEvery = refreshEvery;
 
   static const String pluginId = 'alarm';
 
   final ServiceLocator _locator;
   final LocalizationCoordinator _localization;
+
   /// Cada cuánto recalcula la próxima alarma y relee el permiso; `null`, nunca
   /// (los tests lo hacen a mano).
   final Duration? _refreshEvery;
-  final StreamController<void> _ambientChanges = StreamController<void>.broadcast();
-  final List<StreamSubscription<Object?>> _subscriptions = <StreamSubscription<Object?>>[];
+  final StreamController<void> _ambientChanges =
+      StreamController<void>.broadcast();
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
   Timer? _refreshTimer;
 
   NextAlarm? _next;
@@ -87,7 +94,7 @@ class AlarmPlugin extends HomePlugin
   IconData get icon => AppIcons.alarm.iconData;
 
   @override
-  String get version => '0.2.1';
+  String get version => '0.2.2';
 
   @override
   String get entryRoute => AlarmRoutes.base;
@@ -121,12 +128,18 @@ class AlarmPlugin extends HomePlugin
       init: (ServiceLocator locator) async {
         final AlarmRepository repository = locator.get<AlarmRepository>();
         final AlarmScheduler scheduler = locator.get<AlarmScheduler>();
-        final Clock clock = locator.isRegistered<Clock>() ? locator.get<Clock>() : const SystemClock();
-        final IdGenerator ids =
-            locator.isRegistered<IdGenerator>() ? locator.get<IdGenerator>() : const UuidV4Generator();
-        final WallClock wallClock =
-            locator.isRegistered<WallClock>() ? locator.get<WallClock>() : const SystemWallClock();
-        final EventBus events = locator.isRegistered<EventBus>() ? locator.get<EventBus>() : EventBus();
+        final Clock clock = locator.isRegistered<Clock>()
+            ? locator.get<Clock>()
+            : const SystemClock();
+        final IdGenerator ids = locator.isRegistered<IdGenerator>()
+            ? locator.get<IdGenerator>()
+            : const UuidV4Generator();
+        final WallClock wallClock = locator.isRegistered<WallClock>()
+            ? locator.get<WallClock>()
+            : const SystemWallClock();
+        final EventBus events = locator.isRegistered<EventBus>()
+            ? locator.get<EventBus>()
+            : EventBus();
         final SyncAlarmSchedule sync = SyncAlarmSchedule(
           repository: repository,
           scheduler: scheduler,
@@ -144,8 +157,18 @@ class AlarmPlugin extends HomePlugin
           clock: clock,
           wallClock: wallClock,
         );
-        final HandleAlarmRang handleRang = HandleAlarmRang(repository, events, clock);
-        final DismissAlarm dismiss = DismissAlarm(repository, scheduler, sync, events, clock);
+        final HandleAlarmRang handleRang = HandleAlarmRang(
+          repository,
+          events,
+          clock,
+        );
+        final DismissAlarm dismiss = DismissAlarm(
+          repository,
+          scheduler,
+          sync,
+          events,
+          clock,
+        );
         locator
           ..registerSingleton<AlarmDependencies>(
             AlarmDependencies(
@@ -162,11 +185,19 @@ class AlarmPlugin extends HomePlugin
               dismiss: dismiss,
               watchRinging: WatchRingingAlarm(repository),
               nextAlarm: nextAlarm,
-              previewPlayer: locator.isRegistered<AudioPlayback>() ? () => locator.get<AudioPlayback>() : null,
+              previewPlayer: locator.isRegistered<AudioPlayback>()
+                  ? () => locator.get<AudioPlayback>()
+                  : null,
             ),
           )
-          ..registerSingleton<NextAlarmQuery>(nextAlarm, dispose: (NextAlarmQuery query) => nextAlarm.dispose())
-          ..registerSingleton<SettingsSummaryQuery>(this, instanceName: AlarmRoutes.base);
+          ..registerSingleton<NextAlarmQuery>(
+            nextAlarm,
+            dispose: (NextAlarmQuery query) => nextAlarm.dispose(),
+          )
+          ..registerSingleton<SettingsSummaryQuery>(
+            this,
+            instanceName: AlarmRoutes.base,
+          );
         await nextAlarm.start();
         await sync();
         // Lo actual ya, para que la primera emisión de cápsulas y avisos no
@@ -176,19 +207,48 @@ class AlarmPlugin extends HomePlugin
         // Sin `first` sobre el stream: esperaría la cancelación de asyncMap,
         // que en testWidgets no termina.
         final AlarmSession? session = await repository.getSession();
-        final Alarm? ringingAlarm = session == null ? null : await repository.getAlarm(session.alarmId);
-        _ringing = session == null || ringingAlarm == null ? null : RingingAlarm(alarm: ringingAlarm, session: session);
+        final Alarm? ringingAlarm = session == null
+            ? null
+            : await repository.getAlarm(session.alarmId);
+        _ringing = session == null || ringingAlarm == null
+            ? null
+            : RingingAlarm(alarm: ringingAlarm, session: session);
         _alarms = await repository.getAlarms();
         _subscriptions
-          ..add(repository.watchAlarms().listen((List<Alarm> alarms) => _update(() => _alarms = alarms)))
-          ..add(ListenToRinging(scheduler, handleRang, HandleRingStopped(repository, dismiss))().listen(null))
-          ..add(nextAlarm.watchNextAlarm().listen((NextAlarm? next) => _update(() => _next = next)))
-          ..add(nextAlarm.watchCanRing().listen((bool canRing) => _update(() => _canRing = canRing)))
-          ..add(WatchRingingAlarm(repository)().listen((RingingAlarm? ringing) => _update(() => _ringing = ringing)));
+          ..add(
+            repository.watchAlarms().listen(
+              (List<Alarm> alarms) => _update(() => _alarms = alarms),
+            ),
+          )
+          ..add(
+            ListenToRinging(
+              scheduler,
+              handleRang,
+              HandleRingStopped(repository, dismiss),
+            )().listen(null),
+          )
+          ..add(
+            nextAlarm.watchNextAlarm().listen(
+              (NextAlarm? next) => _update(() => _next = next),
+            ),
+          )
+          ..add(
+            nextAlarm.watchCanRing().listen(
+              (bool canRing) => _update(() => _canRing = canRing),
+            ),
+          )
+          ..add(
+            WatchRingingAlarm(repository)().listen(
+              (RingingAlarm? ringing) => _update(() => _ringing = ringing),
+            ),
+          );
         _localization.languageCode.addListener(_onLanguageChanged);
         final Duration? every = _refreshEvery;
         if (every != null) {
-          _refreshTimer = Timer.periodic(every, (Timer timer) => unawaited(nextAlarm.refresh()));
+          _refreshTimer = Timer.periodic(
+            every,
+            (Timer timer) => unawaited(nextAlarm.refresh()),
+          );
         }
       },
     );
@@ -205,18 +265,31 @@ class AlarmPlugin extends HomePlugin
 
   @override
   Stream<List<AmbientStatus>> watchStatuses() => _replayMapped(
-        () => AlarmAmbient.statuses(next: _next, canRing: _canRing, wallClock: _dependencies.wallClock),
-      );
+    () => AlarmAmbient.statuses(
+      next: _next,
+      canRing: _canRing,
+      wallClock: _dependencies.wallClock,
+    ),
+  );
 
   @override
   Stream<List<AmbientAlert>> watchAlerts() => _replayMapped(
-        () => AlarmAmbient.alerts(ringing: _ringing, next: _next, canRing: _canRing, wallClock: _dependencies.wallClock),
-      );
+    () => AlarmAmbient.alerts(
+      ringing: _ringing,
+      next: _next,
+      canRing: _canRing,
+      wallClock: _dependencies.wallClock,
+    ),
+  );
 
   @override
   Stream<SettingsSummary> watchSettingsSummary() => _replayMapped(
-        () => AlarmAmbient.settingsSummary(alarms: _alarms, next: _next, wallClock: _dependencies.wallClock),
-      );
+    () => AlarmAmbient.settingsSummary(
+      alarms: _alarms,
+      next: _next,
+      wallClock: _dependencies.wallClock,
+    ),
+  );
 
   @override
   Future<void> onAction(String alertId, String actionId) async {
@@ -240,7 +313,10 @@ class AlarmPlugin extends HomePlugin
     controller = StreamController<T>(
       onListen: () {
         controller.add(current());
-        subscription = _ambientChanges.stream.listen((void _) => controller.add(current()), onDone: controller.close);
+        subscription = _ambientChanges.stream.listen(
+          (void _) => controller.add(current()),
+          onDone: controller.close,
+        );
       },
       onCancel: () {
         unawaited(subscription?.cancel());
@@ -251,21 +327,24 @@ class AlarmPlugin extends HomePlugin
 
   @override
   List<RouteBase> get routes => <RouteBase>[
-        GoRoute(
-          path: AlarmRoutes.base,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<AlarmListCubit>(
+    GoRoute(
+      path: AlarmRoutes.base,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<AlarmListCubit>(
             create: (BuildContext context) => AlarmListCubit(_dependencies),
             child: AlarmListScreen(
               wallClock: _dependencies.wallClock,
               onCreate: () => context.push(AlarmRoutes.create),
-              onEdit: (String alarmId) => context.push(AlarmRoutes.edit(alarmId)),
+              onEdit: (String alarmId) =>
+                  context.push(AlarmRoutes.edit(alarmId)),
               onBack: context.canPop() ? () => context.pop() : null,
             ),
           ),
-        ),
-        GoRoute(
-          path: AlarmRoutes.create,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<AlarmEditCubit>(
+    ),
+    GoRoute(
+      path: AlarmRoutes.create,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<AlarmEditCubit>(
             create: (BuildContext context) => AlarmEditCubit(_dependencies),
             child: AlarmEditScreen(
               wallClock: _dependencies.wallClock,
@@ -273,17 +352,23 @@ class AlarmPlugin extends HomePlugin
               onDone: () => _leave(context),
             ),
           ),
-        ),
-        GoRoute(
-          path: AlarmRoutes.editPattern,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<AlarmEditCubit>(
+    ),
+    GoRoute(
+      path: AlarmRoutes.editPattern,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<AlarmEditCubit>(
             create: (BuildContext context) {
-              final AlarmEditCubit cubit = AlarmEditCubit(_dependencies, alarmId: state.pathParameters['id']);
-              unawaited(cubit.load().then((bool found) {
-                if (!found && context.mounted) {
-                  _leave(context);
-                }
-              }));
+              final AlarmEditCubit cubit = AlarmEditCubit(
+                _dependencies,
+                alarmId: state.pathParameters['id'],
+              );
+              unawaited(
+                cubit.load().then((bool found) {
+                  if (!found && context.mounted) {
+                    _leave(context);
+                  }
+                }),
+              );
               return cubit;
             },
             child: AlarmEditScreen(
@@ -292,22 +377,27 @@ class AlarmPlugin extends HomePlugin
               onDone: () => _leave(context),
             ),
           ),
-        ),
-        GoRoute(
-          path: AlarmRoutes.ringing,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<RingingCubit>(
+    ),
+    GoRoute(
+      path: AlarmRoutes.ringing,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<RingingCubit>(
             create: (BuildContext context) => RingingCubit(_dependencies),
             child: AlarmRingingScreen(onFinished: () => _leave(context)),
           ),
-        ),
-        GoRoute(
-          path: AlarmRoutes.snoozed,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<RingingCubit>(
+    ),
+    GoRoute(
+      path: AlarmRoutes.snoozed,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<RingingCubit>(
             create: (BuildContext context) => RingingCubit(_dependencies),
-            child: AlarmSnoozedScreen(wallClock: _dependencies.wallClock, onClose: () => _leave(context)),
+            child: AlarmSnoozedScreen(
+              wallClock: _dependencies.wallClock,
+              onClose: () => _leave(context),
+            ),
           ),
-        ),
-      ];
+    ),
+  ];
 
   /// Vuelve atrás o, si es la primera pantalla, al inicio de la app.
   static void _leave(BuildContext context) {

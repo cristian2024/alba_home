@@ -28,7 +28,7 @@ La notificación lleva el botón «Apagar». Si la alarma deja de sonar sin pasa
 - `AmbientStatusSource`: la próxima alarma (o la pospuesta, o «No sonará») como bloque.
 - `AmbientAlertSource`:
   - la alarma sonando, a pantalla completa (prioridad 1), con las acciones posponer y apagar;
-  - el aviso de alarmas bloqueadas (prioridad 4), con la acción activar.
+  - el aviso de alarmas bloqueadas (prioridad 5), con la acción activar.
 - Los eventos `AlarmRang`, `AlarmSnoozed` y `AlarmDismissed`.
 - La ruta de la lista, `/alarm`, como `AlarmPublicRoutes.alarms` de `alarm_contract`: la batería la abre al tocar «En riesgo».
 
