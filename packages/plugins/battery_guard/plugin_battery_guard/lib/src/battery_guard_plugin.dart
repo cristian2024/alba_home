@@ -37,14 +37,15 @@ import 'presentation/settings/battery_settings_screen.dart';
 /// riesgo) y [AmbientAlertSource] (la crítica a pantalla completa y los
 /// banners). Registra en su scope el resumen de Ajustes de los avisos
 /// (`SettingsSummaryQuery` con el nombre de [BatteryGuardRoutes.settings]).
-class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, AmbientAlertSource, SettingsSummaryQuery {
+class BatteryGuardPlugin extends HomePlugin
+    implements AmbientStatusSource, AmbientAlertSource, SettingsSummaryQuery {
   BatteryGuardPlugin({
     required ServiceLocator locator,
     LocalizationCoordinator? localization,
     Duration? refreshEvery = const Duration(minutes: 1),
-  })  : _locator = locator,
-        _localization = localization ?? LocalizationCoordinator.instance,
-        _refreshEvery = refreshEvery;
+  }) : _locator = locator,
+       _localization = localization ?? LocalizationCoordinator.instance,
+       _refreshEvery = refreshEvery;
 
   static const String pluginId = 'battery_guard';
 
@@ -54,10 +55,12 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
   /// Cada cuánto recalcula «no llega a la alarma» con la hora; `null`, nunca
   /// (los tests lo hacen a mano).
   final Duration? _refreshEvery;
-  final StreamController<void> _languageChanges = StreamController<void>.broadcast();
+  final StreamController<void> _languageChanges =
+      StreamController<void>.broadcast();
   Timer? _refreshTimer;
 
-  BatteryGuardDependencies get _dependencies => _locator.get<BatteryGuardDependencies>();
+  BatteryGuardDependencies get _dependencies =>
+      _locator.get<BatteryGuardDependencies>();
 
   @override
   String get id => pluginId;
@@ -104,22 +107,35 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
         final BatteryGuardService service = BatteryGuardService(
           reader: locator.get<BatteryReader>(),
           repository: locator.get<BatteryThresholdsRepository>(),
-          clock: locator.isRegistered<Clock>() ? locator.get<Clock>() : const SystemClock(),
-          nextAlarm: locator.isRegistered<NextAlarmQuery>() ? locator.get<NextAlarmQuery>() : null,
+          clock: locator.isRegistered<Clock>()
+              ? locator.get<Clock>()
+              : const SystemClock(),
+          nextAlarm: locator.isRegistered<NextAlarmQuery>()
+              ? locator.get<NextAlarmQuery>()
+              : null,
         );
         await service.start();
         locator.registerSingleton<BatteryGuardDependencies>(
           BatteryGuardDependencies(
             service: service,
-            wallClock: locator.isRegistered<WallClock>() ? locator.get<WallClock>() : const SystemWallClock(),
+            wallClock: locator.isRegistered<WallClock>()
+                ? locator.get<WallClock>()
+                : const SystemWallClock(),
           ),
-          dispose: (BatteryGuardDependencies dependencies) => dependencies.service.dispose(),
+          dispose: (BatteryGuardDependencies dependencies) =>
+              dependencies.service.dispose(),
         );
-        locator.registerSingleton<SettingsSummaryQuery>(this, instanceName: BatteryGuardRoutes.settings);
+        locator.registerSingleton<SettingsSummaryQuery>(
+          this,
+          instanceName: BatteryGuardRoutes.settings,
+        );
         _localization.languageCode.addListener(_onLanguageChanged);
         final Duration? every = _refreshEvery;
         if (every != null) {
-          _refreshTimer = Timer.periodic(every, (Timer timer) => service.refresh());
+          _refreshTimer = Timer.periodic(
+            every,
+            (Timer timer) => service.refresh(),
+          );
         }
       },
     );
@@ -132,18 +148,24 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
   }
 
   @override
-  Stream<List<AmbientStatus>> watchStatuses() =>
-      _replayMapped((BatteryGuardSnapshot snapshot) => BatteryAmbient.statuses(snapshot, _dependencies.wallClock));
+  Stream<List<AmbientStatus>> watchStatuses() => _replayMapped(
+    (BatteryGuardSnapshot snapshot) =>
+        BatteryAmbient.statuses(snapshot, _dependencies.wallClock),
+  );
 
   @override
-  Stream<List<AmbientAlert>> watchAlerts() =>
-      _replayMapped((BatteryGuardSnapshot snapshot) => BatteryAmbient.alerts(snapshot, _dependencies.wallClock));
+  Stream<List<AmbientAlert>> watchAlerts() => _replayMapped(
+    (BatteryGuardSnapshot snapshot) =>
+        BatteryAmbient.alerts(snapshot, _dependencies.wallClock),
+  );
 
   /// Los umbrales en Ajustes. Solo emite cuando cambian, no con cada lectura
   /// de la batería.
   @override
-  Stream<SettingsSummary> watchSettingsSummary() =>
-      _replayMapped((BatteryGuardSnapshot snapshot) => BatteryAmbient.settingsSummary(snapshot.thresholds)).distinct();
+  Stream<SettingsSummary> watchSettingsSummary() => _replayMapped(
+    (BatteryGuardSnapshot snapshot) =>
+        BatteryAmbient.settingsSummary(snapshot.thresholds),
+  ).distinct();
 
   @override
   Future<void> onAction(String alertId, String actionId) async {
@@ -157,14 +179,23 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
   /// batería o del idioma.
   Stream<T> _replayMapped<T>(T Function(BatteryGuardSnapshot snapshot) map) {
     final BatteryGuardService service = _dependencies.service;
-    final List<StreamSubscription<Object?>> subscriptions = <StreamSubscription<Object?>>[];
+    final List<StreamSubscription<Object?>> subscriptions =
+        <StreamSubscription<Object?>>[];
     late final StreamController<T> controller;
     controller = StreamController<T>(
       onListen: () {
         controller.add(map(service.current));
         subscriptions
-          ..add(service.changes.listen((BatteryGuardSnapshot snapshot) => controller.add(map(snapshot))))
-          ..add(_languageChanges.stream.listen((void _) => controller.add(map(service.current))));
+          ..add(
+            service.changes.listen(
+              (BatteryGuardSnapshot snapshot) => controller.add(map(snapshot)),
+            ),
+          )
+          ..add(
+            _languageChanges.stream.listen(
+              (void _) => controller.add(map(service.current)),
+            ),
+          );
       },
       onCancel: () {
         for (final StreamSubscription<Object?> subscription in subscriptions) {
@@ -178,25 +209,29 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
 
   @override
   List<RouteBase> get routes => <RouteBase>[
-        GoRoute(
-          path: BatteryGuardRoutes.critical,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<BatteryGuardCubit>(
-            create: (BuildContext context) => BatteryGuardCubit(_dependencies.service),
+    GoRoute(
+      path: BatteryGuardRoutes.critical,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<BatteryGuardCubit>(
+            create: (BuildContext context) =>
+                BatteryGuardCubit(_dependencies.service),
             child: BatteryCriticalScreen(
               wallClock: _dependencies.wallClock,
               onOpenSettings: () => context.push(BatteryGuardRoutes.settings),
               onClose: () => _leave(context),
             ),
           ),
-        ),
-        GoRoute(
-          path: BatteryGuardRoutes.settings,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<BatteryGuardCubit>(
-            create: (BuildContext context) => BatteryGuardCubit(_dependencies.service),
+    ),
+    GoRoute(
+      path: BatteryGuardRoutes.settings,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<BatteryGuardCubit>(
+            create: (BuildContext context) =>
+                BatteryGuardCubit(_dependencies.service),
             child: BatterySettingsScreen(onBack: () => _leave(context)),
           ),
-        ),
-      ];
+    ),
+  ];
 
   /// Vuelve atrás o, si es la primera pantalla, al inicio de la app.
   static void _leave(BuildContext context) {

@@ -20,12 +20,12 @@ abstract final class BatteryPriorities {
   static const int high = 9;
 
   static int of(BatteryWarningKind kind) => switch (kind) {
-        BatteryWarningKind.critical => critical,
-        BatteryWarningKind.notEnoughForAlarm => notEnoughForAlarm,
-        BatteryWarningKind.hot => hot,
-        BatteryWarningKind.low => low,
-        BatteryWarningKind.high => high,
-      };
+    BatteryWarningKind.critical => critical,
+    BatteryWarningKind.notEnoughForAlarm => notEnoughForAlarm,
+    BatteryWarningKind.hot => hot,
+    BatteryWarningKind.low => low,
+    BatteryWarningKind.high => high,
+  };
 }
 
 /// El icono de la batería según la carga, en el bloque del nivel y en los
@@ -78,7 +78,8 @@ abstract final class BatteryAmbient {
   static BatteryTranslations$battery$es get _strings => batteryStrings.battery;
 
   /// Los umbrales en Ajustes (08.1): «Baja al 20 %, alta al 80 %».
-  static SettingsSummary settingsSummary(BatteryThresholds thresholds) => SettingsSummary(
+  static SettingsSummary settingsSummary(BatteryThresholds thresholds) =>
+      SettingsSummary(
         _strings.settings.summary(
           low: BatteryFormat.percent(thresholds.low),
           high: BatteryFormat.percent(thresholds.high),
@@ -90,10 +91,17 @@ abstract final class BatteryAmbient {
   /// para que quepan los dos y tapen el bloque normal de la alarma (07.5).
   /// La carga alta no tiene bloque. La alarma «En riesgo» lleva a la lista de
   /// alarmas, como el bloque de la alarma al que tapa.
-  static List<AmbientStatus> statuses(BatteryGuardSnapshot snapshot, WallClock wallClock) {
+  static List<AmbientStatus> statuses(
+    BatteryGuardSnapshot snapshot,
+    WallClock wallClock,
+  ) {
     final BatteryTranslations$battery$block$es blockStrings = _strings.block;
-    final BatteryWarning? critical = snapshot.warning(BatteryWarningKind.critical);
-    final BatteryWarning? notEnough = snapshot.warning(BatteryWarningKind.notEnoughForAlarm);
+    final BatteryWarning? critical = snapshot.warning(
+      BatteryWarningKind.critical,
+    );
+    final BatteryWarning? notEnough = snapshot.warning(
+      BatteryWarningKind.notEnoughForAlarm,
+    );
     final BatteryWarning? hot = snapshot.warning(BatteryWarningKind.hot);
     final BatteryWarning? low = snapshot.warning(BatteryWarningKind.low);
     final BatteryWarning? levelWarning = critical ?? notEnough ?? low;
@@ -106,7 +114,9 @@ abstract final class BatteryAmbient {
           icon: AppIcons.alarm.iconData,
           label: BatteryFormat.time(alarmAt, wallClock),
           detail: blockStrings.atRisk,
-          semanticLabel: blockStrings.atRiskSemantic(time: BatteryFormat.time(alarmAt, wallClock)),
+          semanticLabel: blockStrings.atRiskSemantic(
+            time: BatteryFormat.time(alarmAt, wallClock),
+          ),
           priority: BatteryPriorities.notEnoughForAlarm,
           urgency: AmbientUrgency.warning,
           route: AlarmPublicRoutes.alarms,
@@ -120,9 +130,13 @@ abstract final class BatteryAmbient {
               : BatteryLevelIcons.of(levelWarning.level).iconData,
           label: BatteryFormat.percent(levelWarning.level),
           detail: blockStrings.battery,
-          semanticLabel: blockStrings.levelSemantic(level: BatteryFormat.percent(levelWarning.level)),
+          semanticLabel: blockStrings.levelSemantic(
+            level: BatteryFormat.percent(levelWarning.level),
+          ),
           priority: BatteryPriorities.of(levelWarning.kind),
-          urgency: levelWarning.kind == BatteryWarningKind.critical ? AmbientUrgency.urgent : AmbientUrgency.warning,
+          urgency: levelWarning.kind == BatteryWarningKind.critical
+              ? AmbientUrgency.urgent
+              : AmbientUrgency.warning,
           route: BatteryGuardRoutes.settings,
         ),
       if (hot != null)
@@ -132,7 +146,9 @@ abstract final class BatteryAmbient {
           icon: AppIcons.thermometer.iconData,
           label: BatteryFormat.celsius(hot.temperatureCelsius ?? 0),
           detail: blockStrings.phone,
-          semanticLabel: blockStrings.temperatureSemantic(temperature: BatteryFormat.celsius(hot.temperatureCelsius ?? 0)),
+          semanticLabel: blockStrings.temperatureSemantic(
+            temperature: BatteryFormat.celsius(hot.temperatureCelsius ?? 0),
+          ),
           priority: BatteryPriorities.hot,
           urgency: AmbientUrgency.warning,
           route: BatteryGuardRoutes.settings,
@@ -142,20 +158,32 @@ abstract final class BatteryAmbient {
 
   /// Los avisos aún no aceptados: la crítica a pantalla completa y el resto
   /// como banners. De noche esperan la batería baja y la carga alta.
-  static List<AmbientAlert> alerts(BatteryGuardSnapshot snapshot, WallClock wallClock) {
+  static List<AmbientAlert> alerts(
+    BatteryGuardSnapshot snapshot,
+    WallClock wallClock,
+  ) {
     final DateTime? nextAlarmAt = snapshot.nextAlarm?.ringsAt;
-    final String? alarmTime = nextAlarmAt == null ? null : BatteryFormat.time(nextAlarmAt, wallClock);
+    final String? alarmTime = nextAlarmAt == null
+        ? null
+        : BatteryFormat.time(nextAlarmAt, wallClock);
     return <AmbientAlert>[
       for (final BatteryWarning warning in snapshot.warnings)
         if (!warning.acknowledged) _alert(warning, alarmTime, wallClock),
     ];
   }
 
-  static AmbientAlert _alert(BatteryWarning warning, String? alarmTime, WallClock wallClock) {
+  static AmbientAlert _alert(
+    BatteryWarning warning,
+    String? alarmTime,
+    WallClock wallClock,
+  ) {
     final BatteryTranslations$battery$es strings = _strings;
     final String level = BatteryFormat.percent(warning.level);
-    final AmbientAlertAction understood =
-        AmbientAlertAction(id: BatteryAmbientIds.acknowledge, label: strings.understood, isPrimary: true);
+    final AmbientAlertAction understood = AmbientAlertAction(
+      id: BatteryAmbientIds.acknowledge,
+      label: strings.understood,
+      isPrimary: true,
+    );
     final String id = BatteryAmbientIds.alert(warning.kind);
     final int priority = BatteryPriorities.of(warning.kind);
     switch (warning.kind) {
@@ -168,7 +196,10 @@ abstract final class BatteryAmbient {
           urgency: AmbientUrgency.urgent,
           icon: AppIcons.batteryAlert.iconData,
           title: strings.critical.title(level: level),
-          message: BatteryFormat.criticalMessage(level: warning.level, alarmTime: alarmTime),
+          message: BatteryFormat.criticalMessage(
+            level: warning.level,
+            alarmTime: alarmTime,
+          ),
           actions: <AmbientAlertAction>[understood],
           route: BatteryGuardRoutes.critical,
         );
@@ -181,7 +212,10 @@ abstract final class BatteryAmbient {
           presentation: AmbientAlertPresentation.banner,
           urgency: AmbientUrgency.warning,
           icon: BatteryLevelIcons.of(warning.level).iconData,
-          title: strings.notEnough.title(level: level, time: BatteryFormat.time(alarmAt, wallClock)),
+          title: strings.notEnough.title(
+            level: level,
+            time: BatteryFormat.time(alarmAt, wallClock),
+          ),
           message: strings.notEnough.message,
           actions: <AmbientAlertAction>[understood],
         );
@@ -193,7 +227,9 @@ abstract final class BatteryAmbient {
           presentation: AmbientAlertPresentation.banner,
           urgency: AmbientUrgency.warning,
           icon: AppIcons.thermometer.iconData,
-          title: strings.hot.title(temperature: BatteryFormat.celsius(warning.temperatureCelsius ?? 0)),
+          title: strings.hot.title(
+            temperature: BatteryFormat.celsius(warning.temperatureCelsius ?? 0),
+          ),
           message: strings.hot.message,
           actions: <AmbientAlertAction>[understood],
         );
@@ -207,7 +243,9 @@ abstract final class BatteryAmbient {
           quietHours: AmbientQuietHoursPolicy.defer,
           icon: BatteryLevelIcons.of(warning.level).iconData,
           title: strings.low.title(level: level),
-          message: alarmTime == null ? strings.low.noAlarm : strings.low.withAlarm(time: alarmTime),
+          message: alarmTime == null
+              ? strings.low.noAlarm
+              : strings.low.withAlarm(time: alarmTime),
           actions: <AmbientAlertAction>[understood],
         );
       case BatteryWarningKind.high:
@@ -221,7 +259,11 @@ abstract final class BatteryAmbient {
           title: strings.high.title(level: level),
           message: strings.high.message,
           actions: <AmbientAlertAction>[
-            AmbientAlertAction(id: BatteryAmbientIds.acknowledge, label: strings.high.done, isPrimary: true),
+            AmbientAlertAction(
+              id: BatteryAmbientIds.acknowledge,
+              label: strings.high.done,
+              isPrimary: true,
+            ),
           ],
         );
     }
