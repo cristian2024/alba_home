@@ -26,7 +26,17 @@ melos bs
 cd apps/alba && flutter run
 ```
 
-APK de release: `melos run build:apk` desde la raíz.
+APK de release: `melos run build:apk` desde la raíz (`app-produccion-release.apk`).
+
+### Ambientes
+
+| | `produccion` | `pruebas` |
+|---|---|---|
+| Identificador | `com.uranodev.alba` | `com.uranodev.alba.pruebas` |
+| Nombre | Alba | Alba (pruebas) |
+| Pantalla de inicio | Sí | No |
+
+Para Android son dos apps, cada una con sus alarmas y ajustes. Sin `--flavor` se usa `pruebas` (`default-flavor`), también con `flutter run`; para probar Alba como pantalla de inicio, `--flavor produccion`.
 
 ## Android
 
@@ -35,9 +45,22 @@ APK de release: `melos run build:apk` desde la raíz.
 - Orientación horizontal (`sensorLandscape`).
 - Pantalla de inicio: filtro `HOME` + `DEFAULT` y `launchMode="singleTask"`, para que el botón de inicio llegue a la misma actividad.
 - Almacenamiento (`READ_EXTERNAL_STORAGE` y `WRITE_EXTERNAL_STORAGE`) y `requestLegacyExternalStorage` para leer y crear `Alba/Fotos`, la carpeta a la que llegan las fotos por USB.
-- Identificador `com.uranodev.alba`. No se cambia: Android lo trataría como otra app y se perderían las alarmas, los ajustes y la elección como pantalla de inicio.
+- Identificador de producción `com.uranodev.alba`. No se cambia: Android lo trataría como otra app y se perderían las alarmas, los ajustes y la elección como pantalla de inicio.
+- Icono adaptable en `mipmap-anydpi-v26`, dibujado en `drawable/ic_launcher_foreground.xml`; el maestro está en `design/logo/final/alba-icono-app.svg`.
 - Firma de release desde `android/key.properties` (`storeFile`, `storePassword`, `keyAlias`, `keyPassword`), que no se versiona, igual que la llave. Sin ese archivo, la release se firma con la llave de depuración.
 
 ## Tests
 
 `flutter test` en esta carpeta, o `melos run test` desde la raíz. Los tests arrancan la app real con los adaptadores en memoria.
+
+### En el teléfono
+
+`integration_test/` usa los adaptadores de verdad y espera en tiempo real (unos 2 minutos; suena una alarma y un temporizador). No corre en la CI, que no tiene teléfono.
+
+```bash
+flutter test integration_test -d <id de adb>
+```
+
+Van en el ambiente de pruebas, que Flutter desinstala al acabar. La primera vez en una copia recién clonada no la encuentra y la deja instalada; se puede quitar a mano. No pasarles `--flavor produccion`: desinstalaría la Alba de verdad, con sus alarmas.
+
+Lo que ocurre fuera de la app (el aviso flotante con otra app delante, la pantalla bloqueada) no lo ven estos tests: se comprueba a mano.

@@ -81,11 +81,11 @@ melos:
       run: dart run tool/verify_architecture.dart
 
     build:apk:
-      description: Genera el APK de release de apps/alba (apps/alba/build/app/outputs/flutter-apk/app-release.apk).
+      description: Genera el APK de release de producción de apps/alba (apps/alba/build/app/outputs/flutter-apk/app-produccion-release.apk).
       packageFilters:
         scope: alba
       exec:
-        command: flutter build apk --release
+        command: flutter build apk --release --flavor produccion
 
     gen:
       description: Genera el código que no se versiona (Isar y Slang).

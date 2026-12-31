@@ -14,7 +14,8 @@ Mismas pautas que home_tasks y la skill `flutter-guidelines`; aquí va lo propio
 - `melos bs`: resuelve el workspace y ejecuta `melos run gen` (Isar con build_runner, slang). Los `*.g.dart` no se versionan; tras cambiar de rama, `melos run gen`.
 - `melos run verify`: `analyze` (`tool/analyze.dart`, falla con cualquier diagnóstico) + `verify:arch` (`tool/verify_architecture.dart`) + `test`.
 - `melos run test:changed`: lo que ejecuta la CI en un PR.
-- `melos run build:apk` → `apps/alba/build/app/outputs/flutter-apk/app-release.apk`.
+- `melos run build:apk` → `apps/alba/build/app/outputs/flutter-apk/app-produccion-release.apk`.
+- Ambientes de `apps/alba`: `produccion` (`com.uranodev.alba`) y `pruebas` (`com.uranodev.alba.pruebas`, el que se usa sin `--flavor`). Los tests de integración, siempre en `pruebas`: `flutter test integration_test -d <id>` desde `apps/alba`.
 - Un paquete con `build_runner` y app de `example/` lleva un `build.yaml` que excluye `example/**` (si no, build_runner sigue `example/ios/.symlinks` y borra archivos de otros paquetes).
 
 ## Estructura

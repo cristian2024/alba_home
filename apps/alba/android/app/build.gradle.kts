@@ -7,7 +7,10 @@ plugins {
 }
 
 android {
-    namespace = "com.uranodev.alba"
+    // Nombre interno, distinto a propósito de los identificadores de abajo:
+    // antes de la primera compilación, Flutter lo toma por el de la app y es la
+    // que desinstala al acabar los tests de integración.
+    namespace = "com.uranodev.alba.app"
     // permission_handler_android exige compilar con el SDK 37. No cambia en qué
     // Android funciona la app (eso lo fija minSdk).
     compileSdk = 37
@@ -19,9 +22,6 @@ android {
     }
 
     defaultConfig {
-        // No se cambia: Android lo trata como otra app (se pierden alarmas,
-        // ajustes y la elección como pantalla de inicio).
-        applicationId = "com.uranodev.alba"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Android 7 o posterior; el Mate 20 Lite tiene Android 10.
@@ -33,6 +33,24 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+    }
+
+    // Cada ambiente es una app distinta para Android, con sus propios datos:
+    // instalar o borrar una no toca la otra.
+    flavorDimensions += "ambiente"
+    productFlavors {
+        create("produccion") {
+            dimension = "ambiente"
+            // No se cambia: Android lo trata como otra app (se pierden alarmas,
+            // ajustes y la elección como pantalla de inicio).
+            applicationId = "com.uranodev.alba"
+            manifestPlaceholders["appLabel"] = "Alba"
+        }
+        create("pruebas") {
+            dimension = "ambiente"
+            applicationId = "com.uranodev.alba.pruebas"
+            manifestPlaceholders["appLabel"] = "Alba (pruebas)"
+        }
     }
 
     // La firma de release sale de android/key.properties (no se versiona,
