@@ -1,6 +1,6 @@
 name: plugin_ambient_sounds
 description: Plugin de los sonidos para dormir de Alba. Ocho sonidos en bucle con volumen y apagado automático, la vista de noche y el bloque del reloj con lo que falta para el apagado.
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:

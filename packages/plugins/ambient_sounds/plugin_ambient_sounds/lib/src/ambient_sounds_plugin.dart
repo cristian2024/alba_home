@@ -68,7 +68,7 @@ class AmbientSoundsPlugin extends HomePlugin implements HomePluginEntryRoute, Am
   IconData get icon => AppIcons.waves.iconData;
 
   @override
-  String get version => '0.1.0';
+  String get version => '0.1.1';
 
   @override
   String get entryRoute => AmbientSoundsRoutes.base;

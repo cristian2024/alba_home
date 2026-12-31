@@ -14,8 +14,8 @@ abstract final class SoundsAmbient {
   static const String sourceId = 'ambient_sounds';
   static const String statusId = 'ambient_sounds.playing';
 
-  /// Delante de la próxima alarma (10): a su izquierda, como en 04.4n.
-  static const int priority = 9;
+  /// Delante de la próxima alarma (11): a su izquierda, como en 04.4n.
+  static const int priority = 10;
 
   static List<AmbientStatus> statuses(AmbientSoundsSnapshot snapshot, WallClock wallClock) {
     final SoundSession session = snapshot.session;

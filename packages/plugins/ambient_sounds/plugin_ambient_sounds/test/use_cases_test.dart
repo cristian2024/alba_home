@@ -323,7 +323,7 @@ void main() {
       expect(status.label, '28 min');
       expect(status.detail, 'Lluvia');
       expect(status.semanticLabel, 'Lluvia: se apaga en 28 min');
-      expect(status.priority, lessThan(10));
+      expect(status.priority, lessThan(11));
       expect(status.route, AmbientSoundsRoutes.base);
       expect(status.icon, AppIcons.rain.iconData);
     });
@@ -354,7 +354,7 @@ void main() {
       expect(plugin.nameKey, 'sounds.name');
       expect(plugin.descriptionKey, 'sounds.description');
       expect(plugin.icon, AppIcons.waves.iconData);
-      expect(plugin.version, '0.1.0');
+      expect(plugin.version, '0.1.1');
       expect(plugin.entryRoute, AmbientSoundsRoutes.base);
       expect(await plugin.isAvailable(), isTrue);
       expect(harness.localization.translate('sounds.name'), 'Sonidos');

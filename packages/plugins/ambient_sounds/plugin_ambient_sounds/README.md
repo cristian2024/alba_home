@@ -35,6 +35,6 @@ python3 tool/generate_sounds.py
 | `/sounds` | 04.1, 04.2, 04.5, 04.2n | Los sonidos. Con uno sonando, arriba el nombre (con «sonando» o «en pausa» debajo, para que quepan los nombres largos), el volumen, el apagado y la pausa. De noche, mientras suena, solo el sonido con «Pausa», el apagado y «Cambiar sonido» (que vuelve a la cuadrícula) |
 | `/sounds/timer` | 04.3 | Apagar el sonido: las seis opciones y a qué hora se apagará |
 
-Mientras suena, el plugin publica para el reloj el bloque «28 min · Lluvia» (o «Lluvia · Sonando» sin apagado) con prioridad 9, a la izquierda de la alarma (04.4n). Tocarlo abre los sonidos.
+Mientras suena, el plugin publica para el reloj el bloque «28 min · Lluvia» (o «Lluvia · Sonando» sin apagado) con prioridad 10, a la izquierda de la alarma (04.4n). Tocarlo abre los sonidos.
 
 Textos en español e inglés con slang. `example/` hace sonar los sonidos de verdad, con las preferencias en memoria, un botón para pasar a la noche y el bloque del reloj.
