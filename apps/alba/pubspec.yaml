@@ -11,7 +11,7 @@ resolution: workspace
 
 dependencies:
   alarm_isar: ^0.1.0
-  alarm_scheduler_alarm: ^0.2.0
+  alarm_scheduler_alarm: ^0.2.1
   ambient_sounds_shared_preferences: ^0.1.0
   audio_playback_just_audio: ^0.1.0
   battery_guard_isar: ^0.1.0

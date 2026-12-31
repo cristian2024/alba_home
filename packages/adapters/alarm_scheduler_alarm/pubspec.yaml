@@ -1,6 +1,6 @@
 name: alarm_scheduler_alarm
 description: Adaptador de core_alarm_scheduler sobre el paquete alarm. Alarmas exactas que suenan con la app cerrada y tras reiniciar, con pantalla completa.
-version: 0.2.0
+version: 0.2.1
 publish_to: none
 
 environment:
@@ -33,3 +33,10 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.example.alba.alarm_scheduler_alarm
+        pluginClass: AlarmSchedulerAlarmPlugin

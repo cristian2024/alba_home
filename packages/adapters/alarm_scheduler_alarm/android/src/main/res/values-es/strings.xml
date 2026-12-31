@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="alarm_scheduler_alarm_quiet_channel">Alarma con la app abierta</string>
+</resources>
