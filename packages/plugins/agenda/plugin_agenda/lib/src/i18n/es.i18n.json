@@ -1,0 +1,273 @@
+{
+  "agenda": {
+    "name": "Agenda",
+    "description": "Recordatorios y eventos que se crean, se repiten y avisan en Alba.",
+    "title": "Agenda",
+    "create": "Nuevo",
+    "summary": {
+      "pending": {
+        "one": "{n} pendiente",
+        "other": "{n} pendientes"
+      },
+      "today": {
+        "one": "{n} para hoy",
+        "other": "{n} para hoy"
+      },
+      "todayNext": "{today} · próximo {at}",
+      "nothingToday": "Nada para hoy",
+      "empty": "Sin recordatorios ni eventos"
+    },
+    "empty": {
+      "title": "Nada en la agenda",
+      "body": "Apunta un recordatorio o un evento y Alba te avisará."
+    },
+    "list": {
+      "pendingHeader": "Sin hacer",
+      "allDay": "Todo el día",
+      "done": "Hecho",
+      "undo": "Deshacer",
+      "deleted": "Borrado",
+      "doneSemantic": "Hecho, {name}",
+      "undoSemantic": "Deshacer, {name}",
+      "pendingSince": "Pendiente desde {day}",
+      "snoozedUntil": "Pospuesto hasta {when}",
+      "once": "Una sola vez",
+      "until": "Hasta {time}",
+      "separator": " · ",
+      "alert": {
+        "atStart": "avisa al empezar",
+        "before": "avisa {duration} antes",
+        "allDay": "avisa a {time}",
+        "allDayBefore": "avisa el día antes a {time}",
+        "dayBefore": "avisa el día antes"
+      }
+    },
+    "clockTime": {
+      "oneOClock": "la {time}",
+      "anyOther": "las {time}"
+    },
+    "at": "a {time}",
+    "day": {
+      "today": "Hoy, {weekday} {day}",
+      "tomorrow": "Mañana, {weekday} {day}",
+      "date": "{weekday} {day} de {month}",
+      "dateYear": "{weekday} {day} de {month} de {year}",
+      "weekdayDay": "{weekday} {day}",
+      "dayMonth": "{day} de {month}",
+      "month": "{month} {year}"
+    },
+    "sentenceDay": {
+      "yesterday": "ayer",
+      "today": "hoy",
+      "tomorrow": "mañana",
+      "weekday": "el {weekday}",
+      "date": "el {day} de {month}"
+    },
+    "duration": {
+      "lessThanMinute": "menos de 1 min",
+      "minutes": "{minutes} min",
+      "hours": "{hours} h",
+      "hoursMinutes": "{hours} h {minutes} min"
+    },
+    "note": {
+      "today": "Avisará hoy, en {remaining}",
+      "other": "Avisará {day} {at}",
+      "header": "Avisará en {remaining}",
+      "silent": "Saldrá en la pantalla, sin sonido",
+      "none": "No avisará",
+      "alertPast": "La hora del aviso ya ha pasado",
+      "past": "Esa hora ya ha pasado"
+    },
+    "edit": {
+      "titleNew": "Nuevo",
+      "titleReminder": "Editar recordatorio",
+      "titleEvent": "Editar evento",
+      "reminder": "Recordatorio",
+      "event": "Evento",
+      "save": "Guardar",
+      "close": "Cerrar sin guardar",
+      "name": "Nombre",
+      "noName": "Sin nombre",
+      "day": "Día",
+      "repeat": "Repetir",
+      "alert": "Avisar",
+      "hours": "Horas",
+      "minutes": "Minutos",
+      "starts": "Empieza",
+      "ends": "Termina",
+      "allDay": "Todo el día",
+      "night": "Sonar también de noche",
+      "nightDetail": "Noche: de {start} a {end}",
+      "deleteReminder": "Borrar recordatorio",
+      "deleteEvent": "Borrar evento"
+    },
+    "discard": {
+      "title": "¿Descartar los cambios?",
+      "bodyNew": "Aún no está en la agenda.",
+      "bodyEdit": "{name} se quedará como estaba.",
+      "discard": "Descartar",
+      "keep": "Seguir editando"
+    },
+    "nameScreen": {
+      "title": "Nombre",
+      "field": "Nombre",
+      "done": "Listo",
+      "close": "Cerrar sin cambiar el nombre",
+      "reminders": {
+        "first": "Sacar la basura",
+        "second": "Medicina",
+        "third": "Regar las plantas",
+        "fourth": "Llamar a casa"
+      },
+      "events": {
+        "first": "Cita médica",
+        "second": "Cumpleaños",
+        "third": "Reunión",
+        "fourth": "Cena"
+      }
+    },
+    "dayScreen": {
+      "title": "Día",
+      "back": "Volver",
+      "previousMonth": "Mes anterior",
+      "nextMonth": "Mes siguiente",
+      "today": "Hoy",
+      "tomorrow": "Mañana",
+      "inAWeek": "En una semana"
+    },
+    "repeat": {
+      "never": "Nunca",
+      "daily": "Cada día",
+      "weekly": "Ciertos días",
+      "monthly": "Cada mes",
+      "yearly": "Cada año",
+      "weekdays": "De lunes a viernes",
+      "sentence": {
+        "never": "una sola vez",
+        "daily": "cada día",
+        "weekly": "{days}",
+        "weekdays": "de lunes a viernes",
+        "monthly": "cada mes",
+        "yearly": "cada año"
+      }
+    },
+    "repeatScreen": {
+      "title": "Repetir",
+      "back": "Volver",
+      "reminderSummary": "Avisará {when} {at}.",
+      "eventSummary": "Será {when} {at}.",
+      "allDaySummary": "Será {when}.",
+      "chooseDays": "Elige algún día.",
+      "monthlyTitle": "El día {day} de cada mes",
+      "monthlyShort": "En los meses más cortos avisará el último día.",
+      "yearlyTitle": "Cada {date}",
+      "leapDay": "En los años no bisiestos avisará el 28 de febrero."
+    },
+    "hoursScreen": {
+      "title": "Horas",
+      "back": "Volver",
+      "lasts": "Dura {duration}",
+      "hint": "Si la hora de terminar es anterior, el evento acaba al día siguiente.",
+      "startHour": "Hora de empezar",
+      "startMinute": "Minutos de empezar",
+      "endHour": "Hora de terminar",
+      "endMinute": "Minutos de terminar"
+    },
+    "alertScreen": {
+      "title": "Avisar",
+      "back": "Volver",
+      "none": "Sin aviso",
+      "atStart": "Al empezar",
+      "before": "{duration} antes",
+      "dayBefore": "1 día antes",
+      "allDay": "Ese día, a {time}",
+      "sentence": "{text}."
+    },
+    "series": {
+      "changeTitle": "¿Qué quieres cambiar?",
+      "deleteTitle": "¿Qué quieres borrar?",
+      "body": "{name} se repite {when}.",
+      "all": "Toda la serie",
+      "only": "Solo el {day}",
+      "close": "Volver"
+    },
+    "alertView": {
+      "reminder": "Recordatorio de {time}",
+      "silent": "{text} · sin sonido",
+      "done": "Hecho",
+      "snooze": "Posponer",
+      "ok": "Entendido",
+      "remindAtStart": "Recordar al empezar",
+      "startsIn": "Empieza en {remaining}",
+      "startsNow": "Empieza ahora",
+      "startsDay": "Empieza {day}",
+      "range": "de {start} a {end}",
+      "allDayDay": "{day}, todo el día",
+      "notificationDone": "Hecho",
+      "notificationOk": "Entendido"
+    },
+    "snooze": {
+      "title": "Posponer",
+      "back": "Volver al aviso",
+      "question": "¿Cuándo te aviso otra vez?",
+      "tenMinutes": "En 10 min",
+      "oneHour": "En 1 h",
+      "tomorrow": "Mañana"
+    },
+    "block": {
+      "pending": "Pendientes",
+      "semantic": "{at}, {name}",
+      "allDaySemantic": "Todo el día, {name}",
+      "pendingSemantic": "Pendiente, {at}, {name}",
+      "manySemantic": "{n} recordatorios pendientes",
+      "allDay": "Hoy"
+    },
+    "weekday": {
+      "long": {
+        "d1": "lunes",
+        "d2": "martes",
+        "d3": "miércoles",
+        "d4": "jueves",
+        "d5": "viernes",
+        "d6": "sábado",
+        "d7": "domingo"
+      },
+      "short": {
+        "d1": "Lun",
+        "d2": "Mar",
+        "d3": "Mié",
+        "d4": "Jue",
+        "d5": "Vie",
+        "d6": "Sáb",
+        "d7": "Dom"
+      },
+      "every": {
+        "d1": "los lunes",
+        "d2": "los martes",
+        "d3": "los miércoles",
+        "d4": "los jueves",
+        "d5": "los viernes",
+        "d6": "los sábados",
+        "d7": "los domingos"
+      }
+    },
+    "month": {
+      "m1": "enero",
+      "m2": "febrero",
+      "m3": "marzo",
+      "m4": "abril",
+      "m5": "mayo",
+      "m6": "junio",
+      "m7": "julio",
+      "m8": "agosto",
+      "m9": "septiembre",
+      "m10": "octubre",
+      "m11": "noviembre",
+      "m12": "diciembre"
+    },
+    "join": {
+      "separator": ", ",
+      "last": "{start} y {last}"
+    }
+  }
+}
