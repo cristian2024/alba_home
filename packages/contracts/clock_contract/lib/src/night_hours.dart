@@ -5,14 +5,10 @@ import 'package:equatable/equatable.dart';
 class NightHours extends Equatable {
   /// Lanza [ArgumentError] si alguno no va de 0 a 1439 o si son iguales.
   NightHours({required this.start, required this.end}) {
-    for (final int minutes in <int>[start, end]) {
-      if (minutes < 0 || minutes >= minutesPerDay) {
-        throw ArgumentError.value(
-          minutes,
-          'minutes',
-          'van de 0 a ${minutesPerDay - 1}',
-        );
-      }
+    if (!<int>[start, end].every(_isMinuteOfDay)) {
+      throw ArgumentError(
+        'De $start a $end: van de 0 a ${Duration.minutesPerDay - 1}',
+      );
     }
     if (start == end) {
       throw ArgumentError(
@@ -21,13 +17,14 @@ class NightHours extends Equatable {
     }
   }
 
-  static const int minutesPerDay = 24 * 60;
-
   /// A partir de este minuto es de noche.
   final int start;
 
   /// Desde este minuto ya no lo es.
   final int end;
+
+  static bool _isMinuteOfDay(int minutes) =>
+      minutes >= 0 && minutes < Duration.minutesPerDay;
 
   /// Si es de noche a los [minutesOfDay] minutos desde medianoche.
   bool includes(int minutesOfDay) => start < end

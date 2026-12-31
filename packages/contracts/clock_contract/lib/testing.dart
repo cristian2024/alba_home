@@ -4,8 +4,10 @@ library;
 import 'dart:async';
 
 import 'clock_contract.dart';
+import 'src/testing/night_hours_samples.dart';
 
 export 'src/testing/night_hours_query_contract.dart';
+export 'src/testing/night_hours_samples.dart';
 export 'src/testing/night_mode_query_contract.dart';
 
 /// [NightModeQuery] en memoria: el test fija la fase. Cumple
@@ -35,9 +37,9 @@ class InMemoryNightModeQuery implements NightModeQuery {
 /// [NightHoursQuery] en memoria: el test fija el horario. Cumple
 /// `nightHoursQueryContract`.
 class InMemoryNightHoursQuery implements NightHoursQuery {
-  /// Sin [hours], de 22:30 a 6:45.
+  /// Sin [hours], [NightHoursSamples.standard].
   InMemoryNightHoursQuery({NightHours? hours})
-    : _hours = hours ?? NightHours(start: 22 * 60 + 30, end: 6 * 60 + 45);
+    : _hours = hours ?? NightHoursSamples.standard;
 
   final StreamController<NightHours> _changes =
       StreamController<NightHours>.broadcast();

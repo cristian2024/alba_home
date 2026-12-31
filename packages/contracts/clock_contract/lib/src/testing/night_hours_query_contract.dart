@@ -3,10 +3,12 @@ import 'package:test/test.dart';
 
 import '../night_hours.dart';
 import '../night_hours_query.dart';
+import 'night_hours_samples.dart';
 
 /// Tests de contrato de [NightHoursQuery]. Toda implementación debe pasarlos.
 ///
-/// - [create] devuelve una consulta con el horario de 22:30 a 6:45.
+/// - [create] devuelve una consulta con el horario
+///   [NightHoursSamples.standard] (de 22:30 a 6:45).
 /// - [setHours] cambia el horario.
 /// - [dispose], si se da, la libera al terminar.
 void nightHoursQueryContract(
@@ -18,11 +20,6 @@ void nightHoursQueryContract(
 }) {
   group('NightHoursQuery ($implementation)', () {
     late NightHoursQuery query;
-    final NightHours standard = NightHours(
-      start: 22 * 60 + 30,
-      end: 6 * 60 + 45,
-    );
-    final NightHours later = NightHours(start: 23 * 60, end: 8 * 60);
 
     setUp(() async => query = await create());
     tearDown(() async => dispose?.call(query));
@@ -31,17 +28,17 @@ void nightHoursQueryContract(
       final StreamQueue<NightHours> hours = StreamQueue<NightHours>(
         query.watchNightHours(),
       );
-      expect(await hours.next, standard);
+      expect(await hours.next, NightHoursSamples.standard);
 
-      await setHours(query, later);
-      await expectLater(hours, emitsThrough(later));
+      await setHours(query, NightHoursSamples.later);
+      await expectLater(hours, emitsThrough(NightHoursSamples.later));
       await hours.cancel();
     });
 
     test('un suscriptor nuevo recibe el horario actual', () async {
-      await setHours(query, later);
+      await setHours(query, NightHoursSamples.later);
 
-      expect(await query.watchNightHours().first, later);
+      expect(await query.watchNightHours().first, NightHoursSamples.later);
     });
   });
 }

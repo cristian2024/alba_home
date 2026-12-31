@@ -4,7 +4,7 @@
 
 ### Añadido
 
-- `NightHoursQuery` y `NightHours`: el horario de noche, para saber si una hora futura caerá de noche. Con `nightHoursQueryContract` e `InMemoryNightHoursQuery`.
+- `NightHoursQuery` y `NightHours`: el horario de noche, para saber si una hora futura caerá de noche. Con `nightHoursQueryContract`, `InMemoryNightHoursQuery` y `NightHoursSamples`.
 
 ## 0.1.0 - 2026-11-26
 
