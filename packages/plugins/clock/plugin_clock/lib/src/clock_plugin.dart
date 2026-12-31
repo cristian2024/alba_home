@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
+import 'package:settings_contract/settings_contract.dart';
 
 import 'ambient_feed.dart';
 import 'clock_dependencies.dart';
@@ -37,7 +38,8 @@ typedef ClockRouteOpener = void Function(BuildContext context, String route);
 ///   sin fotos no hay foto de fondo; sin feed, ni bloques ni banners).
 ///
 /// Registra en su scope `NightModeQuery`, que usa la app para el tono de
-/// noche. Es [AmbientStatusSource] del bloque «Modo noche» mientras se
+/// noche, y el resumen de Ajustes del horario de noche
+/// (`SettingsSummaryQuery` con el nombre de [ClockRoutes.nightSchedule]). Es [AmbientStatusSource] del bloque «Modo noche» mientras se
 /// acerca la noche.
 ///
 /// Mantener la hora abre [settingsRoute]; mientras no haya ajustes, la app
@@ -45,7 +47,7 @@ typedef ClockRouteOpener = void Function(BuildContext context, String route);
 ///
 /// Tocar un bloque abre su ruta con `push`, salvo que la app pase
 /// `openRoute` (p. ej. para cambiar de modo con `go`).
-class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientStatusSource {
+class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientStatusSource, SettingsSummaryQuery {
   ClockPlugin({
     required ServiceLocator locator,
     required String settingsRoute,
@@ -76,7 +78,12 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   /// Cada cuánto mira la hora la pantalla; `null`, nunca (tests).
   final Duration? _tick;
   final StreamController<void> _changes = StreamController<void>.broadcast();
+
+  /// Cambios del horario de noche, para el resumen de Ajustes.
+  final StreamController<void> _scheduleChanges = StreamController<void>.broadcast();
   StreamSubscription<NightPhase>? _phaseSubscription;
+  StreamSubscription<NightSchedule>? _scheduleSubscription;
+  NightSchedule _schedule = NightSchedule.standard();
   Timer? _refreshTimer;
 
   ClockDependencies get _dependencies => _locator.get<ClockDependencies>();
@@ -94,7 +101,7 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   IconData get icon => AppIcons.sun.iconData;
 
   @override
-  String get version => '0.1.4';
+  String get version => '0.1.5';
 
   @override
   String get entryRoute => ClockRoutes.base;
@@ -144,7 +151,13 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
               ambient: locator.isRegistered<AmbientFeed>() ? locator.get<AmbientFeed>() : null,
             ),
           )
-          ..registerSingleton<NightModeQuery>(nightMode, dispose: (NightModeQuery query) => nightMode.dispose());
+          ..registerSingleton<NightModeQuery>(nightMode, dispose: (NightModeQuery query) => nightMode.dispose())
+          ..registerSingleton<SettingsSummaryQuery>(this, instanceName: ClockRoutes.nightSchedule);
+        _schedule = await repository.get();
+        _scheduleSubscription = repository.watch().listen((NightSchedule schedule) {
+          _schedule = schedule;
+          _scheduleChanges.add(null);
+        });
         // Sin la primera emisión, que repite la fase de ahora.
         _phaseSubscription = nightMode.watchPhase().skip(1).listen((NightPhase phase) => _changes.add(null));
         _localization.languageCode.addListener(_onLanguageChanged);
@@ -163,17 +176,23 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   }
 
   @override
-  Stream<List<AmbientStatus>> watchStatuses() {
-    List<AmbientStatus> current() => ClockAmbient.statuses(
-          phase: _dependencies.nightMode.current,
-          wallClock: _dependencies.wallClock,
-        );
+  Stream<List<AmbientStatus>> watchStatuses() => _replay(
+        _changes,
+        () => ClockAmbient.statuses(phase: _dependencies.nightMode.current, wallClock: _dependencies.wallClock),
+      );
+
+  /// El horario de noche en Ajustes: «De 22:30 a 6:45».
+  @override
+  Stream<SettingsSummary> watchSettingsSummary() => _replay(_scheduleChanges, () => ClockAmbient.settingsSummary(_schedule));
+
+  /// Emite [current] al suscribirse y con cada aviso de [changes].
+  Stream<T> _replay<T>(StreamController<void> changes, T Function() current) {
     StreamSubscription<void>? subscription;
-    late final StreamController<List<AmbientStatus>> controller;
-    controller = StreamController<List<AmbientStatus>>(
+    late final StreamController<T> controller;
+    controller = StreamController<T>(
       onListen: () {
         controller.add(current());
-        subscription = _changes.stream.listen((void _) => controller.add(current()), onDone: controller.close);
+        subscription = changes.stream.listen((void _) => controller.add(current()), onDone: controller.close);
       },
       onCancel: () {
         unawaited(subscription?.cancel());
@@ -243,6 +262,7 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
     // Sin esperar a la cancelación: con el reloj simulado de testWidgets no
     // termina.
     unawaited(_phaseSubscription?.cancel());
+    unawaited(_scheduleSubscription?.cancel());
     _phaseSubscription = null;
     if (_locator.hasScope(pluginId)) {
       await _locator.dropScope(pluginId);

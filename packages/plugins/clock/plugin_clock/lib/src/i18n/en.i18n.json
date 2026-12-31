@@ -24,7 +24,8 @@
       "endHours": "End hours",
       "endMinutes": "End minutes",
       "note": "The screen fades to black and amber over the 30 min before and comes back over 15 min at dawn.",
-      "sameTime": "Night can't start and end at the same time."
+      "sameTime": "Night can't start and end at the same time.",
+      "summary": "{start} to {end}"
     }
   }
 }

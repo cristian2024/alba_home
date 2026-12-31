@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5 - 2026-12-08
+
+### Añadido
+
+- Resumen para Ajustes: `ClockPlugin` es una `SettingsSummaryQuery` (`settings_contract`) y se registra con el nombre de `ClockRoutes.nightSchedule`. Muestra el horario de noche («De 22:30 a 6:45»), lo actualiza al guardarlo y pasa sus tests de contrato.
+
+### Corregido
+
+- Sin fotos, el fundido antes y después de la noche dejaba la hora y la fecha oscuras sobre un fondo casi negro. Ahora el texto pasa a claro (el tono de foto de 02.4) cuando el que peor se lee del tema (la hora, o la fecha y los bloques en el color secundario) baja de 4,5:1 y el claro se lee mejor (`ClockTone`).
+
 ## 0.1.4 - 2026-12-07
 
 ### Añadido

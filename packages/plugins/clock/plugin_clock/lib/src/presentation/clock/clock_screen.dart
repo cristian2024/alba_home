@@ -12,6 +12,7 @@ import 'package:photo_frame_contract/photo_frame_contract.dart';
 import '../../i18n/strings.g.dart';
 import '../common/clock_format.dart';
 import 'clock_cubit.dart';
+import 'clock_tone.dart';
 
 /// Medidas de la distribución B de Penpot (02.x), en el lienzo de 891 × 411.
 abstract final class ClockLayout {
@@ -165,7 +166,7 @@ class _ClockFace extends StatelessWidget {
     final AppThemeColors theme = AppThemeColors.of(context);
     final NightPhase phase = state.phase;
     final CurrentPhoto? photo = state.visiblePhoto;
-    final AppTone tone = phase.isNight ? AppTone.night : (photo == null ? AppTone.surface : AppTone.photo);
+    final AppTone tone = ClockTone.of(phase: phase, hasPhoto: photo != null, theme: theme);
     final DateTime local = wallClock.toLocal(state.now);
     final String time = ClockFormat.clock(local);
     final String date = ClockFormat.date(local);
