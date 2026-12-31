@@ -152,10 +152,14 @@ class ListenToRinging {
     return _scheduler.watchRinging().asyncExpand((List<ScheduledAlarm> ringing) {
       final Set<String> current = <String>{for (final ScheduledAlarm alarm in ringing) alarm.id};
       final Set<String> stopped = previous.difference(current);
+      // Solo lo que empieza a sonar: `watchRinging` puede repetir lo que ya
+      // sonaba (al reprogramar otra alarma), y tomarlo por un timbrazo nuevo
+      // borraría una posposición recién hecha.
+      final Set<String> started = current.difference(previous);
       previous = current;
       return Stream<void>.fromFutures(<Future<void>>[
         for (final String id in stopped) _stopped(id),
-        for (final String id in current) _handle(id),
+        for (final String id in started) _handle(id),
       ]);
     });
   }

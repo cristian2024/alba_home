@@ -87,7 +87,7 @@ class AlarmPlugin extends HomePlugin
   IconData get icon => AppIcons.alarm.iconData;
 
   @override
-  String get version => '0.2.0';
+  String get version => '0.2.1';
 
   @override
   String get entryRoute => AlarmRoutes.base;

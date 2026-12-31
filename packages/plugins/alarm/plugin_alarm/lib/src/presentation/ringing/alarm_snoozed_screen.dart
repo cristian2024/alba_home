@@ -24,6 +24,8 @@ class AlarmSnoozedScreen extends StatelessWidget {
       listenWhen: (RingingState previous, RingingState current) =>
           current.loaded && (current.ringing == null || !current.ringing!.session.isSnoozed),
       listener: (BuildContext context, RingingState state) => onClose(),
+      // Como la alarma sonando: no se vacía mientras se cierra.
+      buildWhen: (RingingState previous, RingingState current) => current.ringing?.session.isSnoozed ?? false,
       builder: (BuildContext context, RingingState state) {
         final RingingAlarm? ringing = state.ringing;
         final DateTime? until = ringing?.session.snoozedUntil;

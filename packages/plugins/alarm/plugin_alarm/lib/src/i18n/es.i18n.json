@@ -102,10 +102,9 @@
       "notificationStop": "Apagar",
       "holding": "Sigue pulsando…",
       "snooze": "Posponer {minutes} min",
-      "tapAnywhere": "Toca en cualquier sitio para posponer",
       "snoozesLeft": {
-        "one": "queda {n}",
-        "other": "quedan {n}"
+        "one": "Se puede posponer {n} vez más",
+        "other": "Se puede posponer {n} veces más"
       },
       "noSnoozesLeft": "ya no se puede posponer",
       "dismissSemantic": "Apagar la alarma {label}. Mantén pulsado.",

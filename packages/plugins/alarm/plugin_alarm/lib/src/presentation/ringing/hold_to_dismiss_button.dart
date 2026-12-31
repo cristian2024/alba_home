@@ -86,38 +86,32 @@ class _HoldToDismissButtonState extends State<HoldToDismissButton> with SingleTi
           return Column(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              // Se queda con el toque: soltar antes de tiempo no debe contar como
-              // tocar la pantalla (que pospone).
-              GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {},
-                child: Listener(
-                  onPointerDown: (PointerDownEvent event) => _start(),
-                  onPointerUp: (PointerUpEvent event) => _cancel(),
-                  onPointerCancel: (PointerCancelEvent event) => _cancel(),
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.background,
-                      borderRadius: BorderRadius.circular(AppRadii.full),
-                      border: colors.border == null
-                          ? null
-                          : Border.all(color: colors.border!, width: AppSizes.strokeThin),
-                    ),
-                    child: SizedBox(
-                      height: AppSizes.controlLarge,
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s800),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          spacing: AppSpacing.s300,
-                          children: <Widget>[
-                            AppIcon(widget.icon, color: colors.foreground),
-                            Text(
-                              holding ? widget.holdingLabel : widget.label,
-                              style: AppTypography.labelLarge.copyWith(color: colors.foreground),
-                            ),
-                          ],
-                        ),
+              Listener(
+                onPointerDown: (PointerDownEvent event) => _start(),
+                onPointerUp: (PointerUpEvent event) => _cancel(),
+                onPointerCancel: (PointerCancelEvent event) => _cancel(),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.background,
+                    borderRadius: BorderRadius.circular(AppRadii.full),
+                    border: colors.border == null
+                        ? null
+                        : Border.all(color: colors.border!, width: AppSizes.strokeThin),
+                  ),
+                  child: SizedBox(
+                    height: AppSizes.controlLarge,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s800),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        spacing: AppSpacing.s300,
+                        children: <Widget>[
+                          AppIcon(widget.icon, color: colors.foreground),
+                          Text(
+                            holding ? widget.holdingLabel : widget.label,
+                            style: AppTypography.labelLarge.copyWith(color: colors.foreground),
+                          ),
+                        ],
                       ),
                     ),
                   ),

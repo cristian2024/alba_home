@@ -29,9 +29,47 @@ class _SequenceIds implements IdGenerator {
   String newId() => 'alarm-${_next++}';
 }
 
+/// Como el paquete `alarm`: programar cualquier alarma vuelve a emitir lo que
+/// suena, aunque no haya cambiado.
+class _RepeatingAlarmScheduler extends InMemoryAlarmScheduler {
+  _RepeatingAlarmScheduler({required super.clock});
+
+  final StreamController<void> _repeats = StreamController<void>.broadcast();
+
+  @override
+  Future<void> schedule(ScheduledAlarm alarm) async {
+    await super.schedule(alarm);
+    _repeats.add(null);
+    await pumpEventQueue();
+  }
+
+  @override
+  Stream<List<ScheduledAlarm>> watchRinging() {
+    final StreamController<List<ScheduledAlarm>> all = StreamController<List<ScheduledAlarm>>();
+    List<ScheduledAlarm> last = const <ScheduledAlarm>[];
+    final StreamSubscription<List<ScheduledAlarm>> changes = super.watchRinging().listen((List<ScheduledAlarm> ringing) {
+      last = ringing;
+      all.add(ringing);
+    });
+    final StreamSubscription<void> repeats = _repeats.stream.listen((void _) => all.add(last));
+    all.onCancel = () {
+      unawaited(changes.cancel());
+      unawaited(repeats.cancel());
+      unawaited(all.close());
+    };
+    return all.stream;
+  }
+
+  @override
+  Future<void> close() async {
+    await _repeats.close();
+    await super.close();
+  }
+}
+
 /// Todo lo que necesitan los casos de uso, con dobles en memoria.
 class _World {
-  _World() {
+  _World({InMemoryAlarmScheduler Function(Clock clock)? createScheduler}) : _createScheduler = createScheduler {
     sync = SyncAlarmSchedule(
       repository: repository,
       scheduler: scheduler,
@@ -43,7 +81,9 @@ class _World {
 
   final InMemoryAlarmRepository repository = InMemoryAlarmRepository();
   final FixedClock clock = FixedClock(t0);
-  late final InMemoryAlarmScheduler scheduler = InMemoryAlarmScheduler(clock: clock);
+  final InMemoryAlarmScheduler Function(Clock clock)? _createScheduler;
+  late final InMemoryAlarmScheduler scheduler =
+      _createScheduler?.call(clock) ?? InMemoryAlarmScheduler(clock: clock);
   final RecordingEventBus events = RecordingEventBus();
   final _SequenceIds ids = _SequenceIds();
   late final SyncAlarmSchedule sync;
@@ -380,6 +420,28 @@ void main() {
 
       await world.repository.saveSession(AlarmSession(alarmId: 'borrada', startedAt: t0));
       expect(await watch().first, isNull);
+    });
+
+    test('posponer se conserva aunque reprogramar otra alarma vuelva a emitir la que suena', () async {
+      final _World repeating = _World(createScheduler: (Clock clock) => _RepeatingAlarmScheduler(clock: clock));
+      addTearDown(repeating.dispose);
+      // La de las 5:50 se reprograma antes que la que suena, por hora.
+      await repeating.create(AlarmDraft(time: AlarmTime(5, 50), repeat: Weekday.weekdays));
+      final Alarm ringing = await repeating.create(AlarmDraft(time: AlarmTime(23, 18)));
+      final StreamSubscription<void> subscription = repeating.listen().listen(null);
+      addTearDown(subscription.cancel);
+      repeating.clock.advance(const Duration(minutes: 1));
+      repeating.scheduler.fire(ringing.id);
+      await pumpEventQueue();
+
+      await repeating.snooze();
+      await pumpEventQueue();
+
+      expect((await repeating.repository.getSession())?.isSnoozed, isTrue);
+      expect((await repeating.repository.getAlarm(ringing.id))!.enabled, isTrue);
+      final List<ScheduledAlarm> scheduled = await repeating.scheduler.scheduled();
+      expect(scheduled.first.id, ringing.id);
+      expect(scheduled.first.at, repeating.clock.nowUtc().add(ringing.snooze));
     });
 
     test('ListenToRinging pasa cada alarma que suena a HandleAlarmRang', () async {
