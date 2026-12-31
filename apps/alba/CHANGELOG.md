@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.12.1+13 - 2026-12-31
+
+### Cambiado
+
+- Cocina: la ficha «Ver todos» destaca en ámbar entre los tiempos guardados (`plugin_kitchen_timer` 0.2.1).
+
 ## 0.12.0+12 - 2026-12-31
 
 ### Añadido
