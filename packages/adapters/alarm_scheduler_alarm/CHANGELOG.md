@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0 - 2026-12-21
+
+### Añadido
+
+- `core_alarm_scheduler` ^0.2.0: `ScheduledAlarm.stopLabel` es el botón «Detener» de la notificación de `alarm` (`stopButton`) y viaja en el payload. Con botón, deslizar la notificación no la apaga (`androidStopAlarmOnDismiss: false`): vuelve a salir mientras suene. Sin botón, deslizarla la detiene, como antes.
+
 ## 0.1.1 - 2026-11-23
 
 ### Corregido
