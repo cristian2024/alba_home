@@ -23,6 +23,7 @@ import 'presentation/clock/clock_screen.dart';
 import 'presentation/clock/photo_luminance.dart';
 import 'presentation/clock_routes.dart';
 import 'presentation/common/clock_ambient.dart';
+import 'presentation/common/clock_limits.dart';
 import 'presentation/night_schedule/night_schedule_cubit.dart';
 import 'presentation/night_schedule/night_schedule_screen.dart';
 
@@ -38,31 +39,38 @@ typedef ClockRouteOpener = void Function(BuildContext context, String route);
 ///   sin fotos no hay foto de fondo; sin feed, ni bloques ni banners).
 ///
 /// Registra en su scope `NightModeQuery`, que usa la app para el tono de
-/// noche, y el resumen de Ajustes del horario de noche
-/// (`SettingsSummaryQuery` con el nombre de [ClockRoutes.nightSchedule]). Es [AmbientStatusSource] del bloque «Modo noche» mientras se
-/// acerca la noche.
+/// noche, `NightHoursQuery`, con el horario, y el resumen de Ajustes del
+/// horario de noche (`SettingsSummaryQuery` con el nombre de
+/// [ClockRoutes.nightSchedule]). Es [AmbientStatusSource] del bloque «Modo
+/// noche» mientras se acerca la noche.
 ///
 /// Mantener la hora abre [settingsRoute]; mientras no haya ajustes, la app
 /// pasa la pantalla que quiera.
 ///
 /// Tocar un bloque abre su ruta con `push`, salvo que la app pase
 /// `openRoute` (p. ej. para cambiar de modo con `go`).
-class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientStatusSource, SettingsSummaryQuery {
+///
+/// Los bloques de aviso van a la derecha, salvo los de los plugins de
+/// `byPrioritySources`, que van por prioridad como los normales.
+class ClockPlugin extends HomePlugin
+    implements HomePluginEntryRoute, AmbientStatusSource, SettingsSummaryQuery {
   ClockPlugin({
     required ServiceLocator locator,
     required String settingsRoute,
     LocalizationCoordinator? localization,
     PhotoLuminance photoLuminance = const DecodedPhotoLuminance(),
-    Duration? refreshEvery = const Duration(seconds: 20),
+    Duration? refreshEvery = ClockLimits.refreshEvery,
     Duration? tick = const Duration(seconds: 1),
     ClockRouteOpener? openRoute,
-  })  : _locator = locator,
-        _openRoute = openRoute,
-        _settingsRoute = settingsRoute,
-        _localization = localization ?? LocalizationCoordinator.instance,
-        _photoLuminance = photoLuminance,
-        _refreshEvery = refreshEvery,
-        _tick = tick;
+    Set<String> byPrioritySources = const <String>{},
+  }) : _locator = locator,
+       _openRoute = openRoute,
+       _byPrioritySources = byPrioritySources,
+       _settingsRoute = settingsRoute,
+       _localization = localization ?? LocalizationCoordinator.instance,
+       _photoLuminance = photoLuminance,
+       _refreshEvery = refreshEvery,
+       _tick = tick;
 
   static const String pluginId = 'clock';
 
@@ -71,6 +79,7 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   final LocalizationCoordinator _localization;
   final PhotoLuminance _photoLuminance;
   final ClockRouteOpener? _openRoute;
+  final Set<String> _byPrioritySources;
 
   /// Cada cuánto recalcula la fase de noche; `null`, nunca (tests).
   final Duration? _refreshEvery;
@@ -80,7 +89,8 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   final StreamController<void> _changes = StreamController<void>.broadcast();
 
   /// Cambios del horario de noche, para el resumen de Ajustes.
-  final StreamController<void> _scheduleChanges = StreamController<void>.broadcast();
+  final StreamController<void> _scheduleChanges =
+      StreamController<void>.broadcast();
   StreamSubscription<NightPhase>? _phaseSubscription;
   StreamSubscription<NightSchedule>? _scheduleSubscription;
   NightSchedule _schedule = NightSchedule.standard();
@@ -101,7 +111,7 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   IconData get icon => AppIcons.sun.iconData;
 
   @override
-  String get version => '0.1.5';
+  String get version => '0.1.6';
 
   @override
   String get entryRoute => ClockRoutes.base;
@@ -133,11 +143,19 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
     await _locator.pushScope(
       pluginId,
       init: (ServiceLocator locator) async {
-        final NightScheduleRepository repository = locator.get<NightScheduleRepository>();
-        final Clock clock = locator.isRegistered<Clock>() ? locator.get<Clock>() : const SystemClock();
-        final WallClock wallClock =
-            locator.isRegistered<WallClock>() ? locator.get<WallClock>() : const SystemWallClock();
-        final NightModeService nightMode = NightModeService(repository: repository, clock: clock, wallClock: wallClock);
+        final NightScheduleRepository repository = locator
+            .get<NightScheduleRepository>();
+        final Clock clock = locator.isRegistered<Clock>()
+            ? locator.get<Clock>()
+            : const SystemClock();
+        final WallClock wallClock = locator.isRegistered<WallClock>()
+            ? locator.get<WallClock>()
+            : const SystemWallClock();
+        final NightModeService nightMode = NightModeService(
+          repository: repository,
+          clock: clock,
+          wallClock: wallClock,
+        );
         await nightMode.start();
         locator
           ..registerSingleton<ClockDependencies>(
@@ -147,23 +165,43 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
               nightMode: nightMode,
               saveSchedule: SaveNightSchedule(repository),
               photoLuminance: _photoLuminance,
-              photos: locator.isRegistered<CurrentPhotoQuery>() ? locator.get<CurrentPhotoQuery>() : null,
-              ambient: locator.isRegistered<AmbientFeed>() ? locator.get<AmbientFeed>() : null,
+              photos: locator.isRegistered<CurrentPhotoQuery>()
+                  ? locator.get<CurrentPhotoQuery>()
+                  : null,
+              ambient: locator.isRegistered<AmbientFeed>()
+                  ? locator.get<AmbientFeed>()
+                  : null,
+              byPrioritySources: _byPrioritySources,
             ),
           )
-          ..registerSingleton<NightModeQuery>(nightMode, dispose: (NightModeQuery query) => nightMode.dispose())
-          ..registerSingleton<SettingsSummaryQuery>(this, instanceName: ClockRoutes.nightSchedule);
+          ..registerSingleton<NightModeQuery>(
+            nightMode,
+            dispose: (NightModeQuery query) => nightMode.dispose(),
+          )
+          ..registerSingleton<NightHoursQuery>(nightMode)
+          ..registerSingleton<SettingsSummaryQuery>(
+            this,
+            instanceName: ClockRoutes.nightSchedule,
+          );
         _schedule = await repository.get();
-        _scheduleSubscription = repository.watch().listen((NightSchedule schedule) {
+        _scheduleSubscription = repository.watch().listen((
+          NightSchedule schedule,
+        ) {
           _schedule = schedule;
           _scheduleChanges.add(null);
         });
         // Sin la primera emisión, que repite la fase de ahora.
-        _phaseSubscription = nightMode.watchPhase().skip(1).listen((NightPhase phase) => _changes.add(null));
+        _phaseSubscription = nightMode
+            .watchPhase()
+            .skip(1)
+            .listen((NightPhase phase) => _changes.add(null));
         _localization.languageCode.addListener(_onLanguageChanged);
         final Duration? every = _refreshEvery;
         if (every != null) {
-          _refreshTimer = Timer.periodic(every, (Timer timer) => nightMode.refresh());
+          _refreshTimer = Timer.periodic(
+            every,
+            (Timer timer) => nightMode.refresh(),
+          );
         }
       },
     );
@@ -177,13 +215,17 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
 
   @override
   Stream<List<AmbientStatus>> watchStatuses() => _replay(
-        _changes,
-        () => ClockAmbient.statuses(phase: _dependencies.nightMode.current, wallClock: _dependencies.wallClock),
-      );
+    _changes,
+    () => ClockAmbient.statuses(
+      phase: _dependencies.nightMode.current,
+      wallClock: _dependencies.wallClock,
+    ),
+  );
 
   /// El horario de noche en Ajustes: «De 22:30 a 6:45».
   @override
-  Stream<SettingsSummary> watchSettingsSummary() => _replay(_scheduleChanges, () => ClockAmbient.settingsSummary(_schedule));
+  Stream<SettingsSummary> watchSettingsSummary() =>
+      _replay(_scheduleChanges, () => ClockAmbient.settingsSummary(_schedule));
 
   /// Emite [current] al suscribirse y con cada aviso de [changes].
   Stream<T> _replay<T>(StreamController<void> changes, T Function() current) {
@@ -192,7 +234,10 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
     controller = StreamController<T>(
       onListen: () {
         controller.add(current());
-        subscription = changes.stream.listen((void _) => controller.add(current()), onDone: controller.close);
+        subscription = changes.stream.listen(
+          (void _) => controller.add(current()),
+          onDone: controller.close,
+        );
       },
       onCancel: () {
         unawaited(subscription?.cancel());
@@ -203,33 +248,36 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
 
   @override
   List<RouteBase> get routes => <RouteBase>[
-        GoRoute(
-          path: ClockRoutes.base,
-          builder: (BuildContext context, GoRouterState state) {
-            final AppThemeColors theme = AppThemeColors.of(context);
-            return BlocProvider<ClockCubit>(
-              create: (BuildContext context) => ClockCubit(
-                _dependencies,
-                scrimLuminance: _luminance(theme.photoScrimEnd.withValues(alpha: 1)),
-                textLuminance: _luminance(theme.textOnPhoto),
-                tick: _tick,
-              ),
-              child: ClockScreen(
-                wallClock: _dependencies.wallClock,
-                onOpenSettings: () => context.push(_settingsRoute),
-                onOpenRoute: (String route) => _open(context, route),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          path: ClockRoutes.nightSchedule,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<NightScheduleCubit>(
+    GoRoute(
+      path: ClockRoutes.base,
+      builder: (BuildContext context, GoRouterState state) {
+        final AppThemeColors theme = AppThemeColors.of(context);
+        return BlocProvider<ClockCubit>(
+          create: (BuildContext context) => ClockCubit(
+            _dependencies,
+            scrimLuminance: _luminance(
+              theme.photoScrimEnd.withValues(alpha: 1),
+            ),
+            textLuminance: _luminance(theme.textOnPhoto),
+            tick: _tick,
+          ),
+          child: ClockScreen(
+            wallClock: _dependencies.wallClock,
+            onOpenSettings: () => context.push(_settingsRoute),
+            onOpenRoute: (String route) => _open(context, route),
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: ClockRoutes.nightSchedule,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<NightScheduleCubit>(
             create: (BuildContext context) => NightScheduleCubit(_dependencies),
             child: NightScheduleScreen(onBack: () => _leave(context)),
           ),
-        ),
-      ];
+    ),
+  ];
 
   void _open(BuildContext context, String route) {
     final ClockRouteOpener? open = _openRoute;
@@ -241,10 +289,10 @@ class ClockPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   }
 
   static double _luminance(Color color) => PhotoScrim.luminance(
-        (color.r * 255).round(),
-        (color.g * 255).round(),
-        (color.b * 255).round(),
-      );
+    (color.r * ClockLimits.maxChannel).round(),
+    (color.g * ClockLimits.maxChannel).round(),
+    (color.b * ClockLimits.maxChannel).round(),
+  );
 
   /// Vuelve atrás o, si es la primera pantalla, al reloj.
   static void _leave(BuildContext context) {

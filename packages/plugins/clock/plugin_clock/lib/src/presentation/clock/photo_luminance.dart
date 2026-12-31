@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:clock_domain/clock_domain.dart';
+import '../common/clock_limits.dart';
 
 /// La luminancia relativa (0 a 1) de la banda de la foto que queda detrás de
 /// la hora, para calcular el degradado.
@@ -30,7 +31,10 @@ class DecodedPhotoLuminance implements PhotoLuminance {
 
   /// La luminancia de la mitad inferior de una imagen codificada (PNG, JPEG…).
   static Future<double> fromBytes(Uint8List bytes) async {
-    final ui.Codec codec = await ui.instantiateImageCodec(bytes, targetWidth: sampleWidth);
+    final ui.Codec codec = await ui.instantiateImageCodec(
+      bytes,
+      targetWidth: sampleWidth,
+    );
     final ui.FrameInfo frame = await codec.getNextFrame();
     final ui.Image image = frame.image;
     final ByteData? data = await image.toByteData();
@@ -39,7 +43,7 @@ class DecodedPhotoLuminance implements PhotoLuminance {
     image.dispose();
     codec.dispose();
     final Uint8List rgba = data!.buffer.asUint8List();
-    final int from = (height ~/ 2) * width * 4;
+    final int from = (height ~/ 2) * width * ClockLimits.bytesPerPixel;
     return PhotoScrim.averageLuminance(rgba.sublist(from));
   }
 }

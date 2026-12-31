@@ -17,11 +17,13 @@ import 'package:plugin_clock/plugin_clock.dart';
 const WallClock bogota = FixedOffsetWallClock(Duration(hours: -5));
 
 /// Hora local de Bogotá del 18 de noviembre de 2026 (o del día [day]).
-DateTime local(int hour, int minute, {int day = 18}) => bogota.localToUtc(2026, 11, day, hour, minute);
+DateTime local(int hour, int minute, {int day = 18}) =>
+    bogota.localToUtc(2026, 11, day, hour, minute);
 
 /// [AmbientFeed] en memoria: el test fija lo que se ve y anota las acciones.
 class FakeAmbientFeed implements AmbientFeed {
-  final StreamController<AmbientResolution> _changes = StreamController<AmbientResolution>.broadcast();
+  final StreamController<AmbientResolution> _changes =
+      StreamController<AmbientResolution>.broadcast();
   AmbientResolution _current = const AmbientResolution();
   final List<(String, String)> actions = <(String, String)>[];
 
@@ -48,7 +50,8 @@ class FakeAmbientFeed implements AmbientFeed {
   }
 
   @override
-  Future<void> onAction(AmbientAlert alert, String actionId) async => actions.add((alert.id, actionId));
+  Future<void> onAction(AmbientAlert alert, String actionId) async =>
+      actions.add((alert.id, actionId));
 
   Future<void> close() => _changes.close();
 }
@@ -65,12 +68,14 @@ class FixedPhotoLuminance implements PhotoLuminance {
 
 /// El plugin con dobles en memoria, como lo compondría una app.
 class Harness {
-  Harness({DateTime? now, this.openRoute}) : clock = FixedClock(now ?? local(7, 41));
+  Harness({DateTime? now, this.openRoute})
+    : clock = FixedClock(now ?? local(7, 41));
 
   final ClockRouteOpener? openRoute;
 
   final ServiceLocator locator = ServiceLocator();
-  final InMemoryNightScheduleRepository repository = InMemoryNightScheduleRepository();
+  final InMemoryNightScheduleRepository repository =
+      InMemoryNightScheduleRepository();
   final FixedClock clock;
   final InMemoryCurrentPhotoQuery photos = InMemoryCurrentPhotoQuery();
   final FakeAmbientFeed ambient = FakeAmbientFeed();
@@ -84,6 +89,7 @@ class Harness {
     refreshEvery: null,
     tick: null,
     openRoute: openRoute,
+    byPrioritySources: const <String>{'agenda'},
   );
 
   Future<void> start({bool withPhotos = true, bool withAmbient = true}) async {
@@ -109,7 +115,11 @@ class Harness {
   }
 
   /// Monta las rutas del plugin a 891 × 411, empezando en [location].
-  Future<GoRouter> pump(WidgetTester tester, String location, {ThemeData? theme}) async {
+  Future<GoRouter> pump(
+    WidgetTester tester,
+    String location, {
+    ThemeData? theme,
+  }) async {
     tester.view
       ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight)
       ..devicePixelRatio = 1;
@@ -117,15 +127,31 @@ class Harness {
     final GoRouter router = GoRouter(
       initialLocation: location,
       routes: <RouteBase>[
-        GoRoute(path: '/', builder: (BuildContext context, GoRouterState state) => const Scaffold(body: Text('inicio'))),
-        GoRoute(path: '/settings', builder: (BuildContext context, GoRouterState state) => const Scaffold(body: Text('ajustes'))),
-        GoRoute(path: '/alarm', builder: (BuildContext context, GoRouterState state) => const Scaffold(body: Text('alarmas'))),
+        GoRoute(
+          path: '/',
+          builder: (BuildContext context, GoRouterState state) =>
+              const Scaffold(body: Text('inicio')),
+        ),
+        GoRoute(
+          path: '/settings',
+          builder: (BuildContext context, GoRouterState state) =>
+              const Scaffold(body: Text('ajustes')),
+        ),
+        GoRoute(
+          path: '/alarm',
+          builder: (BuildContext context, GoRouterState state) =>
+              const Scaffold(body: Text('alarmas')),
+        ),
         ...plugin.routes,
       ],
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      MaterialApp.router(debugShowCheckedModeBanner: false, theme: theme ?? AppTheme.light, routerConfig: router),
+      MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        theme: theme ?? AppTheme.light,
+        routerConfig: router,
+      ),
     );
     await tester.pump();
     await tester.pump();
@@ -135,12 +161,12 @@ class Harness {
 
 /// El bloque de la próxima alarma, como lo publica la alarma.
 AmbientStatus alarmStatus({String time = '6:30'}) => AmbientStatus(
-      id: 'alarm.next',
-      sourceId: 'alarm',
-      icon: AppIcons.alarm.iconData,
-      label: time,
-      detail: 'Alarma',
-      semanticLabel: 'Próxima alarma a las $time',
-      priority: 10,
-      route: '/alarm',
-    );
+  id: 'alarm.next',
+  sourceId: 'alarm',
+  icon: AppIcons.alarm.iconData,
+  label: time,
+  detail: 'Alarma',
+  semanticLabel: 'Próxima alarma a las $time',
+  priority: 11,
+  route: '/alarm',
+);

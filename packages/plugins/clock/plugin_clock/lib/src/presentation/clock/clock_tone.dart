@@ -1,6 +1,7 @@
 import 'package:clock_contract/clock_contract.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/painting.dart';
+import '../common/clock_limits.dart';
 
 /// Sobre qué fondo va el texto del reloj.
 abstract final class ClockTone {
@@ -12,7 +13,11 @@ abstract final class ClockTone {
   /// [AppTone.photo] cuando el texto del tema que peor se lee (la hora o la
   /// fecha y los bloques, en el color secundario) baja de [readable] y el claro
   /// se lee mejor. En el tema oscuro el texto ya es claro y no cambia.
-  static AppTone of({required NightPhase phase, required bool hasPhoto, required AppThemeColors theme}) {
+  static AppTone of({
+    required NightPhase phase,
+    required bool hasPhoto,
+    required AppThemeColors theme,
+  }) {
     if (phase.isNight) {
       return AppTone.night;
     }
@@ -29,7 +34,9 @@ abstract final class ClockTone {
     if (themeText >= readable) {
       return AppTone.surface;
     }
-    return contrast(theme.textOnPhoto, background) > themeText ? AppTone.photo : AppTone.surface;
+    return contrast(theme.textOnPhoto, background) > themeText
+        ? AppTone.photo
+        : AppTone.surface;
   }
 
   /// Contraste mínimo de texto normal (WCAG AA).
@@ -37,7 +44,10 @@ abstract final class ClockTone {
 
   /// El fondo sin foto con [darkness] de negro encima.
   static Color backgroundAt(double darkness, AppThemeColors theme) =>
-      Color.alphaBlend(AppNightColors.bg.withValues(alpha: darkness), theme.bgCanvas);
+      Color.alphaBlend(
+        AppNightColors.bg.withValues(alpha: darkness),
+        theme.bgCanvas,
+      );
 
   /// Contraste WCAG entre dos colores opacos, de 1 a 21.
   static double contrast(Color a, Color b) {
@@ -45,6 +55,6 @@ abstract final class ClockTone {
     final double second = b.computeLuminance();
     final double lighter = first > second ? first : second;
     final double darker = first > second ? second : first;
-    return (lighter + 0.05) / (darker + 0.05);
+    return (lighter + ClockLimits.wcagFlare) / (darker + ClockLimits.wcagFlare);
   }
 }

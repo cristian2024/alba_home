@@ -30,18 +30,32 @@ Future<void> main() async {
 /// archivos: se escribe en la carpeta temporal.
 Future<String> _writeDuskPhoto() async {
   final ui.PictureRecorder recorder = ui.PictureRecorder();
-  const Rect area = Rect.fromLTWH(0, 0, 891, 411);
+  const Rect area = Rect.fromLTWH(
+    0,
+    0,
+    AppLayout.screenWidth,
+    AppLayout.screenHeight,
+  );
   ui.Canvas(recorder).drawRect(
     area,
     Paint()
       ..shader = const LinearGradient(
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
-        colors: <Color>[Color(0xFF4A5E8C), Color(0xFF6B5A4E), Color(0xFF1E1B19)],
+        colors: <Color>[
+          Color(0xFF4A5E8C),
+          Color(0xFF6B5A4E),
+          Color(0xFF1E1B19),
+        ],
       ).createShader(area),
   );
-  final ui.Image image = await recorder.endRecording().toImage(891, 411);
-  final ByteData data = (await image.toByteData(format: ui.ImageByteFormat.png))!;
+  final ui.Image image = await recorder.endRecording().toImage(
+    AppLayout.screenWidth.toInt(),
+    AppLayout.screenHeight.toInt(),
+  );
+  final ByteData data = (await image.toByteData(
+    format: ui.ImageByteFormat.png,
+  ))!;
   final File file = File('${Directory.systemTemp.path}/alba_clock_example.png');
   await file.writeAsBytes(data.buffer.asUint8List());
   return file.path;
@@ -61,8 +75,11 @@ class ExampleClock implements Clock {
 
 /// [AmbientFeed] del ejemplo: la próxima alarma y, si se pide, un banner.
 class ExampleAmbientFeed implements AmbientFeed {
-  final StreamController<AmbientResolution> _changes = StreamController<AmbientResolution>.broadcast();
-  AmbientResolution _current = AmbientResolution(statuses: <AmbientStatus>[_alarm]);
+  final StreamController<AmbientResolution> _changes =
+      StreamController<AmbientResolution>.broadcast();
+  AmbientResolution _current = AmbientResolution(
+    statuses: <AmbientStatus>[_alarm],
+  );
 
   static final AmbientStatus _alarm = AmbientStatus(
     id: 'alarm.next',
@@ -71,7 +88,7 @@ class ExampleAmbientFeed implements AmbientFeed {
     label: '6:30',
     detail: 'Alarma',
     semanticLabel: 'Próxima alarma a las 6:30',
-    priority: 10,
+    priority: 11,
   );
 
   /// Pone o quita el banner de batería baja (02.6).
@@ -82,13 +99,20 @@ class ExampleAmbientFeed implements AmbientFeed {
           ? AmbientAlert(
               id: 'battery.low',
               sourceId: 'battery',
-              priority: 7,
+              priority: 8,
               presentation: AmbientAlertPresentation.banner,
               urgency: AmbientUrgency.warning,
               icon: AppIcons.battery.iconData,
               title: 'Batería baja · 18 %',
-              message: 'Conecta el cargador para que suene la alarma de las 6:30.',
-              actions: const <AmbientAlertAction>[AmbientAlertAction(id: 'ok', label: 'Entendido', isPrimary: true)],
+              message:
+                  'Conecta el cargador para que suene la alarma de las 6:30.',
+              actions: const <AmbientAlertAction>[
+                AmbientAlertAction(
+                  id: 'ok',
+                  label: 'Entendido',
+                  isPrimary: true,
+                ),
+              ],
             )
           : null,
     );
@@ -113,13 +137,16 @@ class ExampleAmbientFeed implements AmbientFeed {
   }
 
   @override
-  Future<void> onAction(AmbientAlert alert, String actionId) async => showBanner = false;
+  Future<void> onAction(AmbientAlert alert, String actionId) async =>
+      showBanner = false;
 }
 
 /// Todo lo que el ejemplo pone en memoria.
 class ExampleWorld {
-  ExampleWorld({required this.photoPath, Duration? refreshEvery = const Duration(seconds: 1)})
-      : _refreshEvery = refreshEvery;
+  ExampleWorld({
+    required this.photoPath,
+    Duration? refreshEvery = const Duration(seconds: 1),
+  }) : _refreshEvery = refreshEvery;
 
   final String photoPath;
   final Duration? _refreshEvery;
@@ -127,12 +154,18 @@ class ExampleWorld {
   final ExampleClock clock = ExampleClock(DateTime.now().toUtc());
   final InMemoryCurrentPhotoQuery photos = InMemoryCurrentPhotoQuery();
   final ExampleAmbientFeed ambient = ExampleAmbientFeed();
-  late final ClockPlugin plugin = ClockPlugin(locator: locator, settingsRoute: '/', refreshEvery: _refreshEvery);
+  late final ClockPlugin plugin = ClockPlugin(
+    locator: locator,
+    settingsRoute: '/',
+    refreshEvery: _refreshEvery,
+  );
 
   Future<void> start() async {
     photos.photo = CurrentPhoto(id: 'atardecer', filePath: photoPath);
     locator
-      ..registerSingleton<NightScheduleRepository>(InMemoryNightScheduleRepository())
+      ..registerSingleton<NightScheduleRepository>(
+        InMemoryNightScheduleRepository(),
+      )
       ..registerSingleton<Clock>(clock)
       ..registerSingleton<CurrentPhotoQuery>(photos)
       ..registerSingleton<AmbientFeed>(ambient);
@@ -152,7 +185,11 @@ class ClockExampleApp extends StatefulWidget {
 class _ClockExampleAppState extends State<ClockExampleApp> {
   late final GoRouter _router = GoRouter(
     routes: <RouteBase>[
-      GoRoute(path: '/', builder: (BuildContext context, GoRouterState state) => _Controls(world: widget.world)),
+      GoRoute(
+        path: '/',
+        builder: (BuildContext context, GoRouterState state) =>
+            _Controls(world: widget.world),
+      ),
       ...widget.world.plugin.routes,
     ],
   );
@@ -165,14 +202,14 @@ class _ClockExampleAppState extends State<ClockExampleApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'Reloj',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
-        supportedLocales: LocalizationCoordinator.supportedLocales,
-        routerConfig: _router,
-      );
+    title: 'Reloj',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light,
+    darkTheme: AppTheme.dark,
+    localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
+    supportedLocales: LocalizationCoordinator.supportedLocales,
+    routerConfig: _router,
+  );
 }
 
 /// Inicio del ejemplo: saltar a la hora de cada pantalla, con o sin foto y
@@ -194,7 +231,13 @@ class _ControlsState extends State<_Controls> {
 
   void _open(int hour, int minute) {
     final DateTime today = DateTime.now();
-    widget.world.clock.now = _wallClock.localToUtc(today.year, today.month, today.day, hour, minute);
+    widget.world.clock.now = _wallClock.localToUtc(
+      today.year,
+      today.month,
+      today.day,
+      hour,
+      minute,
+    );
     context.push(ClockRoutes.base);
   }
 
@@ -208,13 +251,18 @@ class _ControlsState extends State<_Controls> {
           crossAxisAlignment: WrapCrossAlignment.center,
           alignment: WrapAlignment.center,
           children: <Widget>[
-            for (final (String label, int hour, int minute) in <(String, int, int)>[
-              ('7:41', 7, 41),
-              ('22:00', 22, 0),
-              ('22:15', 22, 15),
-              ('23:17', 23, 17),
-            ])
-              AppButton(label: label, icon: AppIcons.sun, onPressed: () => _open(hour, minute)),
+            for (final (String label, int hour, int minute)
+                in <(String, int, int)>[
+                  ('7:41', 7, 41),
+                  ('22:00', 22, 0),
+                  ('22:15', 22, 15),
+                  ('23:17', 23, 17),
+                ])
+              AppButton(
+                label: label,
+                icon: AppIcons.sun,
+                onPressed: () => _open(hour, minute),
+              ),
             AppButton(
               label: 'Horario de noche',
               icon: AppIcons.moon,
@@ -226,7 +274,12 @@ class _ControlsState extends State<_Controls> {
               semanticLabel: 'Foto',
               onChanged: (bool value) {
                 setState(() => _photo = value);
-                widget.world.photos.photo = value ? CurrentPhoto(id: 'atardecer', filePath: widget.world.photoPath) : null;
+                widget.world.photos.photo = value
+                    ? CurrentPhoto(
+                        id: 'atardecer',
+                        filePath: widget.world.photoPath,
+                      )
+                    : null;
               },
             ),
             AppSwitch(

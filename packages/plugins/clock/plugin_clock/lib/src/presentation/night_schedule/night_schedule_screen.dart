@@ -13,14 +13,21 @@ class NightScheduleScreen extends StatelessWidget {
 
   final VoidCallback onBack;
 
-  static final List<String> _hours = <String>[for (int h = 0; h < 24; h++) ClockFormat.two(h)];
-  static final List<String> _minutes = <String>[for (int m = 0; m < 60; m++) ClockFormat.two(m)];
+  static final List<String> _hours = <String>[
+    for (int h = 0; h < Duration.hoursPerDay; h++) ClockFormat.two(h),
+  ];
+  static final List<String> _minutes = <String>[
+    for (int m = 0; m < Duration.minutesPerHour; m++) ClockFormat.two(m),
+  ];
 
   @override
   Widget build(BuildContext context) {
-    final ClockTranslations$clock$nightSchedule$es scheduleStrings = clockStrings.clock.nightSchedule;
+    final ClockTranslations$clock$nightSchedule$es scheduleStrings =
+        clockStrings.clock.nightSchedule;
     final AppThemeColors theme = AppThemeColors.of(context);
-    final TextStyle labelStyle = AppTypography.label.copyWith(color: theme.textSecondary);
+    final TextStyle labelStyle = AppTypography.label.copyWith(
+      color: theme.textSecondary,
+    );
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<NightScheduleCubit, NightScheduleState>(
@@ -45,7 +52,9 @@ class NightScheduleScreen extends StatelessWidget {
                         header: true,
                         child: Text(
                           scheduleStrings.title,
-                          style: AppTypography.title.copyWith(color: theme.textPrimary),
+                          style: AppTypography.title.copyWith(
+                            color: theme.textPrimary,
+                          ),
                         ),
                       ),
                     ],
@@ -55,50 +64,65 @@ class NightScheduleScreen extends StatelessWidget {
                   child: SingleChildScrollView(
                     child: Column(
                       children: <Widget>[
-                Padding(
-                    // Como en Penpot: «Termina» acaba a 72 del borde derecho.
-                    padding: const EdgeInsets.only(left: AppSpacing.s1000, right: AppSpacing.s1600 + AppSpacing.s200),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: <Widget>[
-                        _TimeWheels(
-                          label: scheduleStrings.starts,
-                          labelStyle: labelStyle,
-                          hours: _hours,
-                          minutes: _minutes,
-                          hour: state.start.hour,
-                          minute: state.start.minute,
-                          hoursLabel: scheduleStrings.startHours,
-                          minutesLabel: scheduleStrings.startMinutes,
-                          onHour: cubit.setStartHour,
-                          onMinute: cubit.setStartMinute,
+                        Padding(
+                          // Como en Penpot: «Termina» acaba a 72 del borde
+                          // derecho.
+                          padding: const EdgeInsets.only(
+                            left: AppSpacing.s1000,
+                            right: AppSpacing.s1600 + AppSpacing.s200,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: <Widget>[
+                              _TimeWheels(
+                                label: scheduleStrings.starts,
+                                labelStyle: labelStyle,
+                                hours: _hours,
+                                minutes: _minutes,
+                                hour: state.start.hour,
+                                minute: state.start.minute,
+                                hoursLabel: scheduleStrings.startHours,
+                                minutesLabel: scheduleStrings.startMinutes,
+                                onHour: cubit.setStartHour,
+                                onMinute: cubit.setStartMinute,
+                              ),
+                              _TimeWheels(
+                                label: scheduleStrings.ends,
+                                labelStyle: labelStyle,
+                                hours: _hours,
+                                minutes: _minutes,
+                                hour: state.end.hour,
+                                minute: state.end.minute,
+                                hoursLabel: scheduleStrings.endHours,
+                                minutesLabel: scheduleStrings.endMinutes,
+                                onHour: cubit.setEndHour,
+                                onMinute: cubit.setEndMinute,
+                              ),
+                            ],
+                          ),
                         ),
-                        _TimeWheels(
-                          label: scheduleStrings.ends,
-                          labelStyle: labelStyle,
-                          hours: _hours,
-                          minutes: _minutes,
-                          hour: state.end.hour,
-                          minute: state.end.minute,
-                          hoursLabel: scheduleStrings.endHours,
-                          minutesLabel: scheduleStrings.endMinutes,
-                          onHour: cubit.setEndHour,
-                          onMinute: cubit.setEndMinute,
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.s800,
+                            AppSpacing.s400,
+                            AppSpacing.s800,
+                            AppSpacing.s500,
+                          ),
+                          child: Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              state.sameTime
+                                  ? scheduleStrings.sameTime
+                                  : scheduleStrings.note,
+                              textAlign: TextAlign.center,
+                              style: AppTypography.body.copyWith(
+                                color: state.sameTime
+                                    ? theme.textDanger
+                                    : theme.textSecondary,
+                              ),
+                            ),
+                          ),
                         ),
-                      ],
-                    ),
-                  ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s400, AppSpacing.s800, AppSpacing.s500),
-                  child: Semantics(
-                    liveRegion: true,
-                    child: Text(
-                      state.sameTime ? scheduleStrings.sameTime : scheduleStrings.note,
-                      textAlign: TextAlign.center,
-                      style: AppTypography.body.copyWith(color: state.sameTime ? theme.textDanger : theme.textSecondary),
-                    ),
-                  ),
-                ),
                       ],
                     ),
                   ),
@@ -148,14 +172,22 @@ class _TimeWheels extends StatelessWidget {
         Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            AppWheelPicker(values: hours, selectedIndex: hour, semanticLabel: hoursLabel, loop: true, onChanged: onHour),
+            AppWheelPicker(
+              values: hours,
+              selectedIndex: hour,
+              semanticLabel: hoursLabel,
+              loop: true,
+              onChanged: onHour,
+            ),
             SizedBox(
-              width: 32,
+              width: AppSpacing.s800,
               child: ExcludeSemantics(
                 child: Text(
                   ':',
                   textAlign: TextAlign.center,
-                  style: AppTypography.clockMedium.copyWith(color: theme.textPrimary),
+                  style: AppTypography.clockMedium.copyWith(
+                    color: theme.textPrimary,
+                  ),
                 ),
               ),
             ),

@@ -18,6 +18,7 @@ class ClockDependencies {
     required this.photoLuminance,
     this.photos,
     this.ambient,
+    this.byPrioritySources = const <String>{},
   });
 
   final Clock clock;
@@ -31,4 +32,7 @@ class ClockDependencies {
 
   /// Los bloques y avisos de los demás, si la app los da.
   final AmbientFeed? ambient;
+
+  /// Los plugins cuyos bloques de aviso van por prioridad y no a la derecha.
+  final Set<String> byPrioritySources;
 }

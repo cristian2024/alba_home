@@ -32,7 +32,13 @@ abstract final class ClockLayout {
   /// («20:02») el de 612 de Penpot llegaba a tocar sus cifras.
   static const double haloBlockGap = AppSpacing.s200;
   static const double haloHeight = 189;
-  static const double blockTop = 267;
+
+  /// Lo que queda debajo de los bloques. Van apoyados abajo: con el nombre en
+  /// dos líneas crecen hacia arriba (10.12c).
+  static const double blockBottom = 24;
+
+  /// Líneas que puede ocupar el nombre de un bloque.
+  static const int blockLabelLines = 2;
   static const double blockSide = 10;
   static const double blockWidth = 140;
 
@@ -68,9 +74,12 @@ class ClockScreen extends StatefulWidget {
   State<ClockScreen> createState() => _ClockScreenState();
 }
 
-class _ClockScreenState extends State<ClockScreen> with SingleTickerProviderStateMixin {
-  late final AnimationController _hold = AnimationController(vsync: this, duration: ClockLayout.settingsHold)
-    ..addStatusListener(_onHoldStatus);
+class _ClockScreenState extends State<ClockScreen>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _hold = AnimationController(
+    vsync: this,
+    duration: ClockLayout.settingsHold,
+  )..addStatusListener(_onHoldStatus);
   Timer? _hintTimer;
   bool _hint = false;
   bool _pressing = false;
@@ -95,7 +104,9 @@ class _ClockScreenState extends State<ClockScreen> with SingleTickerProviderStat
       return;
     }
     _pressing = false;
-    final bool short = _hold.value * ClockLayout.settingsHold.inMilliseconds < ClockLayout.shortTap.inMilliseconds;
+    final bool short =
+        _hold.value * ClockLayout.settingsHold.inMilliseconds <
+        ClockLayout.shortTap.inMilliseconds;
     _hold.value = 0;
     if (short) {
       setState(() => _hint = true);
@@ -129,7 +140,8 @@ class _ClockScreenState extends State<ClockScreen> with SingleTickerProviderStat
             onPressEnd: _onPressEnd,
             onOpenSettings: widget.onOpenSettings,
             onOpenRoute: widget.onOpenRoute,
-            onBannerAction: (String actionId) => unawaited(context.read<ClockCubit>().onBannerAction(actionId)),
+            onBannerAction: (String actionId) =>
+                unawaited(context.read<ClockCubit>().onBannerAction(actionId)),
           ),
         ),
       ),
@@ -166,7 +178,11 @@ class _ClockFace extends StatelessWidget {
     final AppThemeColors theme = AppThemeColors.of(context);
     final NightPhase phase = state.phase;
     final CurrentPhoto? photo = state.visiblePhoto;
-    final AppTone tone = ClockTone.of(phase: phase, hasPhoto: photo != null, theme: theme);
+    final AppTone tone = ClockTone.of(
+      phase: phase,
+      hasPhoto: photo != null,
+      theme: theme,
+    );
     final DateTime local = wallClock.toLocal(state.now);
     final String time = ClockFormat.clock(local);
     final String date = ClockFormat.date(local);
@@ -189,11 +205,21 @@ class _ClockFace extends StatelessWidget {
             ? ClockLayout.haloWidth
             : math.min(
                 ClockLayout.haloWidth,
-                width - 2 * (ClockLayout.blockSide + ClockLayout.blockWidth + ClockLayout.haloBlockGap),
+                width -
+                    2 *
+                        (ClockLayout.blockSide +
+                            ClockLayout.blockWidth +
+                            ClockLayout.haloBlockGap),
               );
         return Stack(
           children: <Widget>[
-            Positioned.fill(child: _Background(photo: photo, phase: phase, scrimOpacity: state.scrimOpacity)),
+            Positioned.fill(
+              child: _Background(
+                photo: photo,
+                phase: phase,
+                scrimOpacity: state.scrimOpacity,
+              ),
+            ),
             if (!holding)
               Positioned(
                 left: 0,
@@ -242,9 +268,13 @@ class _ClockFace extends StatelessWidget {
               Positioned(
                 left: i == 0 ? ClockLayout.blockSide : null,
                 right: i == 0 ? null : ClockLayout.blockSide,
-                top: ClockLayout.blockTop + shift,
+                bottom: ClockLayout.blockBottom,
                 width: ClockLayout.blockWidth,
-                child: _StatusBlock(status: statuses[i], tone: tone, onOpenRoute: onOpenRoute),
+                child: _StatusBlock(
+                  status: statuses[i],
+                  tone: tone,
+                  onOpenRoute: onOpenRoute,
+                ),
               ),
             if (holding || showHint)
               Positioned(
@@ -254,7 +284,9 @@ class _ClockFace extends StatelessWidget {
                 child: Center(
                   child: AppStatusCapsule(
                     icon: holding ? AppIcons.settings : AppIcons.hand,
-                    label: holding ? clockTexts.settings.holding : clockTexts.settings.hint,
+                    label: holding
+                        ? clockTexts.settings.holding
+                        : clockTexts.settings.hint,
                     tone: tone,
                   ),
                 ),
@@ -272,7 +304,11 @@ class _ClockFace extends StatelessWidget {
                 left: AppLayout.margin,
                 right: AppLayout.margin,
                 top: ClockLayout.bannerTop + topInset,
-                child: _Banner(alert: banner, tone: tone, onAction: onBannerAction),
+                child: _Banner(
+                  alert: banner,
+                  tone: tone,
+                  onAction: onBannerAction,
+                ),
               ),
           ],
         );
@@ -284,7 +320,11 @@ class _ClockFace extends StatelessWidget {
 /// La foto con su degradado, el fondo liso sin fotos o el negro de noche. Al
 /// acercarse la noche se va fundiendo a negro.
 class _Background extends StatelessWidget {
-  const _Background({required this.photo, required this.phase, required this.scrimOpacity});
+  const _Background({
+    required this.photo,
+    required this.phase,
+    required this.scrimOpacity,
+  });
 
   final CurrentPhoto? photo;
   final NightPhase phase;
@@ -306,12 +346,16 @@ class _Background extends StatelessWidget {
             File(current.filePath),
             key: ValueKey<String>(current.id),
             fit: BoxFit.cover,
-            errorBuilder: (BuildContext context, Object error, StackTrace? stackTrace) =>
-                ColoredBox(color: theme.bgCanvas),
+            errorBuilder:
+                (BuildContext context, Object error, StackTrace? stackTrace) =>
+                    ColoredBox(color: theme.bgCanvas),
           ),
           AppPhotoScrim(opacity: scrimOpacity),
         ],
-        if (phase.darkness > 0) ColoredBox(color: AppNightColors.bg.withValues(alpha: phase.darkness)),
+        if (phase.darkness > 0)
+          ColoredBox(
+            color: AppNightColors.bg.withValues(alpha: phase.darkness),
+          ),
       ],
     );
   }
@@ -374,7 +418,11 @@ class _Progress extends StatelessWidget {
             FractionallySizedBox(
               alignment: Alignment.centerLeft,
               widthFactor: value,
-              child: ColoredBox(color: night ? AppNightColors.textPrimary : theme.actionPrimaryDefault),
+              child: ColoredBox(
+                color: night
+                    ? AppNightColors.textPrimary
+                    : theme.actionPrimaryDefault,
+              ),
             ),
           ],
         ),
@@ -385,7 +433,11 @@ class _Progress extends StatelessWidget {
 
 /// Un bloque de estado; si tiene pantalla propia, se puede tocar.
 class _StatusBlock extends StatelessWidget {
-  const _StatusBlock({required this.status, required this.tone, required this.onOpenRoute});
+  const _StatusBlock({
+    required this.status,
+    required this.tone,
+    required this.onOpenRoute,
+  });
 
   final AmbientStatus status;
   final AppTone tone;
@@ -398,6 +450,7 @@ class _StatusBlock extends StatelessWidget {
       icon: AppIcons.byCodepoint(status.icon.codePoint) ?? AppIcons.info,
       value: status.label,
       label: status.detail ?? '',
+      maxLabelLines: ClockLayout.blockLabelLines,
       tone: tone,
       urgency: switch (status.urgency) {
         AmbientUrgency.normal => AppUrgency.normal,
@@ -422,7 +475,11 @@ class _StatusBlock extends StatelessWidget {
 
 /// El banner que gana, con su primera acción.
 class _Banner extends StatelessWidget {
-  const _Banner({required this.alert, required this.tone, required this.onAction});
+  const _Banner({
+    required this.alert,
+    required this.tone,
+    required this.onAction,
+  });
 
   final AmbientAlert alert;
   final AppTone tone;
@@ -441,10 +498,10 @@ class _Banner extends StatelessWidget {
         AppTone.photo => AppBannerVariant.photo,
         AppTone.night => AppBannerVariant.night,
         AppTone.surface => switch (alert.urgency) {
-            AmbientUrgency.normal => AppBannerVariant.info,
-            AmbientUrgency.warning => AppBannerVariant.warning,
-            AmbientUrgency.urgent => AppBannerVariant.critical,
-          },
+          AmbientUrgency.normal => AppBannerVariant.info,
+          AmbientUrgency.warning => AppBannerVariant.warning,
+          AmbientUrgency.urgent => AppBannerVariant.critical,
+        },
       },
     );
   }
