@@ -24,7 +24,8 @@
       "endHours": "Horas de fin",
       "endMinutes": "Minutos de fin",
       "note": "La pantalla se funde a negro y ámbar en los 30 min anteriores y vuelve en 15 min al amanecer.",
-      "sameTime": "La noche no puede empezar y terminar a la misma hora."
+      "sameTime": "La noche no puede empezar y terminar a la misma hora.",
+      "summary": "De {start} a {end}"
     }
   }
 }

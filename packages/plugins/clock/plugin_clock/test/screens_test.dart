@@ -12,6 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
 import 'package:plugin_clock/plugin_clock.dart';
+import 'package:settings_contract/settings_contract.dart';
+import 'package:settings_contract/testing.dart';
 import 'package:plugin_clock/src/presentation/clock/clock_cubit.dart';
 
 import 'helpers/harness.dart';
@@ -41,6 +43,19 @@ void main() {
   late Harness harness;
 
   tearDown(() => harness.dispose());
+
+  settingsSummaryQueryContract(
+    'ClockPlugin',
+    create: () async {
+      harness = Harness();
+      await harness.start();
+      return harness.plugin;
+    },
+    change: (SettingsSummaryQuery query) async {
+      await harness.repository.save(NightSchedule(start: LocalTime(23, 0), end: LocalTime(7, 0)));
+      await pumpEventQueue();
+    },
+  );
 
   group('reloj (02.x)', () {
     testWidgets('de día con foto: fecha, hora, bloques y degradado (02.1)', (WidgetTester tester) async {
@@ -112,6 +127,31 @@ void main() {
       expect(clockTime(tester).tone, AppTone.photo);
       final ColoredBox veil = tester.widgetList<ColoredBox>(find.byType(ColoredBox)).last;
       expect(veil.color.a, closeTo(0.5, 0.01));
+    });
+
+    group('sin fotos, el fundido pasa el texto a claro cuando se lee mejor', () {
+      Future<void> showAt(WidgetTester tester, int hour, int minute) async {
+        harness = Harness(now: local(hour, minute));
+        await harness.start(withPhotos: false);
+        await harness.pump(tester, ClockRoutes.base);
+      }
+
+      testWidgets('al empezar el atardecer, aún oscuro sobre claro', (WidgetTester tester) async {
+        await showAt(tester, 22, 5);
+        expect(clockTime(tester).tone, AppTone.surface);
+      });
+
+      testWidgets('al final del atardecer, claro sobre casi negro', (WidgetTester tester) async {
+        await showAt(tester, 22, 25);
+        expect(clockTime(tester).tone, AppTone.photo);
+      });
+
+      testWidgets('al empezar el amanecer, claro; al final, oscuro', (WidgetTester tester) async {
+        await showAt(tester, 6, 47);
+        expect(clockTime(tester).tone, AppTone.photo);
+        await showAt(tester, 6, 58);
+        expect(clockTime(tester).tone, AppTone.surface);
+      });
     });
 
     testWidgets('el banner que gana, con su acción (02.6)', (WidgetTester tester) async {
@@ -378,6 +418,19 @@ void main() {
   });
 
   group('ClockPlugin', () {
+    test('resume en Ajustes el horario de noche y lo sigue', () async {
+      harness = Harness();
+      await harness.repository.save(NightSchedule(start: LocalTime(22, 30), end: LocalTime(6, 45)));
+      await harness.start();
+
+      expect(harness.locator.get<SettingsSummaryQuery>(instanceName: ClockRoutes.nightSchedule), same(harness.plugin));
+      expect(await harness.plugin.watchSettingsSummary().first, const SettingsSummary('De 22:30 a 6:45'));
+
+      await harness.repository.save(NightSchedule(start: LocalTime(23, 0), end: LocalTime(7, 5)));
+      await pumpEventQueue();
+      expect((await harness.plugin.watchSettingsSummary().first).text, 'De 23:00 a 7:05');
+    });
+
     test('identidad y ruta de entrada', () async {
       harness = Harness();
       await harness.start();
@@ -386,7 +439,7 @@ void main() {
       expect(harness.plugin.nameKey, 'clock.name');
       expect(harness.plugin.descriptionKey, 'clock.description');
       expect(harness.plugin.icon, AppIcons.sun.iconData);
-      expect(harness.plugin.version, '0.1.4');
+      expect(harness.plugin.version, '0.1.5');
       expect(harness.plugin.entryRoute, ClockRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(2));

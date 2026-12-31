@@ -7,9 +7,11 @@ import 'package:clock_contract/testing.dart';
 import 'package:clock_domain/clock_domain.dart';
 import 'package:clock_domain/testing.dart';
 import 'package:core_utils/core_utils.dart';
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_clock/src/domain/night_mode_service.dart';
 import 'package:plugin_clock/src/domain/night_schedule_use_cases.dart';
+import 'package:plugin_clock/src/presentation/clock/clock_tone.dart';
 import 'package:plugin_clock/src/presentation/clock/photo_luminance.dart';
 import 'package:plugin_clock/src/presentation/clock_routes.dart';
 import 'package:plugin_clock/src/presentation/common/clock_ambient.dart';
@@ -100,6 +102,52 @@ void main() {
       expect(await save(start: LocalTime(5, 0), end: LocalTime(5, 0)), isFalse);
       expect((await repository.get()).start, LocalTime(23, 0));
       await repository.close();
+    });
+  });
+
+  group('ClockTone', () {
+    NightPhase dusk(double darkness) => NightPhase(stage: NightStage.dusk, darkness: darkness);
+
+    test('de noche, noche; con foto, foto; de día sin foto, el tema', () {
+      expect(ClockTone.of(phase: NightPhase.night, hasPhoto: true, theme: AppThemeColors.light), AppTone.night);
+      expect(ClockTone.of(phase: dusk(0.1), hasPhoto: true, theme: AppThemeColors.light), AppTone.photo);
+      expect(ClockTone.of(phase: NightPhase.day, hasPhoto: false, theme: AppThemeColors.light), AppTone.surface);
+    });
+
+    test('sin foto en claro, pasa a texto claro una sola vez al oscurecer', () {
+      final List<AppTone> tones = <AppTone>[
+        for (int step = 1; step < 100; step++)
+          ClockTone.of(phase: dusk(step / 100), hasPhoto: false, theme: AppThemeColors.light),
+      ];
+      final int firstLight = tones.indexOf(AppTone.photo);
+      expect(firstLight, greaterThan(0));
+      expect(tones.sublist(firstLight), everyElement(AppTone.photo));
+    });
+
+    test('sin foto en claro, la fecha y los bloques no se quedan oscuros sobre gris', () {
+      final AppThemeColors theme = AppThemeColors.light;
+      for (int step = 1; step < 100; step++) {
+        final ui.Color background = ClockTone.backgroundAt(step / 100, theme);
+        final double secondary = ClockTone.contrast(theme.textSecondary, background);
+        final double light = ClockTone.contrast(theme.textOnPhoto, background);
+        final AppTone tone = ClockTone.of(phase: dusk(step / 100), hasPhoto: false, theme: theme);
+        if (secondary < ClockTone.readable && light > secondary) {
+          expect(tone, AppTone.photo, reason: 'oscuridad ${step / 100}');
+        }
+      }
+      expect(ClockTone.of(phase: dusk(0.45), hasPhoto: false, theme: theme), AppTone.photo);
+    });
+
+    test('sin foto en oscuro, el texto del tema ya es claro y no cambia', () {
+      for (int step = 1; step < 100; step++) {
+        expect(ClockTone.of(phase: dusk(step / 100), hasPhoto: false, theme: AppThemeColors.dark), AppTone.surface);
+      }
+    });
+
+    test('el contraste es simétrico y va de 1 a 21', () {
+      expect(ClockTone.contrast(const ui.Color(0xFF000000), const ui.Color(0xFFFFFFFF)), closeTo(21, 0.01));
+      expect(ClockTone.contrast(const ui.Color(0xFFFFFFFF), const ui.Color(0xFF000000)), closeTo(21, 0.01));
+      expect(ClockTone.contrast(const ui.Color(0xFF808080), const ui.Color(0xFF808080)), 1);
     });
   });
 
