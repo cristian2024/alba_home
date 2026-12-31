@@ -289,7 +289,7 @@ void main() {
       expect(find.text('Trabajo'), findsOneWidget);
       expect(find.text('23:30'), findsOneWidget);
       expect(find.text('Posponer 10 min'), findsOneWidget);
-      expect(find.text('Toca en cualquier sitio para posponer · quedan 3'), findsOneWidget);
+      expect(find.text('Se puede posponer 3 veces más'), findsOneWidget);
     });
 
     testWidgets('posponer cierra la pantalla y la alarma queda pospuesta', (WidgetTester tester) async {
@@ -304,15 +304,36 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('tocar en cualquier sitio también pospone', (WidgetTester tester) async {
+    testWidgets('tocar la hora o fuera de los botones no hace nada', (WidgetTester tester) async {
       await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay)]);
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing);
 
+      await tester.tap(find.text('23:30'), warnIfMissed: false);
       await tester.tapAt(const Offset(40, 200));
       await tester.pumpAndSettle();
 
+      expect((await harness.repository.getSession())!.isSnoozed, isFalse);
+      expect(find.text('Mantén para apagar'), findsOneWidget);
+    });
+
+    testWidgets('al posponer, la pantalla no se vacía mientras se cierra', (WidgetTester tester) async {
+      await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo', repeat: Weekday.everyDay)]);
+      await ring(tester);
+      final GoRouter router = await harness.pump(tester, '/');
+      unawaited(router.push(AlarmRoutes.ringing));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Posponer 10 min'));
+      for (int i = 0; i < 5; i++) {
+        await tester.pump();
+      }
+      await tester.pump(const Duration(milliseconds: 50));
+
       expect((await harness.repository.getSession())!.isSnoozed, isTrue);
+      expect(find.text('23:30'), findsOneWidget, reason: 'se cierra con la hora puesta, no en blanco');
+      await tester.pumpAndSettle();
+      expect(find.text('inicio'), findsOneWidget);
     });
 
     testWidgets('mantener 1 s apaga; soltar antes no', (WidgetTester tester) async {
@@ -327,7 +348,7 @@ void main() {
       expect(find.text('Sigue pulsando…'), findsOneWidget);
       bool hintVisible() => tester
           .widget<Visibility>(
-            find.ancestor(of: find.textContaining('Toca en cualquier sitio'), matching: find.byType(Visibility)),
+            find.ancestor(of: find.textContaining('Se puede posponer'), matching: find.byType(Visibility)),
           )
           .visible;
       expect(hintVisible(), isFalse, reason: 'la pista deja sitio a la barra (03.5b)');
@@ -362,16 +383,13 @@ void main() {
       expect(await harness.repository.getSession(), isNull);
     });
 
-    testWidgets('sin posposiciones: sin botón de posponer y el toque no hace nada', (WidgetTester tester) async {
+    testWidgets('sin posposiciones: sin botón de posponer', (WidgetTester tester) async {
       await harness.start(alarms: <Alarm>[alarm('work', 23, 30, label: 'Trabajo').copyWith(maxSnoozes: 0)]);
       await ring(tester);
       await harness.pump(tester, AlarmRoutes.ringing);
 
       expect(find.text('Posponer 10 min'), findsNothing);
       expect(find.text('ya no se puede posponer'), findsOneWidget);
-      await tester.tapAt(const Offset(40, 200));
-      await tester.pumpAndSettle();
-      expect((await harness.repository.getSession())!.isSnoozed, isFalse);
     });
 
     testWidgets('de noche va en negro y ámbar (03.5n)', (WidgetTester tester) async {
@@ -432,7 +450,7 @@ void main() {
       expect(harness.plugin.nameKey, 'alarm.name');
       expect(harness.plugin.descriptionKey, 'alarm.description');
       expect(harness.plugin.icon, AppIcons.alarm.iconData);
-      expect(harness.plugin.version, '0.2.0');
+      expect(harness.plugin.version, '0.2.1');
       expect(harness.plugin.entryRoute, AlarmRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(5));

@@ -102,10 +102,9 @@
       "holdToDismiss": "Hold to turn off",
       "holding": "Keep holding…",
       "snooze": "Snooze {minutes} min",
-      "tapAnywhere": "Tap anywhere to snooze",
       "snoozesLeft": {
-        "one": "{n} left",
-        "other": "{n} left"
+        "one": "Can be snoozed {n} more time",
+        "other": "Can be snoozed {n} more times"
       },
       "noSnoozesLeft": "no more snoozes",
       "dismissSemantic": "Turn off the {label} alarm. Press and hold.",

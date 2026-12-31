@@ -10,8 +10,9 @@ import 'hold_to_dismiss_button.dart';
 import 'ringing_cubit.dart';
 
 /// La alarma sonando (03.5): nombre, la hora en grande, «Mantén para apagar»
-/// y «Posponer». Tocar en cualquier otro sitio pospone. De noche (03.5n) va
-/// en negro y ámbar, según el [AppToneScope] que pone la app.
+/// y «Posponer». Solo responden los botones: medio dormido es fácil rozar la
+/// pantalla. De noche (03.5n) va en negro y ámbar, según el [AppToneScope] que
+/// pone la app.
 class AlarmRingingScreen extends StatelessWidget {
   const AlarmRingingScreen({super.key, required this.onFinished});
 
@@ -25,6 +26,10 @@ class AlarmRingingScreen extends StatelessWidget {
       listenWhen: (RingingState previous, RingingState current) =>
           current.loaded && (current.ringing == null || current.ringing!.session.isSnoozed),
       listener: (BuildContext context, RingingState state) => onFinished(),
+      // Al acabar, se queda como estaba: si se vaciara, lo que se ve cerrarse
+      // sería una pantalla en blanco.
+      buildWhen: (RingingState previous, RingingState current) =>
+          current.ringing != null && !current.ringing!.session.isSnoozed,
       builder: (BuildContext context, RingingState state) {
         final RingingAlarm? ringing = state.ringing;
         final AppThemeColors theme = AppThemeColors.of(context);
@@ -68,63 +73,59 @@ class _RingingBodyState extends State<_RingingBody> {
     final String label = AlarmFormat.label(alarm);
     final Color secondaryText = night ? AppNightColors.textSecondary : theme.textSecondary;
     final String hint = canSnooze
-        ? '${ringingStrings.tapAnywhere} · ${ringingStrings.snoozesLeft(n: session.snoozesLeft(alarm))}'
+        ? ringingStrings.snoozesLeft(n: session.snoozesLeft(alarm))
         : ringingStrings.noSnoozesLeft;
-    return GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: canSnooze ? cubit.snooze : null,
-      child: SafeArea(
-        child: Column(
-          children: <Widget>[
-            const SizedBox(height: 22),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              spacing: AppSpacing.s300,
-              children: <Widget>[
-                AppIcon(AppIcons.bellRing, size: 28, color: night ? AppNightColors.textPrimary : theme.textBrand),
-                Text(label, style: AppTypography.subtitle.copyWith(color: secondaryText)),
-              ],
+    return SafeArea(
+      child: Column(
+        children: <Widget>[
+          const SizedBox(height: 22),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            spacing: AppSpacing.s300,
+            children: <Widget>[
+              AppIcon(AppIcons.bellRing, size: 28, color: night ? AppNightColors.textPrimary : theme.textBrand),
+              Text(label, style: AppTypography.subtitle.copyWith(color: secondaryText)),
+            ],
+          ),
+          Expanded(
+            child: Center(
+              child: AppClockTime(AlarmFormat.paddedOf(alarm.time), tone: night ? AppTone.night : AppTone.surface),
             ),
-            Expanded(
-              child: Center(
-                child: AppClockTime(AlarmFormat.paddedOf(alarm.time), tone: night ? AppTone.night : AppTone.surface),
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: AppSpacing.s600,
+            children: <Widget>[
+              HoldToDismissButton(
+                label: ringingStrings.holdToDismiss,
+                holdingLabel: ringingStrings.holding,
+                semanticLabel: ringingStrings.dismissSemantic(label: label),
+                variant: night ? AppButtonVariant.night : AppButtonVariant.secondary,
+                onDismiss: cubit.dismiss,
+                onHoldingChanged: (bool holding) => setState(() => _holding = holding),
               ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              spacing: AppSpacing.s600,
-              children: <Widget>[
-                HoldToDismissButton(
-                  label: ringingStrings.holdToDismiss,
-                  holdingLabel: ringingStrings.holding,
-                  semanticLabel: ringingStrings.dismissSemantic(label: label),
-                  variant: night ? AppButtonVariant.night : AppButtonVariant.secondary,
-                  onDismiss: cubit.dismiss,
-                  onHoldingChanged: (bool holding) => setState(() => _holding = holding),
+              if (canSnooze)
+                AppButton(
+                  label: ringingStrings.snooze(minutes: minutes),
+                  icon: AppIcons.timer,
+                  variant: night ? AppButtonVariant.nightPrimary : AppButtonVariant.primary,
+                  semanticLabel: ringingStrings.snoozeSemantic(minutes: minutes),
+                  onPressed: cubit.snooze,
                 ),
-                if (canSnooze)
-                  AppButton(
-                    label: ringingStrings.snooze(minutes: minutes),
-                    icon: AppIcons.timer,
-                    variant: night ? AppButtonVariant.nightPrimary : AppButtonVariant.primary,
-                    semanticLabel: ringingStrings.snoozeSemantic(minutes: minutes),
-                    onPressed: cubit.snooze,
-                  ),
-              ],
+            ],
+          ),
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.s400),
+            child: Visibility(
+              visible: !_holding,
+              maintainSize: true,
+              maintainAnimation: true,
+              maintainState: true,
+              child: Text(hint, style: AppTypography.label.copyWith(color: secondaryText)),
             ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: AppSpacing.s400),
-              child: Visibility(
-                visible: !_holding,
-                maintainSize: true,
-                maintainAnimation: true,
-                maintainState: true,
-                child: Text(hint, style: AppTypography.label.copyWith(color: secondaryText)),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

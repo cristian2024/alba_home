@@ -59,7 +59,7 @@ dependencies:
   photo_frame_shared_preferences: ^0.1.0
   photo_source_local_folder: ^0.1.0
   kitchen_timer_isar: ^0.1.0
-  plugin_alarm: ^0.2.0
+  plugin_alarm: ^0.2.1
   plugin_ambient_sounds: ^0.1.0
   plugin_appliance_mode: ^0.1.0
   plugin_battery_guard: ^0.1.3

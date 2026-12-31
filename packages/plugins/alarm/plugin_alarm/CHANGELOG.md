@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1 - 2026-12-30
+
+### Cambiado
+
+- Con la alarma sonando solo responden «Mantén para apagar» y «Posponer». Antes, tocar la hora o cualquier otro sitio la posponía (así estaba en Penpot) y parecía que se había apagado. La pista de abajo dice cuántas veces se puede posponer.
+
+### Corregido
+
+- Posponer apagaba la alarma si había otra activa con una hora más temprana: al reprogramar esa otra, `alarm` repite lo que suena, y se tomaba por un timbrazo nuevo que borraba la posposición. No volvía a sonar.
+- Al posponerla o apagarla, la pantalla se vaciaba de golpe y se veía cerrarse una pantalla en blanco. Ahora conserva su contenido hasta cerrarse, también la de la alarma pospuesta.
+
 ## 0.2.0 - 2026-12-21
 
 ### Añadido

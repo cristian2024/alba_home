@@ -38,7 +38,7 @@ La notificación lleva el botón «Apagar». Si la alarma deja de sonar sin pasa
 | :--- | :--- | :--- |
 | `/alarm` | 03.1, 03.2 y 03.7 | Lista |
 | `/alarm/new` y `/alarm/:id/edit` | 03.3, 03.3b y 03.4 | Edición, con descartar cambios y días |
-| `/alarm/ringing` | 03.5, 03.5b y 03.5n | Alarma sonando |
+| `/alarm/ringing` | 03.5, 03.5b y 03.5n | Alarma sonando. Solo responden sus dos botones; en Penpot, tocar en cualquier sitio posponía |
 | `/alarm/snoozed` | 03.6b | Alarma pospuesta |
 
 Los diálogos de nombre, sonido y posposición no tienen diseño en Penpot. Están hechos con componentes de `design_system`.
