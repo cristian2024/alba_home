@@ -1,4 +1,4 @@
-package com.example.alba
+package com.uranodev.alba
 
 import android.content.Intent
 import io.flutter.embedding.android.FlutterActivity

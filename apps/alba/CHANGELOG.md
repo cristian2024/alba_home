@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.10.0+10 - 2026-12-08
+
+### Añadido
+
+- Tras un minuto sin tocar la pantalla se vuelve al reloj (`IdleReturn`), salvo con un aviso a pantalla completa delante.
+- Ajustes completo: la guía de Huawei (`HuaweiGuidePlugin`), Horario de noche, Avisos de batería e Idioma (`LanguagePlugin`) junto a Alarmas y Fotos, con el resumen de cada sección bajo su título.
+- Adaptadores `LanguageSharedPreferences`, `HuaweiGuideSharedPreferences` y `HuaweiGuideAndroidModule`.
+- Firma de release desde `android/key.properties`.
+
+### Cambiado
+
+- El identificador pasa de `com.example.alba` a `com.uranodev.alba`, el definitivo. Instalarla así crea otra app: la de `com.example.alba` se desinstala a mano.
+- El idioma elegido en Ajustes manda sobre el del sistema.
+- `plugin_kitchen_timer` ^0.2.0: «Ver todos» los tiempos guardados y «Detener» en la notificación.
+- `plugin_alarm` ^0.2.0, `alarm_scheduler_alarm` ^0.2.0 y `core_alarm_scheduler` ^0.2.0: «Apagar» en la notificación de la alarma, para pararla aunque otra app esté delante.
+
+### Corregido
+
+- Con Alba en segundo plano, la alarma podía sonar sin botón para apagarla: el botón de inicio (y el gesto atrás) quitaba su pantalla y `AmbientAlertNavigator` no la volvía a abrir. Ahora un aviso a pantalla completa vuelve delante mientras siga activo.
+
 ## 0.9.0+9 - 2026-12-08
 
 ### Añadido

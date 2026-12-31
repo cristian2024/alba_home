@@ -1,7 +1,7 @@
 name: alba
 description: Reloj de mesa de noche y cocina. Punto de composición de Alba, que ensambla los plugins y elige los adaptadores.
 publish_to: none
-version: 0.9.0+9
+version: 0.10.0+10
 
 environment:
   sdk: ^3.11.0
@@ -53,16 +53,21 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: ">=14.0.0 <17.0.0"
+  huawei_guide_android: ^0.1.0
+  huawei_guide_shared_preferences: ^0.1.0
+  language_shared_preferences: ^0.1.0
   photo_frame_shared_preferences: ^0.1.0
   photo_source_local_folder: ^0.1.0
   kitchen_timer_isar: ^0.1.0
   plugin_alarm: ^0.2.0
   plugin_ambient_sounds: ^0.1.0
   plugin_appliance_mode: ^0.1.0
-  plugin_battery_guard: ^0.1.2
-  plugin_clock: ^0.1.4
+  plugin_battery_guard: ^0.1.3
+  plugin_clock: ^0.1.5
+  plugin_huawei_guide: ^0.1.0
   plugin_kitchen_timer: ^0.2.0
-  plugin_photo_frame: ^0.1.0
+  plugin_language: ^0.1.0
+  plugin_photo_frame: ^0.1.1
   plugin_settings: ^0.2.0
   storage_isar:
     git:
@@ -88,6 +93,9 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   flutter_test:
     sdk: flutter
+  huawei_guide_domain: ^0.1.0
+  language_domain: ^0.1.0
+  settings_contract: ^0.1.0
 
 flutter:
   uses-material-design: true
