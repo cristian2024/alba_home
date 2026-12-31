@@ -68,7 +68,7 @@ Decisiones mantenidas a sabiendas: el texto secundario de noche (3,6:1) y el roj
 ## 7. Cómo se trabaja con Penpot (por si hay que volver a tocarlo)
 
 - Arrancar el servidor MCP local con `design_system/tools/penpot-mcp/start.sh`. El usuario conecta el plugin con ⌘⌥P → Penpot MCP Plugin → Connect to MCP server.
-- Comprobar siempre con `node call.mjs execute_code @ping.js` que el archivo es «New File 3».
+- Comprobar siempre con `node call.mjs execute_code @ping.js` que el archivo es «Alba» (antes «New File 3»).
 - Los textos no cambian de color con el tema: cambiar de tema exige reconstruir los componentes y todas las páginas.
 - **Proceso acordado con el usuario:**
   1. Reconstruir solo lo afectado.

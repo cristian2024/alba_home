@@ -68,6 +68,13 @@ Pasos:
 - Componentes: `Timer/Card/*` pasa a 264 de ancho (tres caben con márgenes de 32); `Timer/Card/Finished` se para con ✓ (sin «x»); nuevo `Clock/Time/Large` (`clock.large`, 160).
 - 05.1 vacía con tiempos guardados; 05.2 tres tarjetas; 05.2b un temporizador con cifra de 160; 05.3 ruedas min/seg con unidades encima y tiempos guardados repartidos por ancho; 05.4 nombre con teclado del sistema (bloque de referencia); 05.5 `Alert/FullScreen/Default`; 05.6 dos terminados con «Parar los dos».
 
+### «Ver todos» (2026-12-31, claro y oscuro; aprobado)
+
+- Nuevos: componente `Saved/Chip/More` (borde y texto ámbar con flecha, sin lavado) y pantallas `05.1b`, `05.3b` y `05.7` «Tiempos guardados». Se añadieron sin rehacer las demás fichas: `comp-controls.js more` y las secciones `s1b`, `s3b` y `s7` de `screens-cocina.js`.
+- Crítica de Impeccable: 32/40, sin P0 ni P1. Corregido: cabecera de 05.7 a la altura de las demás de Cocina y «Nota · accesibilidad» con el caso nuevo. Auditoría final: 13/16.
+- Exportado solo lo nuevo (las tres pantallas, la hoja de Cocina, la ficha en la de componentes y `spec.json`). Además se rehízo `oscuro/05_1`, que se había exportado sin la frase de la pista.
+- El archivo de Penpot ya se llama **«Alba»** (antes «New File 3»).
+
 ## 06 Fotos
 
 - Crítica: `.impeccable/critique/2026-11-20T01-23-50Z__design-penpot-out-png-test-06-png.md` (30/40, 1 P1). Corregido todo.
@@ -101,7 +108,7 @@ Pasos:
 
 ## Archivo de Penpot
 
-- Proyecto **Alba**, archivo **«New File 3»** (pendiente de renombrar a mano). No tocar «New File 1» (home_tasks).
+- Proyecto **Alba**, archivo **«Alba»** (antes «New File 3»). No tocar «New File 1» (home_tasks).
 - Queda en tema **Light**. 139 componentes. Las páginas 00, 01 y 02 tienen todos los rellenos y bordes enlazados a tokens (`audit.js` da 0); la excepción documentada son los degradados.
 
 ## Auditoría con Impeccable (adelantada a petición del usuario)
@@ -135,6 +142,8 @@ Pasos:
 - Fotos de ejemplo sintéticas: `photos/gen-photos.py` y `upload-photos.mjs` (referencias en `out/photos.json`).
 
 ## Reglas aprendidas
+
+- **Exportar solo lo que cambió.** Si solo se añaden pantallas o componentes que ninguna otra pantalla usa todavía, no hace falta `out/_final.sh`: `ONLY=05.7 node export-all.mjs claro 05`; `./export-dark-only.sh ../referencia_penpot/oscuro s7` (copias temporales en oscuro, solo 05 Cocina; las borra y vuelve a Light) y `ONLY=05 KEYS=05.7 COMPS=Saved/Chip/More node export-spec.mjs`, que fusiona. Comprobado: `05.3` en oscuro sale idéntica a la de la pasada completa. La completa queda para cuando se rehace un componente en uso o cambian los tokens.
 
 - **Auditar antes de exportar todo:** tras un cambio, reconstruir en el tema actual solo lo afectado, exportar esas pantallas (`node export-all.mjs claro 05`), auditar y retrabajar. `out/_final.sh` se lanza una sola vez, con el visto bueno.
 

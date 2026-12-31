@@ -6,7 +6,7 @@ Alba convierte un Huawei Mate 20 Lite en un aparato de mesa de noche y de cocina
 
 ## 1. Archivo
 
-- Penpot, proyecto **Alba**, archivo **«New File 3»** (copiar el enlace desde Penpot al renombrarlo). La API no permite renombrarlo: hay que llamarlo «Alba» a mano.
+- Penpot, proyecto **Alba**, archivo **«Alba»** (antes «New File 3»).
 - No confundir con «New File 1», que es el archivo de home_tasks.
 - El archivo queda en el tema **Light**. Para ver el oscuro hay que activar el tema Dark **y** reconstruir (ver §5): los textos guardan el color con el que se dibujaron.
 - 146 componentes, todos los colores, bordes y textos enlazados a tokens (la auditoría `audit.js` da 0 valores sueltos en todas las páginas). La única excepción son las paradas del degradado del reloj: Penpot no enlaza paradas a tokens; sus valores son copia de `alpha.scrim-0` y `alpha.scrim-72`.
@@ -18,7 +18,7 @@ Alba convierte un Huawei Mate 20 Lite en un aparato de mesa de noche y de cocina
 - **02 Reloj** (12 pantallas): `02.1` Reloj · día con foto; `02.2` Reloj · día sin fotos; `02.4a` Reloj · transición 1 de 3 · 22:00; `02.4b` Reloj · transición 2 de 3 · 22:15; `02.5` Reloj · con temporizador; `02.6` Reloj · con aviso de batería; `02.7` Reloj · pulsación larga; `02.8` Reloj · prueba con foto clara; `02.9` Reloj · pista tras un toque corto; `02.3` Reloj · noche · transición 3 de 3; `02.5n` Reloj · temporizador · noche; `02.6n` Reloj · aviso de batería · noche.
 - **03 Alarma** (16 pantallas): `03.1` Alarma · lista; `03.2` Alarma · lista vacía; `03.3` Alarma · editar; `03.3b` Alarma · descartar cambios; `03.4` Alarma · repetir; `03.5` Alarma · sonando; `03.5n` Alarma · sonando · noche; `03.5b` Alarma · manteniendo apagar; `03.5bn` Alarma · manteniendo apagar · noche; `03.6` Alarma · pospuesta; `03.6n` Alarma · pospuesta · noche; `03.6b` Alarma · pospuesta, tras tocar el bloque; `03.6bn` Alarma · pospuesta, tras tocar el bloque · noche; `03.7` Alarma · sin permiso de alarma exacta; `03.8` Reloj · alarma sin permiso; `03.8n` Reloj · alarma sin permiso · noche.
 - **04 Sonidos** (6 pantallas): `04.1` Sonidos · selector; `04.2` Sonidos · reproduciendo; `04.2n` Sonidos · reproduciendo · noche; `04.3` Sonidos · apagado automático; `04.5` Sonidos · no se puede reproducir; `04.4n` Sonidos · vista de noche.
-- **05 Cocina** (7 pantallas): `05.1` Cocina · sin temporizadores; `05.2` Cocina · varios en marcha; `05.2b` Cocina · un temporizador; `05.3` Cocina · nuevo temporizador; `05.4` Cocina · nombre del temporizador; `05.5` Cocina · terminado sonando; `05.6` Cocina · dos terminados.
+- **05 Cocina** (10 pantallas): `05.1` Cocina · sin temporizadores; `05.1b` Cocina · más tiempos de los que caben; `05.2` Cocina · varios en marcha; `05.2b` Cocina · un temporizador; `05.3` Cocina · nuevo temporizador; `05.3b` Cocina · nuevo temporizador con más tiempos; `05.4` Cocina · nombre del temporizador; `05.5` Cocina · terminado sonando; `05.6` Cocina · dos terminados; `05.7` Cocina · tiempos guardados.
 - **06 Fotos** (3 pantallas): `06.1` Fotos · carpeta vacía; `06.2` Fotos · presentación; `06.3` Fotos · sin permiso.
 - **07 Batería** (7 pantallas): `07.1` Batería · carga alta; `07.2` Batería · carga baja; `07.3` Batería · nivel crítico; `07.3n` Batería · nivel crítico · noche; `07.4` Batería · temperatura alta; `07.5` Batería · no llega a la alarma; `07.5n` Batería · no llega a la alarma · noche.
 - **08 Ajustes** (5 pantallas): `08.1` Ajustes · índice; `08.2` Ajustes · horario de noche; `08.3` Ajustes · avisos de batería; `08.4` Ajustes · idioma; `08.5` Ajustes · guía de Huawei.
@@ -75,7 +75,6 @@ Cada pantalla de 02–08 existe en claro y en oscuro; las de noche (fondo `night
 - **Guía de Huawei (08.5):** los nombres de menú de EMUI («Inicio de aplicaciones», gestión manual) están sin comprobar en el teléfono; el estado es «Sin comprobar» en el propio diseño.
 - **Herramienta:** «✓» no está en la tabla de anchos de `font.json`; en 05.6 el resumen se ensancha 24 px a mano.
 - **Herramienta:** el plugin corta a los 30 s; algunos «fallo» al reconstruir son solo tiempos de espera. `verify-pages.mjs` cuenta pantallas para distinguirlo.
-- El archivo sigue llamándose «New File 3».
 
 ## 5. Cómo volver a conectar y reconstruir
 
