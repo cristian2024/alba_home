@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:core_contracts/core_contracts.dart';
+import 'package:core_di/core_di.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
+import 'package:settings_contract/settings_contract.dart';
 
 import 'i18n/strings.g.dart' as i18n;
 import 'presentation/settings_routes.dart';
@@ -15,11 +17,17 @@ import 'settings_link.dart';
 /// ([links]) con la ruta de la pantalla de cada una; el reloj lo abre al
 /// mantener la hora.
 ///
-/// Las filas aún no llevan el resumen de su sección («2 activas · próxima a
-/// las 6:30»): necesita que cada plugin lo publique.
+/// Bajo el título, cada fila lleva el resumen de su sección («2 activas ·
+/// próxima a las 6:30») si el plugin dueño registró en [locator] una
+/// `SettingsSummaryQuery` con el nombre de la ruta de la fila.
 class SettingsPlugin extends HomePlugin implements HomePluginEntryRoute {
-  SettingsPlugin({required this.links, LocalizationCoordinator? localization, this.exitRoute = '/'})
-      : _localization = localization ?? LocalizationCoordinator.instance;
+  SettingsPlugin({
+    required this.links,
+    ServiceLocator? locator,
+    LocalizationCoordinator? localization,
+    this.exitRoute = '/',
+  })  : _locator = locator,
+        _localization = localization ?? LocalizationCoordinator.instance;
 
   static const String pluginId = 'settings';
 
@@ -27,6 +35,7 @@ class SettingsPlugin extends HomePlugin implements HomePluginEntryRoute {
 
   /// Adónde se sale al cerrar si no hay pantalla a la que volver.
   final String exitRoute;
+  final ServiceLocator? _locator;
   final LocalizationCoordinator _localization;
 
   @override
@@ -42,7 +51,7 @@ class SettingsPlugin extends HomePlugin implements HomePluginEntryRoute {
   IconData get icon => AppIcons.settings.iconData;
 
   @override
-  String get version => '0.1.0';
+  String get version => '0.2.0';
 
   @override
   String get entryRoute => SettingsRoutes.base;
@@ -77,11 +86,20 @@ class SettingsPlugin extends HomePlugin implements HomePluginEntryRoute {
           path: SettingsRoutes.base,
           builder: (BuildContext context, GoRouterState state) => SettingsScreen(
             links: links,
+            summaryFor: _summaryFor,
             onOpen: (String route) => unawaited(context.push(route)),
             onClose: () => context.canPop() ? context.pop() : context.go(exitRoute),
           ),
         ),
       ];
+
+  /// El resumen de la sección de [route], si su plugin lo publica.
+  SettingsSummaryQuery? _summaryFor(String route) {
+    final ServiceLocator? locator = _locator;
+    return locator != null && locator.isRegistered<SettingsSummaryQuery>(instanceName: route)
+        ? locator.get<SettingsSummaryQuery>(instanceName: route)
+        : null;
+  }
 
   @override
   Future<void> dispose() async {}

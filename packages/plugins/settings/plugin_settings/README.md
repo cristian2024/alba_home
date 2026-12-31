@@ -7,12 +7,13 @@ Plugin de los ajustes de Alba: el índice de 08.1, al que se llega manteniendo l
 - **Ajustes** (`/settings`): cerrar, el título y una fila por sección en dos columnas, en el orden de Penpot (de arriba abajo por la izquierda y después por la derecha). Cada fila abre encima la pantalla de su sección.
 - Las secciones (`SettingsSection`) son las seis de Penpot: Huawei, alarmas, horario de noche, batería, fotos e idioma. La app elige cuáles enlaza con `SettingsLink` y la ruta de cada una, porque esas pantallas son de otros plugins y este no los conoce.
 
-Por ahora la app enlaza alarmas y fotos. El resto de secciones y el resumen bajo cada título («2 activas · próxima a las 6:30») llegan en la fase 5; el resumen necesita que cada plugin lo publique.
+- **Resumen** bajo cada título («2 activas · próxima a las 6:30»): lo publica el plugin dueño de la sección como `SettingsSummaryQuery` (`settings_contract`), registrada en el `ServiceLocator` con el nombre de la ruta de su pantalla. Si el resumen pide atención («Pendiente · recomendado»), la fila va en ocre. Sin `locator`, o si la sección no publica resumen, la fila lleva solo el título.
 
 ## Uso
 
 ```dart
 final SettingsPlugin settings = SettingsPlugin(
+  locator: locator,
   links: const <SettingsLink>[
     SettingsLink(section: SettingsSection.alarms, route: AlarmRoutes.base),
     SettingsLink(section: SettingsSection.photos, route: PhotoFrameRoutes.base),

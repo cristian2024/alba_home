@@ -1,6 +1,6 @@
 name: plugin_settings
-description: Plugin de los ajustes de Alba. El índice de 08.1, con una fila por sección que la app enlaza a la pantalla de su plugin (por ahora, alarmas y fotos).
-version: 0.1.0
+description: Plugin de los ajustes de Alba. El índice de 08.1, con una fila por sección que la app enlaza a la pantalla de su plugin y el resumen que publica cada plugin.
+version: 0.2.0
 publish_to: none
 
 environment:
@@ -32,6 +32,7 @@ dependencies:
   flutter:
     sdk: flutter
   go_router: ">=14.0.0 <17.0.0"
+  settings_contract: ^0.1.0
   slang: ^4.19.0
   slang_flutter: ^4.19.0
 
