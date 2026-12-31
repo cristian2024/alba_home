@@ -1,0 +1,19 @@
+name: settings_contract
+description: API pública de los ajustes para otros plugins, en Dart puro. El resumen de una sección (SettingsSummaryQuery) que el índice de Ajustes muestra bajo su título.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  # Solo para los tests de contrato (StreamQueue).
+  async: ^2.11.0
+  equatable: ^3.0.0
+  # Solo para los tests de contrato de `package:settings_contract/testing.dart`.
+  test: ^1.28.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
