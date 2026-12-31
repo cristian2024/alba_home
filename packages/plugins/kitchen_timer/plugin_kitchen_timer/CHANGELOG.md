@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - 2026-12-31
+
+### Cambiado
+
+- «Ver todos» destaca entre los tiempos guardados: borde y texto ámbar y una flecha (`KitchenShowAllChip`), sin el lavado ámbar de la ficha elegida. Ya no escribe cuántos hay (el lector de pantalla sí lo dice), así que en 05.3 cabe junto a tres tiempos en el Huawei.
+
 ## 0.2.0 - 2026-12-21
 
 ### Añadido

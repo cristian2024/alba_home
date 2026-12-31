@@ -12,6 +12,7 @@ import '../common/kitchen_format.dart';
 import '../common/kitchen_header.dart';
 import '../common/kitchen_layout.dart';
 import '../common/kitchen_saved_chip.dart';
+import '../common/kitchen_show_all_chip.dart';
 import '../common/kitchen_timer_card.dart';
 import '../finished/finished_screen.dart';
 import 'kitchen_cubit.dart';
@@ -126,9 +127,8 @@ class _EmptyKitchen extends StatelessWidget {
             maxRows: KitchenChipRowsLimits.maxRows,
             spacing: AppSpacing.s400,
             runSpacing: AppSpacing.s400,
-            more: AppSavedChip(
+            more: KitchenShowAllChip(
               label: allStrings.more,
-              duration: '${savedTimes.length}',
               semanticLabel: allStrings.moreSemantic(n: savedTimes.length),
               onTap: () => unawaited(_showAll(cubit)),
             ),

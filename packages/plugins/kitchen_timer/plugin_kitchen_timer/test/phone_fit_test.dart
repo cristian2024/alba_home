@@ -8,6 +8,7 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 import 'package:plugin_kitchen_timer/src/i18n/strings.g.dart';
 import 'package:plugin_kitchen_timer/src/presentation/common/kitchen_layout.dart';
+import 'package:plugin_kitchen_timer/src/presentation/common/kitchen_show_all_chip.dart';
 
 import 'helpers/harness.dart';
 
@@ -89,6 +90,19 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Nuevo temporizador'), findsOneWidget);
     expect(find.byType(AppSavedChip).hitTestable(), findsNWidgets(4));
+    expectInside(tester, mode: false);
+  });
+
+  testWidgets('05.3 con más tiempos de los que caben enseña tres y «Ver todos»', (WidgetTester tester) async {
+    harness = Harness();
+    await harness.start();
+    await harness.repository.saveSavedTime(
+      SavedTime(id: 'pan', name: 'Pan', duration: const Duration(minutes: 25), lastUsedAt: DateTime.utc(2020)),
+    );
+    await pumpPhone(tester, KitchenRoutes.create);
+    await tester.pumpAndSettle();
+    expect(find.byType(AppSavedChip).hitTestable(), findsNWidgets(3));
+    expect(find.byType(KitchenShowAllChip).hitTestable(), findsOneWidget);
     expectInside(tester, mode: false);
   });
 

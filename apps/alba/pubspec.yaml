@@ -65,7 +65,7 @@ dependencies:
   plugin_battery_guard: ^0.1.3
   plugin_clock: ^0.1.5
   plugin_huawei_guide: ^0.1.0
-  plugin_kitchen_timer: ^0.2.0
+  plugin_kitchen_timer: ^0.2.1
   plugin_language: ^0.1.0
   plugin_photo_frame: ^0.1.1
   plugin_settings: ^0.2.0
