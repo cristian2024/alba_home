@@ -1,6 +1,6 @@
 name: plugin_photo_frame
 description: Plugin del marco de fotos de Alba. Reparte las fotos de una carpeta local como fondo del reloj de día, con intervalo, orden y permiso, y publica la foto actual (CurrentPhotoQuery).
-version: 0.1.0
+version: 0.1.1
 publish_to: none
 
 environment:
@@ -44,6 +44,7 @@ dependencies:
   go_router: ">=14.0.0 <17.0.0"
   photo_frame_contract: ^0.1.0
   photo_frame_domain: ^0.1.0
+  settings_contract: ^0.1.0
   slang: ^4.19.0
   slang_flutter: ^4.19.0
 

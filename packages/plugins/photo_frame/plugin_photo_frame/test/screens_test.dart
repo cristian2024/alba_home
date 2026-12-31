@@ -8,12 +8,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:settings_contract/settings_contract.dart';
+import 'package:settings_contract/testing.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
 import 'package:photo_frame_domain/photo_frame_domain.dart';
 import 'package:photo_frame_domain/testing.dart';
 import 'package:plugin_photo_frame/plugin_photo_frame.dart';
 import 'package:plugin_photo_frame/src/domain/photo_frame_service.dart';
 import 'package:plugin_photo_frame/src/presentation/common/photo_frame_cubit.dart';
+import 'package:plugin_photo_frame/src/presentation/common/photo_frame_format.dart';
 import 'package:plugin_photo_frame/src/presentation/photos/photo_frame_screen.dart';
 
 import 'helpers/harness.dart';
@@ -291,12 +294,49 @@ void main() {
   });
 
   group('plugin', () {
+    late Harness summarized;
+
+    settingsSummaryQueryContract(
+      'PhotoFramePlugin',
+      create: () async {
+        summarized = Harness(photos: const <String>['a.jpg']);
+        await summarized.start();
+        return summarized.plugin;
+      },
+      change: (SettingsSummaryQuery query) async {
+        summarized.source.put('b.jpg', DateTime.utc(2026, 11, 9));
+        await pumpEventQueue();
+      },
+      dispose: (SettingsSummaryQuery query) => summarized.dispose(),
+    );
+
+    test('resume en Ajustes cuántas fotos hay y cada cuánto cambian', () async {
+      final Harness value = Harness(photos: const <String>['a.jpg', 'b.jpg']);
+      await value.start();
+
+      expect(value.locator.get<SettingsSummaryQuery>(instanceName: PhotoFrameRoutes.base), same(value.plugin));
+      expect(await value.plugin.watchSettingsSummary().first, const SettingsSummary('2 fotos · cada 5 min'));
+      await value.dispose();
+    });
+
+    test('el resumen dice si no hay permiso, si la carpeta está vacía o si no se muestran', () {
+      String summary(PhotoFrameSnapshot snapshot) => PhotoFrameFormat.settingsSummary(snapshot).text;
+      const PhotoFrameSnapshot one = PhotoFrameSnapshot(access: PhotoAccess.granted, photoCount: 1);
+
+      expect(summary(const PhotoFrameSnapshot()), 'Sin permiso para verlas');
+      expect(summary(const PhotoFrameSnapshot(access: PhotoAccess.granted)), 'La carpeta está vacía');
+      expect(summary(one.copyWith(settings: const PhotoFrameSettings(showPhotos: false))), 'No se muestran');
+      expect(summary(one), '1 foto · cada 5 min');
+      expect(summary(one.copyWith(settings: const PhotoFrameSettings(interval: PhotoInterval.minute1))), '1 foto · cada minuto');
+      expect(summary(one.copyWith(settings: const PhotoFrameSettings(interval: PhotoInterval.hour1))), '1 foto · cada hora');
+    });
+
     test('se describe y registra la foto actual para el reloj', () async {
       final Harness value = Harness(photos: const <String>['a.jpg']);
       await value.start();
 
       expect(value.plugin.id, 'photo_frame');
-      expect(value.plugin.version, '0.1.0');
+      expect(value.plugin.version, '0.1.1');
       expect(value.plugin.entryRoute, '/photos');
       expect(value.plugin.nameKey, 'photos.name');
       expect(value.plugin.descriptionKey, 'photos.description');

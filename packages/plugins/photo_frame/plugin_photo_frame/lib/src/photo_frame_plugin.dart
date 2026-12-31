@@ -11,6 +11,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
 import 'package:photo_frame_domain/photo_frame_domain.dart';
+import 'package:settings_contract/settings_contract.dart';
 
 import 'domain/photo_frame_service.dart';
 import 'i18n/strings.g.dart' as i18n;
@@ -31,8 +32,9 @@ import 'presentation/photos/photo_frame_screen.dart';
 ///   carpeta).
 ///
 /// Registra `CurrentPhotoQuery`, la foto que el reloj pone de fondo. Por eso
-/// se inicia antes que el reloj.
-class PhotoFramePlugin extends HomePlugin implements HomePluginEntryRoute {
+/// se inicia antes que el reloj. Registra también el resumen de Ajustes
+/// (`SettingsSummaryQuery` con el nombre de [PhotoFrameRoutes.base]).
+class PhotoFramePlugin extends HomePlugin implements HomePluginEntryRoute, SettingsSummaryQuery {
   PhotoFramePlugin({
     required ServiceLocator locator,
     LocalizationCoordinator? localization,
@@ -70,7 +72,7 @@ class PhotoFramePlugin extends HomePlugin implements HomePluginEntryRoute {
   IconData get icon => AppIcons.images.iconData;
 
   @override
-  String get version => '0.1.0';
+  String get version => '0.1.1';
 
   @override
   String get entryRoute => PhotoFrameRoutes.base;
@@ -116,13 +118,38 @@ class PhotoFramePlugin extends HomePlugin implements HomePluginEntryRoute {
             ),
             dispose: (PhotoFrameDependencies dependencies) => dependencies.service.dispose(),
           )
-          ..registerSingleton<CurrentPhotoQuery>(service);
+          ..registerSingleton<CurrentPhotoQuery>(service)
+          ..registerSingleton<SettingsSummaryQuery>(this, instanceName: PhotoFrameRoutes.base);
         final Duration? every = _tickEvery;
         if (every != null) {
           _tickTimer = Timer.periodic(every, (Timer timer) => unawaited(service.tick()));
         }
       },
     );
+  }
+
+  /// Las fotos en Ajustes: cuántas hay y cada cuánto cambian. Solo emite
+  /// cuando cambia el texto, no con cada foto nueva en pantalla.
+  @override
+  Stream<SettingsSummary> watchSettingsSummary() {
+    final PhotoFrameService service = _dependencies.service;
+    StreamSubscription<PhotoFrameSnapshot>? subscription;
+    late final StreamController<SettingsSummary> controller;
+    controller = StreamController<SettingsSummary>(
+      onListen: () {
+        controller.add(PhotoFrameFormat.settingsSummary(service.current));
+        subscription = service.changes.listen(
+          (PhotoFrameSnapshot snapshot) => controller.add(PhotoFrameFormat.settingsSummary(snapshot)),
+          onDone: controller.close,
+        );
+      },
+      // No devuelve el futuro de cancel(): `first` lo esperaría y, con el
+      // reloj simulado de testWidgets, no se completa.
+      onCancel: () {
+        unawaited(subscription?.cancel());
+      },
+    );
+    return controller.stream.distinct();
   }
 
   @override

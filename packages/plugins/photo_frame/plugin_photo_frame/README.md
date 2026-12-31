@@ -12,6 +12,7 @@ Plugin del marco de fotos de Alba: reparte las fotos de una carpeta local (las q
   - Al volver a la app (de los ajustes del sistema, por ejemplo) mira otra vez el permiso.
 - **Intervalo y orden** (`/photos/interval`, `/photos/order`): una ficha por opción, como el apagado de Sonidos (04.3). Penpot no tiene estas pantallas. Intervalos de 1, 5, 15, 30 y 60 minutos; orden al azar, por nombre o las más recientes primero.
 - **La foto del reloj**: registra `CurrentPhotoQuery` (de `photo_frame_contract`), que emite la foto que toca o `null` si no hay fotos o no se muestran. De noche el reloj va sobre negro por su cuenta.
+- **Ajustes**: registra una `SettingsSummaryQuery` (de `settings_contract`) con el nombre de `PhotoFrameRoutes.base`, el resumen de su fila en el índice: «248 fotos · cada 5 min», «La carpeta está vacía», «No se muestran» o «Sin permiso para verlas».
 - Mira cada 15 segundos (`tickEvery`) si toca la foto siguiente y guarda por dónde va, para seguir ahí tras reiniciar.
 
 ## Uso
@@ -33,4 +34,4 @@ Toma del `ServiceLocator` `PhotoSource` y `PhotoFrameRepository` (obligatorios) 
 
 ## Tests
 
-`flutter test`. Los casos de uso, las pantallas y el plugin, con una fuente y un repositorio en memoria, al 100 % de cobertura. El servicio pasa también los tests de contrato de `CurrentPhotoQuery`.
+`flutter test`. Los casos de uso, las pantallas y el plugin, con una fuente y un repositorio en memoria, al 100 % de cobertura. El servicio pasa también los tests de contrato de `CurrentPhotoQuery`, y el plugin los de `SettingsSummaryQuery`.
