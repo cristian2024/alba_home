@@ -215,7 +215,7 @@ void main() {
       expect(harness.plugin.nameKey, 'battery.name');
       expect(harness.plugin.descriptionKey, 'battery.description');
       expect(harness.plugin.icon, AppIcons.battery.iconData);
-      expect(harness.plugin.version, '0.1.3');
+      expect(harness.plugin.version, '0.1.4');
       expect(await harness.plugin.isAvailable(), isTrue);
       final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
       expect(statuses, isEmpty);
@@ -230,8 +230,8 @@ void main() {
       final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
 
       expect(statuses.map((AmbientStatus s) => (s.label, s.detail, s.priority, s.urgency)), <Object>[
-        ('6:30', 'En riesgo', 5, AmbientUrgency.warning),
-        ('22 %', 'Batería', 5, AmbientUrgency.warning),
+        ('6:30', 'En riesgo', 6, AmbientUrgency.warning),
+        ('22 %', 'Batería', 6, AmbientUrgency.warning),
       ]);
       expect(statuses.first.semanticLabel, 'La alarma de las 6:30 está en riesgo: la batería no llega');
       expect(statuses.first.route, AlarmPublicRoutes.alarms, reason: 'tapa la alarma: lleva a la lista');
@@ -242,7 +242,7 @@ void main() {
       expect(banner.message, 'Conecta el cargador antes de dormir.');
       expect(banner.presentation, AmbientAlertPresentation.banner);
       expect(banner.quietHours, AmbientQuietHoursPolicy.show);
-      expect(banner.priority, 5);
+      expect(banner.priority, 6);
       expect(banner.actions.single.label, 'Entendido');
       expect(banner.icon, AppIcons.batteryLow.iconData);
     });
@@ -317,7 +317,7 @@ void main() {
       expect(statuses.single.semanticLabel, 'El teléfono está a 43 °C');
       expect(alerts.single.title, 'El teléfono está caliente · 43 °C');
       expect(alerts.single.message, 'Apártalo del fuego o del sol y desenchúfalo un rato.');
-      expect(alerts.single.priority, 6);
+      expect(alerts.single.priority, 7);
     });
 
     test('carga alta (07.1): solo banner, con «Hecho», que espera a la mañana', () async {

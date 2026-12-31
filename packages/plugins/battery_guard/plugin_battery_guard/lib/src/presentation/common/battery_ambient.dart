@@ -14,10 +14,10 @@ import 'battery_format.dart';
 /// prioridad.
 abstract final class BatteryPriorities {
   static const int critical = 3;
-  static const int notEnoughForAlarm = 5;
-  static const int hot = 6;
-  static const int low = 7;
-  static const int high = 8;
+  static const int notEnoughForAlarm = 6;
+  static const int hot = 7;
+  static const int low = 8;
+  static const int high = 9;
 
   static int of(BatteryWarningKind kind) => switch (kind) {
         BatteryWarningKind.critical => critical,

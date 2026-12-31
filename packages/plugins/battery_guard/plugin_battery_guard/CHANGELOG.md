@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.4 - 2026-12-31
+
+### Cambiado
+
+- Prioridades de diez niveles (09.2), con la agenda en el cuarto: todos los avisos menos la batería crítica bajan un nivel. Entre ellos, el orden es el mismo.
+
 ## 0.1.3 - 2026-12-08
 
 ### Añadido
