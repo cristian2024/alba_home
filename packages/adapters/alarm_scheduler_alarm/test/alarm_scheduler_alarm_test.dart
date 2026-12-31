@@ -184,6 +184,22 @@ void main() {
       expect(AlarmSettingsMapper.fromSettings(settings), plain);
     });
 
+    test('con stopLabel, la notificación lleva el botón y deslizarla no la apaga', () {
+      final ScheduledAlarm stoppable =
+          ScheduledAlarm(id: 'a', at: at, title: 'Pasta', soundAsset: 's.ogg', stopLabel: 'Detener');
+      final AlarmSettings settings = AlarmSettingsMapper.toSettings(stoppable, audioPath: null);
+      final AlarmSettings plain = AlarmSettingsMapper.toSettings(
+        ScheduledAlarm(id: 'b', at: at, title: 'Pasta', soundAsset: 's.ogg'),
+        audioPath: null,
+      );
+
+      expect(settings.notificationSettings.stopButton, 'Detener');
+      expect(settings.notificationSettings.androidStopAlarmOnDismiss, isFalse);
+      expect(AlarmSettingsMapper.fromSettings(settings), stoppable);
+      expect(plain.notificationSettings.stopButton, isNull);
+      expect(plain.notificationSettings.androidStopAlarmOnDismiss, isTrue);
+    });
+
     test('ignora alarmas que no programó (sin payload o con otro formato)', () {
       final AlarmSettings foreign = AlarmSettingsMapper.toSettings(work, audioPath: null);
 

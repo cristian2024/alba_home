@@ -37,12 +37,20 @@ abstract final class AlarmSettingsMapper {
         volumeSettings: alarm.fadeIn > Duration.zero
             ? VolumeSettings.fade(fadeDuration: alarm.fadeIn, volume: alarm.volume, volumeEnforced: true)
             : VolumeSettings.fixed(volume: alarm.volume, volumeEnforced: true),
-        notificationSettings: NotificationSettings(title: alarm.title, body: alarm.body ?? ''),
+        notificationSettings: NotificationSettings(
+          title: alarm.title,
+          body: alarm.body ?? '',
+          stopButton: alarm.stopLabel,
+          // Sin botón, descartarla es la única forma de pararla desde la
+          // notificación; con él, un roce no la apaga.
+          androidStopAlarmOnDismiss: alarm.stopLabel == null,
+        ),
         payload: jsonEncode(<String, Object?>{
           'id': alarm.id,
           'at': alarm.at.toUtc().toIso8601String(),
           'title': alarm.title,
           'body': alarm.body,
+          'stop': alarm.stopLabel,
           'sound': alarm.soundAsset,
         }),
       );
@@ -63,6 +71,7 @@ abstract final class AlarmSettingsMapper {
       at: DateTime.parse(decoded['at']! as String).toUtc(),
       title: decoded['title']! as String,
       body: decoded['body'] as String?,
+      stopLabel: decoded['stop'] as String?,
       soundAsset: decoded['sound'] as String? ?? '',
       volume: volume.volume ?? 1,
       fadeIn: volume.fadeDuration ?? Duration.zero,

@@ -1,6 +1,6 @@
 name: alarm_scheduler_alarm
 description: Adaptador de core_alarm_scheduler sobre el paquete alarm. Alarmas exactas que suenan con la app cerrada y tras reiniciar, con pantalla completa.
-version: 0.1.1
+version: 0.2.0
 publish_to: none
 
 environment:
