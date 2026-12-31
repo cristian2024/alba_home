@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 import 'package:plugin_kitchen_timer/src/i18n/strings.g.dart';
+import 'package:plugin_kitchen_timer/src/presentation/common/kitchen_show_all_chip.dart';
 
 import 'helpers/harness.dart';
 
@@ -119,7 +120,7 @@ void main() {
       unawaited(router.push(KitchenRoutes.create));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(AppSavedChip, 'Ver todos'));
+      await tester.tap(find.widgetWithText(KitchenShowAllChip, 'Ver todos'));
       await tester.pumpAndSettle();
       expect(tester.widget<AppSavedChip>(find.widgetWithText(AppSavedChip, 'Pasta')).selected, isTrue);
 

@@ -12,6 +12,7 @@ import '../common/kitchen_duration_wheels.dart';
 import '../common/kitchen_format.dart';
 import '../common/kitchen_header.dart';
 import '../common/kitchen_saved_chip.dart';
+import '../common/kitchen_show_all_chip.dart';
 import 'new_timer_cubit.dart';
 
 /// Nuevo temporizador (05.3): minutos y segundos con ruedas, el nombre (abre
@@ -153,9 +154,8 @@ class NewTimerScreen extends StatelessWidget {
                                       maxRows: KitchenChipRowsLimits.maxRows,
                                       spacing: AppSpacing.s400,
                                       runSpacing: AppSpacing.s400,
-                                      more: AppSavedChip(
+                                      more: KitchenShowAllChip(
                                         label: allStrings.more,
-                                        duration: '${state.savedTimes.length}',
                                         semanticLabel: allStrings.moreSemantic(n: state.savedTimes.length),
                                         onTap: () => unawaited(_showAll(cubit)),
                                       ),
