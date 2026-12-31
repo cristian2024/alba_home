@@ -4,9 +4,9 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 
 import '../kitchen_sound.dart';
 
-/// Textos de la notificación del sistema para [timer] (título y cuerpo), ya
-/// traducidos. Los pone la capa de presentación.
-typedef KitchenNotificationTexts = ({String title, String? body}) Function(KitchenTimer timer);
+/// Textos de la notificación del sistema para [timer] (título, cuerpo y botón
+/// que lo detiene), ya traducidos. Los pone la capa de presentación.
+typedef KitchenNotificationTexts = ({String title, String? body, String? stop}) Function(KitchenTimer timer);
 
 /// Ids con los que los temporizadores se programan en el `AlarmScheduler`
 /// que comparten con la alarma: llevan un prefijo propio para no tocar nunca
@@ -52,13 +52,14 @@ class SyncTimerSchedule {
     for (final KitchenTimer timer in timers.values) {
       final DateTime? endsAt = timer.endsAt;
       if (endsAt != null && endsAt.isAfter(now)) {
-        final ({String title, String? body}) text = _texts(timer);
+        final ({String title, String? body, String? stop}) text = _texts(timer);
         await _scheduler.schedule(
           ScheduledAlarm(
             id: KitchenScheduleIds.of(timer.id),
             at: endsAt,
             title: text.title,
             body: text.body,
+            stopLabel: text.stop,
             soundAsset: KitchenSound.asset,
           ),
         );

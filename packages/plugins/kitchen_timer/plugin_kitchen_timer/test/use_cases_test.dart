@@ -323,6 +323,37 @@ void main() {
       expect(finished.single.timerId, timer.id);
     });
 
+    test('detenido desde la notificación, se quita como con «Detener»', () async {
+      harness = Harness();
+      await harness.start();
+      final KitchenTimer timer = await harness.dependencies.start(name: 'Pasta', duration: const Duration(minutes: 10));
+      expect((await harness.scheduler.scheduled()).single.stopLabel, 'Detener');
+
+      harness.clock.advance(const Duration(minutes: 10));
+      harness.scheduler.fire(KitchenScheduleIds.of(timer.id));
+      await settle();
+      // El botón de la notificación: Android lo detiene sin pasar por la app.
+      await harness.scheduler.stop(KitchenScheduleIds.of(timer.id));
+      await settle();
+
+      expect(await harness.repository.getTimer(timer.id), isNull);
+    });
+
+    test('alargarlo mientras suena no lo quita al dejar de sonar', () async {
+      harness = Harness();
+      await harness.start();
+      final KitchenTimer timer = await harness.dependencies.start(name: 'Pasta', duration: const Duration(minutes: 10));
+      harness.clock.advance(const Duration(minutes: 10));
+      harness.scheduler.fire(KitchenScheduleIds.of(timer.id));
+      await settle();
+
+      await harness.dependencies.addMinute(timer.id);
+      await settle();
+
+      expect(await harness.repository.getTimer(timer.id), isNotNull);
+      expect(await harness.scheduler.watchRinging().first, isEmpty);
+    });
+
     test('con alarmas exactas suena por Android, no por la app', () async {
       harness = Harness();
       await harness.start();
@@ -559,12 +590,12 @@ void main() {
       expect(harness.plugin.id, 'kitchen_timer');
       expect(harness.plugin.nameKey, 'kitchen.name');
       expect(harness.plugin.descriptionKey, 'kitchen.description');
-      expect(harness.plugin.version, '0.1.1');
+      expect(harness.plugin.version, '0.2.0');
       expect(harness.plugin.entryRoute, KitchenRoutes.base);
       expect(harness.plugin.icon, isNotNull);
       expect(await harness.plugin.isAvailable(), isTrue);
       await harness.start();
-      expect(harness.plugin.routes, hasLength(5));
+      expect(harness.plugin.routes, hasLength(6));
     });
 
     test('traduce sus claves y acepta textos de la app', () async {

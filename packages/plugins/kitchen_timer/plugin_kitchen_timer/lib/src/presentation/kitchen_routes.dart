@@ -10,6 +10,10 @@ abstract final class KitchenRoutes {
   /// Nombre del temporizador (05.4). Devuelve el nombre con `pop`.
   static const String name = '$base/new/name';
 
+  /// Todos los tiempos guardados (la ficha «Ver todos»). Devuelve con `pop`
+  /// el id del tocado; se abre con un `SavedTimesRequest` en `extra`.
+  static const String saved = '$base/saved';
+
   /// Editar o borrar un tiempo guardado. Se abre con [editSavedOf].
   static const String editSaved = '$base/saved/:id';
 

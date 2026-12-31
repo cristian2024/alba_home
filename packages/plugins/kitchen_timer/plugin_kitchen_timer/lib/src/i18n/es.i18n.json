@@ -112,7 +112,8 @@
     },
     "notification": {
       "title": "{name} {ready}",
-      "body": "Temporizador de {duration}"
+      "body": "Temporizador de {duration}",
+      "stop": "Detener"
     },
     "block": {
       "semantic": "{name}: {remaining}",
@@ -124,6 +125,14 @@
       "softEgg": "Huevo pasado",
       "rice": "Arroz",
       "tea": "Té"
+    },
+    "allSaved": {
+      "title": "Tiempos guardados",
+      "close": "Volver",
+      "more": "Ver todos",
+      "moreSemantic": "Ver los {n} tiempos guardados",
+      "hintStart": "Toca uno para empezar a contar; mantén pulsado para editarlo.",
+      "hintChoose": "Toca uno para elegirlo; mantén pulsado para editarlo."
     }
   }
 }

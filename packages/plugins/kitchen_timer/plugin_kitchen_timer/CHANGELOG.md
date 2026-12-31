@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.0 - 2026-12-21
+
+### Añadido
+
+- «Tiempos guardados» (`/kitchen/saved`): todos los tiempos guardados, del más reciente al más antiguo, con scroll vertical. Se abre con la ficha «Ver todos», que sale al final de las fichas de 05.1 y 05.3 cuando alguna no cabe en las dos filas. Tocar uno empieza a contar (desde 05.1) o lo elige (desde 05.3); mantenerlo pulsado lo edita. No está en Penpot.
+- `KitchenChipRows.more`: la ficha que sale al final de la última fila solo si alguna se queda fuera.
+- La notificación del temporizador lleva el botón «Detener» (`ScheduledAlarm.stopLabel`, de `core_alarm_scheduler` ^0.2.0). Si uno terminado deja de sonar desde ahí, `KitchenTimerService` lo quita como «Detener».
+
 ## 0.1.1 - 2026-12-07
 
 ### Añadido

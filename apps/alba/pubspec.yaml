@@ -61,7 +61,7 @@ dependencies:
   plugin_appliance_mode: ^0.1.0
   plugin_battery_guard: ^0.1.2
   plugin_clock: ^0.1.4
-  plugin_kitchen_timer: ^0.1.0
+  plugin_kitchen_timer: ^0.2.0
   plugin_photo_frame: ^0.1.0
   plugin_settings: ^0.1.0
   storage_isar:

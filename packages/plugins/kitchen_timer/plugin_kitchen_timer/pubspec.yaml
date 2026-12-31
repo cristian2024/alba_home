@@ -1,6 +1,6 @@
 name: plugin_kitchen_timer
 description: Plugin de cocina de Alba. Varios temporizadores a la vez con nombre y tiempos guardados, que suenan aunque la app muera; pantallas de cocina, nuevo temporizador, nombre y terminado; bloques y aviso para el reloj.
-version: 0.1.1
+version: 0.2.0
 publish_to: none
 
 environment:

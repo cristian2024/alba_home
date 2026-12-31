@@ -54,6 +54,10 @@ class KitchenSnapshot extends Equatable {
 /// Android no deja programar alarmas exactas y hay [fallbackPlayer], suena por
 /// él mientras la app esté abierta, hasta que no queda ninguno terminado.
 ///
+/// Si uno terminado deja de sonar sin pasar por la app (el botón de la
+/// notificación), lo quita como «Detener». Lo que la app detiene o alarga ya
+/// no está terminado cuando deja de sonar, y no se toca.
+///
 /// Es la capacidad `ActiveTimersQuery` que el plugin publica a los demás.
 class KitchenTimerService implements ActiveTimersQuery {
   KitchenTimerService({
@@ -81,6 +85,10 @@ class KitchenTimerService implements ActiveTimersQuery {
   /// a anunciar al terminar otra vez.
   final Set<String> _announced = <String>{};
   bool _fallbackRinging = false;
+
+  /// Lo que sonaba en la emisión anterior de `watchRinging`, por id del
+  /// temporizador.
+  Set<String> _ringingIds = <String>{};
   KitchenSnapshot _current;
 
   KitchenSnapshot get current => _current;
@@ -111,11 +119,22 @@ class KitchenTimerService implements ActiveTimersQuery {
     final Set<String> ringingIds = <String>{
       for (final ScheduledAlarm alarm in ringing) ?KitchenScheduleIds.timerIdOf(alarm.id),
     };
+    for (final String id in _ringingIds.difference(ringingIds)) {
+      unawaited(_removeIfStillFinished(id));
+    }
+    _ringingIds = ringingIds;
     _update();
     for (final KitchenTimer timer in _current.timers) {
       if (ringingIds.contains(timer.id) && !timer.isPaused) {
         _announce(timer);
       }
+    }
+  }
+
+  Future<void> _removeIfStillFinished(String id) async {
+    final KitchenTimer? timer = await _repository.getTimer(id);
+    if (timer != null && timer.status(_clock.nowUtc()) == KitchenTimerStatus.finished) {
+      await _repository.deleteTimer(id);
     }
   }
 

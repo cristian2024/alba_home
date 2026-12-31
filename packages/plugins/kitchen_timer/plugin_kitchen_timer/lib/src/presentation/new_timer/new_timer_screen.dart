@@ -18,19 +18,26 @@ import 'new_timer_cubit.dart';
 /// 05.4, el único sitio con teclado) y los tiempos guardados en fichas, que
 /// se editan o borran manteniéndolas pulsadas.
 class NewTimerScreen extends StatelessWidget {
-  const NewTimerScreen({super.key, required this.onClose, required this.onEditName, required this.onEditSaved});
+  const NewTimerScreen({
+    super.key,
+    required this.onClose,
+    required this.onEditName,
+    required this.onEditSaved,
+    required this.onShowAllSaved,
+  });
 
   final VoidCallback onClose;
 
   /// Abre «Editar tiempo» con el tiempo guardado de ese id.
   final ValueChanged<String> onEditSaved;
 
+  /// Abre «Tiempos guardados» con el elegido ahora y devuelve el id del
+  /// tocado (`null`: ninguno).
+  final Future<String?> Function(String? selectedId) onShowAllSaved;
+
   /// Abre 05.4 con el nombre de ahora y devuelve el nuevo (`null`: sin
   /// cambios).
   final Future<String?> Function(String current) onEditName;
-
-  /// Caben dos filas de fichas.
-  static const int maxChips = 4;
 
   /// Ancho de la columna del nombre y los tiempos guardados.
   static const double sideWidth = 443;
@@ -48,6 +55,27 @@ class NewTimerScreen extends StatelessWidget {
     }
   }
 
+  /// Elige el tiempo tocado en «Tiempos guardados».
+  Future<void> _showAll(NewTimerCubit cubit) async {
+    String? selectedId;
+    for (final SavedTime time in cubit.state.savedTimes) {
+      if (cubit.state.isSelected(time)) {
+        selectedId = time.id;
+        break;
+      }
+    }
+    final String? id = await onShowAllSaved(selectedId);
+    if (id == null || cubit.isClosed) {
+      return;
+    }
+    for (final SavedTime time in cubit.state.savedTimes) {
+      if (time.id == id) {
+        cubit.choose(time);
+        return;
+      }
+    }
+  }
+
   Future<void> _editName(BuildContext context) async {
     final NewTimerCubit cubit = context.read<NewTimerCubit>();
     final String? name = await onEditName(cubit.state.name);
@@ -62,6 +90,7 @@ class NewTimerScreen extends StatelessWidget {
     final AppThemeColors theme = AppThemeColors.of(context);
     final TextStyle unitStyle = AppTypography.label.copyWith(color: theme.textSecondary);
     final String editHint = kitchenStrings.kitchen.editSaved.editHint;
+    final KitchenTranslations$kitchen$allSaved$es allStrings = kitchenStrings.kitchen.allSaved;
     return BlocBuilder<NewTimerCubit, NewTimerState>(
       builder: (BuildContext context, NewTimerState state) {
         final NewTimerCubit cubit = context.read<NewTimerCubit>();
@@ -124,8 +153,14 @@ class NewTimerScreen extends StatelessWidget {
                                       maxRows: KitchenChipRowsLimits.maxRows,
                                       spacing: AppSpacing.s400,
                                       runSpacing: AppSpacing.s400,
+                                      more: AppSavedChip(
+                                        label: allStrings.more,
+                                        duration: '${state.savedTimes.length}',
+                                        semanticLabel: allStrings.moreSemantic(n: state.savedTimes.length),
+                                        onTap: () => unawaited(_showAll(cubit)),
+                                      ),
                                       children: <Widget>[
-                                        for (final SavedTime time in state.savedTimes.take(maxChips))
+                                        for (final SavedTime time in state.savedTimes)
                                           KitchenSavedChip(
                                             label: time.name,
                                             duration: KitchenFormat.duration(time.duration),

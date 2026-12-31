@@ -35,12 +35,15 @@ void main() {
     int maxRows = 2,
     double spacing = 10,
     double runSpacing = 5,
+    (String, double)? more,
   }) async {
+    final (String, double)? moreChip = more;
     final Widget rows = KitchenChipRows(
       perRow: perRow,
       maxRows: maxRows,
       spacing: spacing,
       runSpacing: runSpacing,
+      more: moreChip == null ? null : _Chip(moreChip.$1, moreChip.$2, taps),
       children: <Widget>[for (final (String, double) chip in chips) _Chip(chip.$1, chip.$2, taps)],
     );
     await tester.pumpWidget(
@@ -74,6 +77,76 @@ void main() {
     await tester.tapAt(const Offset(299, 84));
     expect(taps, <String>['b']);
     semantics.dispose();
+  });
+
+  group('«Ver todos»', () {
+    testWidgets('no sale si caben todas', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpRows(tester, <(String, double)>[('a', 100), ('b', 100)], more: ('todos', 60));
+
+      expect(find.bySemanticsLabel('todos'), findsNothing);
+      await tester.tapAt(tester.getTopLeft(find.text('todos')) + const Offset(5, 5));
+      expect(taps, isEmpty);
+      semantics.dispose();
+    });
+
+    testWidgets('si alguna queda fuera, va al final de la última fila', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpRows(
+        tester,
+        <(String, double)>[('a', 100), ('b', 100), ('c', 100), ('d', 100), ('e', 100)],
+        more: ('todos', 60),
+      );
+
+      expect(find.bySemanticsLabel('e'), findsNothing);
+      expect(find.bySemanticsLabel('todos'), findsOneWidget);
+      // c, d y «Ver todos» en la segunda fila: 100 + 10 + 100 + 10 + 60.
+      expect(tester.getTopLeft(find.text('c')), const Offset(10, 45));
+      expect(tester.getTopLeft(find.text('todos')), const Offset(230, 45));
+      await tester.tap(find.text('todos'));
+      expect(taps, <String>['todos']);
+      semantics.dispose();
+    });
+
+    testWidgets('si no cabe junto a las fichas, deja fuera una más', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpRows(
+        tester,
+        <(String, double)>[('a', 140), ('b', 140), ('c', 140), ('d', 140), ('e', 140)],
+        more: ('todos', 60),
+      );
+
+      expect(find.bySemanticsLabel('d'), findsNothing);
+      expect(find.bySemanticsLabel('c'), findsOneWidget);
+      expect(tester.getTopLeft(find.text('todos')).dy, 45);
+      semantics.dispose();
+    });
+
+    testWidgets('si la última fila está llena, abre otra para él', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      await pumpRows(
+        tester,
+        <(String, double)>[('a', 280), ('b', 280), ('c', 280), ('d', 280)],
+        perRow: 1,
+        maxRows: 3,
+        more: ('todos', 60),
+      );
+
+      expect(find.bySemanticsLabel('c'), findsNothing);
+      expect(tester.getTopLeft(find.text('todos')).dy, 90);
+      semantics.dispose();
+    });
+
+    testWidgets('aparece al añadirlo después', (WidgetTester tester) async {
+      final SemanticsHandle semantics = tester.ensureSemantics();
+      final List<(String, double)> chips = <(String, double)>[('a', 200), ('b', 200), ('c', 200)];
+      await pumpRows(tester, chips);
+      expect(find.bySemanticsLabel('todos'), findsNothing);
+
+      await pumpRows(tester, chips, more: ('todos', 60));
+      expect(find.bySemanticsLabel('todos'), findsOneWidget);
+      semantics.dispose();
+    });
   });
 
   testWidgets('sin ancho fijo mide la fila más ancha', (WidgetTester tester) async {
