@@ -1,10 +1,14 @@
 # Alba · bitácora de desarrollo (fases 3 a 5)
 
-Última actualización: 2026-11-26 (reloj).
+Última actualización: 2026-12-30 (cierre de la fase 5).
 
 ## Fase actual
 
-**Fase 3 cerrada (visto bueno el 2026-11-22). Fase 4 empezada: alarma.** `flutter_shared` publicado: PRs #1 a #6 mergeados y etiquetas `core_utils-v0.1.2`, `core_di-v0.1.2`, `core_events-v0.2.0`, `core_ui-v0.1.2`, `core_contracts-v0.1.4` y `storage_isar-v0.3.0`. Workspace de Alba (paso 2) y contratos nuevos (paso 3) en `alba_home`: raíz directa en `main` y PRs #1 app, #2 core_audio, #3 core_alarm_scheduler, #4 core_battery y #5 core_display mergeados el 2026-11-22. `design_system` (paso 4) con su galería, y `melos run verify` en verde con todo. Siguiente: visto bueno de la fase 3 y fase 4 (alarma).
+**Fases 3 y 4 cerradas. Fase 5 (app y modo aparato) entera en `main`**, con `apps/alba` 0.10.0+10 instalada en el Mate 20 Lite. Para cerrarla faltan la llave de firma, revisar el cargador y el visto bueno del usuario tras una semana de uso (ver «Pendientes»).
+
+### Fase 3 (visto bueno el 2026-11-22)
+
+`flutter_shared` publicado: PRs #1 a #6 y etiquetas `core_utils-v0.1.2`, `core_di-v0.1.2`, `core_events-v0.2.0`, `core_ui-v0.1.2`, `core_contracts-v0.1.4` y `storage_isar-v0.3.0`. En `alba_home`, la raíz, la app y los cuatro contratos (#1 a #5), y `design_system` con su galería (#8).
 
 ### flutter_shared (paso 1)
 
@@ -36,7 +40,7 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 - `core_display`: `DisplayControl` (pantalla encendida, brillo 0–1 o el del sistema, inmersivo). Doble `InMemoryDisplayControl`.
 - Los dobles reenvían los cambios suscribiéndose al empezar a escuchar: con un generador `async*` se perdían los cambios que llegaban antes de pedir el siguiente evento (lo detectó el test de contrato).
 
-### Fase 4 · alarma (en curso, en local)
+### Fase 4 · alarma
 
 - `alarm_domain` 0.1.0 (Dart puro, 32 tests, 100 % de cobertura): `Alarm` con `AlarmTime` local y días `Weekday`; `NextRing` calcula la próxima vez (sin días: hoy o mañana; con días: el primero que toque) con `WallClock` inyectado (`FixedOffsetWallClock` para Colombia y los tests, `SystemWallClock` en la app); `AlarmSession` para sonar y posponer con límite («quedan 2», «1 de 3 veces»); `afterDismiss` desactiva las de una sola vez. `AlarmRepository` con tests de contrato y doble en memoria.
 - `alarm_contract` 0.1.0 (proyecto aparte): `NextAlarmQuery` (próxima alarma y si Android deja sonar) con tests de contrato y doble, y eventos `AlarmRang`, `AlarmSnoozed`, `AlarmDismissed`.
@@ -55,7 +59,7 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 - `apps/alba` 0.2.0+2 (#17): compone `IsarStorage` con `AlarmIsar`, `AlarmSchedulerModule` y `AlarmPlugin` con su ciclo de vida; `AmbientHost` y `AmbientAlertNavigator` abren la pantalla de alarma sonando esté donde esté la app; idioma del sistema; `compileSdk` 37 (lo exige `permission_handler`). Mientras no haya reloj, el inicio lleva a la lista de alarmas.
 - Probado en el emulador (Android 16): suena con la app cerrada, al abrir mientras suena aparece «sonando» sin cortarse, mantener apaga y desactiva, tras reiniciar no vuelve a sonar y queda desactivada. Una vez se cortó sola a los 2 min y no se repitió.
 - Comparación con Impeccable a 891 × 411 (claro, oscuro y noche) contra los PNG de Penpot: PRs #18 (`design_system` 0.1.2: acción principal rellena de noche, sin subrayado de depuración en `AppFullScreenAlert`, `AppEmptyState.actionSize`) y #19 (`plugin_alarm` 0.1.2: cabecera de 72, lista vacía con una sola acción, sin «Próxima» con las alarmas bloqueadas, X en «Descartar», pista en `type.label`, «mantener para apagar» sin oscurecerse y con la pista oculta). En la revisión del #19, las secciones de textos leídas varias veces pasan a variables (regla en `CLAUDE.md`).
-- **Visto bueno de la alarma (usuario, 2026-11-26)**, con la prueba en el Mate 20 Lite pendiente: se hará junto con la del reloj.
+- **Visto bueno de la alarma (usuario, 2026-11-26)**. El usuario la probó en el Mate 20 Lite el 2026-12-07: suena.
 
 ### Fase 4 · reloj
 
@@ -67,7 +71,25 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 - `plugin_clock` 0.1.0: reloj 02.1–02.9 (foto con degradado, fondo liso sin fotos, fundido a negro, noche en negro y ámbar, bloques, banner, mantener 2 s para ajustes con barra y halo, pista tras toque corto) y horario de noche 08.2. `NightModeService` implementa `NightModeQuery`; el plugin publica el bloque «Modo noche» al atardecer. `AmbientFeed` es el puerto por el que la app le da bloques y avisos (decisión del usuario: puertos en el reloj). 28 tests; dominio y casos de uso al 100 %. `example/` con botones para saltar a la hora de cada pantalla.
 - `apps/alba` 0.3.0+3: el reloj es el inicio; `AmbientHost` junta bloques y avisos, aplica las horas de silencio de noche y es el `AmbientFeed`; de noche toda la app en negro y ámbar. Mantener la hora abre la lista de alarmas mientras no haya ajustes (fase 5).
 - Comparado con Penpot a 891 × 411 (claro, oscuro y noche): coincide en posiciones y estilos; corregida la posición de «Termina» en 08.2. La foto no se dibuja en las capturas de test, así que el fondo con foto queda por ver en el teléfono.
-- Siguiente: prueba en el Mate 20 Lite de alarma y reloj, y visto bueno del reloj.
+- Probado en el Mate 20 Lite: con su densidad de fábrica, el espacio útil es de unos 750 × 330 dp, no 891 × 411. `AppViewport` (`design_system`) ajusta toda la app y las pantallas de alarma y horario de noche se desplazan si no caben (#30, #32 a #34). La noche se probó el 2026-12-07 cambiando la zona horaria del teléfono.
+
+### Fase 4 · batería, sonidos, cocina y fotos
+
+- **Batería** (#35 a #42, visto bueno el 2026-12-07): `battery_guard_domain`, `battery_guard_isar`, `battery_reader_android` y `plugin_battery_guard`. Probada en el teléfono simulando nivel, temperatura y carga con `adb shell dumpsys battery`.
+- **Sonidos** (#44 a #47 y #51, visto bueno el 2026-12-07): `ambient_sounds_domain`, `ambient_sounds_shared_preferences` y `plugin_ambient_sounds`, con 8 sonidos generados por script. Suenan con `audio_playback_just_audio` (#31).
+- **Cocina** (#48 a #50, #53 y #54): `kitchen_timer_contract`, dominio, Isar y `plugin_kitchen_timer`, con tiempos guardados que se editan y se borran.
+- **Fotos y Ajustes** (#55 a #62, visto bueno el 2026-12-08): `core_photo_source`, `photo_source_local_folder` (la carpeta `Alba/Fotos`), la carpeta `photo_frame` y `plugin_settings`.
+
+### Fase 5 · app y modo aparato
+
+- **Modo aparato** (#63 a #66, visto bueno el 2026-12-08): `display_control_android` y `plugin_appliance_mode` ocultan las barras y dejan la pantalla encendida mientras carga. Alba es la pantalla de inicio.
+- **Reglas y contratos** (#67, #69, #70 y #81): los paquetes `_android` cuentan como adaptadores; `settings_contract` con `SettingsSummaryQuery`; `ScheduledAlarm.stopLabel`, el texto del botón de la notificación, con su comprobación en los tests de contrato.
+- **Plugins** (#71 a #79): «Apagar» y «Detener» en las notificaciones, resumen de cada sección en Ajustes, «Ver todos» los tiempos guardados, texto legible al anochecer sin fotos, guía de Huawei e idioma.
+- **App 0.10.0+10** (#80): Ajustes con sus seis secciones, vuelta al reloj tras un minuto sin tocar, avisos a pantalla completa que vuelven a salir si algo los tapa, identificador `com.uranodev.alba` y firma desde `android/key.properties`.
+- **Guía de Huawei:** en EMUI 10, *Inicio de aplicaciones* exige un permiso del sistema y ninguna app normal puede abrirla. «Abrir ajustes» abre *Batería*, desde donde se llega. Tampoco se puede leer si está hecho, así que el usuario lo marca con «Ya lo hice».
+- **Probado en el teléfono:** Ajustes, guía, idioma y vuelta al reloj (2026-12-08); el botón de inicio y el gesto atrás con un temporizador terminado, «Detener», «Ver todos» y el anochecer (2026-12-21).
+- **Alarma real (2026-12-30)**, con los Ajustes de Android delante: suena a su hora, deslizar la notificación no la quita ni la calla, y «Apagar» la detiene y deja desactivada la de una sola vez.
+- **Batería agotada (2026-12-21):** el teléfono se apagó a las 07:18 por falta de batería. Al arrancar, EMUI mostró «Smart recovery», culpó a Alba y volvió a poner su propia pantalla de inicio; se recupera con `adb shell cmd package set-home-activity com.uranodev.alba/.MainActivity`.
 
 ### design_system (paso 4)
 
@@ -80,7 +102,7 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 
 ### Repo alba_home
 
-- `main` empieza con la raíz: tooling, CI, `CLAUDE.md`, `README.md`, `PLAN.md`, `PROMPT_desarrollo.md`, esta bitácora, `DESIGN.md` y `design/` sin `design/penpot/`. Fuera, sin seguimiento: `hardware/`, `design/penpot/` y `.impeccable/` (pendiente de decidir con el usuario).
+- `main` empieza con la raíz: tooling, CI, `CLAUDE.md`, `README.md`, `PLAN.md`, `PROMPT_desarrollo.md`, esta bitácora, `DESIGN.md` y `design/` sin `design/penpot/`. Fuera, en `.gitignore` (#6): `hardware/`, `design/penpot/` y `.impeccable/`.
 - `workspace:` es un solo patrón con alternativas, `"{apps/alba,packages/core/*}"`: con entradas separadas, cada rama fallaba por la carpeta que no trae.
 - `packages/core/README.md` va en la raíz para que la carpeta exista en todas las ramas: la herramienta de Flutter (no `dart pub`) falla si una carpeta del patrón no existe.
 - `local/integracion`: rama solo local que junta las cinco ramas, para trabajar con todo en disco. No se sube. Los cambios de esta bitácora posteriores a la raíz irán en una rama de la raíz.
@@ -101,15 +123,30 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 | Versiones iniciales | Etiquetas `<paquete>-v<versión>`. `core_di`, `core_events`, `core_utils` y `core_ui` con su versión de home_tasks. `core_contracts` 0.1.4 (compatible: cápsulas, avisos, `buildDashboardTile` opcional). `storage_isar` 0.3.0 (`isar_community` 3.4.1, sin `IsarSpaceStorage`, que depende de `core_spaces` y se queda en home_tasks) |
 | Ramas en `flutter_shared` | Raíz directa en `main`; `feat/core-utils`, `feat/core-di`, `feat/core-events`, `feat/core-ui` y `feat/core-contracts` desde `main`; `feat/storage-isar` después de `core-di` y `core-contracts`. Etiquetas sobre `main` tras cada merge, solo cuando el usuario lo pida |
 | Repo de Alba | `alba_home`; la carpeta sigue llamándose `phone_work`; app en `apps/alba` (PLAN §9) |
-| Identificador Android | Provisional, el básico: `com.example.alba`. Se revisa más adelante |
-| Alarma: «Nueva» y «Guardar» | Suben de 48 a **72**, como las cabeceras de Cocina (desviación respecto a los PNG de 03.1, 03.3 y 03.7) |
+| Identificador Android (usuario, 2026-12-08) | `com.uranodev.alba`, el definitivo. No se cambia: Android lo trataría como otra app y se perderían las alarmas y los ajustes |
+| Alarma: «Nueva» y «Guardar» | **48**, como en los PNG de 03.1, 03.3 y 03.7. Se probó a subirlos a 72 y se volvió atrás (#32) |
 | Alarma de una sola vez ya pasada hoy (usuario, 2026-11-26) | Se rotula «Solo mañana», que es lo que ocurrirá, aunque 03.1 y 03.7 digan «Solo hoy» |
 | Aviso de noche «no llega a la alarma» | Texto corto «No llega a la alarma» en la cápsula del reloj (02.6n); texto largo «Con 9 % no llega a las 6:30» en el banner (07.5n) |
+| Idioma (usuario, 2026-12-08) | Solo español e inglés |
+| Guía de Huawei (usuario, 2026-12-08) | Se marca a mano con «Ya lo hice» |
+| Tiempos guardados (usuario, 2026-12-21) | Ficha «Ver todos» cuando alguno no cabe; abre una pantalla que no está en Penpot |
+| Anochecer sin fotos (usuario, 2026-12-21) | El texto pasa a claro cuando el oscuro deja de leerse bien |
 | Isar | `isar_community` 3.4.1 (la skill dice 3.3.2; manda la decisión del proyecto) |
 
 ## Pendientes
 
-- Fase 3, pasos 1 a 5 (ver `PROMPT_desarrollo.md`).
-- Conectar el Mate 20 Lite por `adb` para la prueba de la alarma (ahora no hay dispositivo).
-- Revisar el identificador Android antes del APK de release.
-- Mejorar las notificaciones de alarma y temporizador (usuario, 2026-12-21): deben verse también con la pantalla bloqueada, con su botón para apagarlas. Hoy (`alarm_scheduler_alarm` 0.2.0, `androidFullScreenIntent: true`) solo se ha probado con la pantalla desbloqueada y otra app delante, donde sale como aviso flotante con «Apagar» o «Detener». Falta probar en el Mate 20 Lite con la pantalla bloqueada y apagada, y revisar los permisos de EMUI (notificaciones en la pantalla de bloqueo, pantalla completa).
+Para cerrar la fase 5:
+
+- **Llave de firma y `android/key.properties`** (los crea el usuario). Sin ellos, la release va firmada con la llave de depuración. Pasar a la definitiva obliga a desinstalar Alba, así que se pierden las alarmas y los ajustes: mejor antes de la semana de uso.
+- **Cargador de la mesa de noche:** comprobar que la batería sube con la pantalla encendida (ver el apagado del 2026-12-21).
+- **Visto bueno del usuario** tras una semana de uso.
+
+Después:
+
+- **Mejorar las notificaciones de alarma y temporizador** (usuario, 2026-12-21): deben verse también con la pantalla bloqueada, con su botón para apagarlas. Hoy (`alarm_scheduler_alarm` 0.2.0, `androidFullScreenIntent: true`) solo se han probado con la pantalla desbloqueada y otra app delante. Ahí salen como aviso flotante, pero plegado: en EMUI, «Apagar» no se ve hasta desplegarlo con la flecha. Además llevan el icono de Flutter. Falta probar en el Mate 20 Lite con la pantalla bloqueada y apagada, y revisar los permisos de EMUI (notificaciones en la pantalla de bloqueo, pantalla completa).
+- **Aviso de carga alta:** elegir entre apagarlo por defecto o quitarlo (`PLAN.md` §12).
+- `alarm_domain` debe usar `wall_clock`; hoy tiene su propia copia de `WallClock`.
+- Actualizar Dart y Flutter y cambiar los *method channels* por interop nativa directa, solo en los adaptadores.
+- Tests de integración en el teléfono (`AppHarness`, `PLAN.md` §7): no están hechos. Los de `apps/alba` son tests de widgets.
+- Repasar toda la app con TalkBack.
+- Pasar «Tiempos guardados» a Penpot.
