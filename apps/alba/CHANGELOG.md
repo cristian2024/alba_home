@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.11.0+11 - 2026-12-30
+
+### Añadido
+
+- Icono de Alba en lugar del de Flutter: adaptable, con capa de un color para los iconos temáticos de Android 13 o posterior, y PNG para Android 7.
+- Ambientes `produccion` (`com.uranodev.alba`) y `pruebas` (`com.uranodev.alba.pruebas`, «Alba (pruebas)», el que se usa sin `--flavor`). Conviven en el teléfono, cada uno con sus datos.
+- Tests de integración en el teléfono (`integration_test/`), con los adaptadores de verdad: arranque, alarmas guardadas y programadas tras reabrir la app, alarma que suena, se pospone y se apaga, y temporizador de cocina.
+
+### Cambiado
+
+- `alarm_scheduler_alarm` ^0.2.1: con Alba delante, la alarma y los temporizadores ya no sacan un aviso flotante encima de su pantalla.
+- `plugin_alarm` ^0.2.1: con la alarma sonando solo responden sus botones; tocar la hora ya no la pospone.
+
+### Corregido
+
+- `plugin_alarm` ^0.2.1: la alarma pospuesta vuelve a sonar aunque haya otra activa más temprana. Antes se apagaba.
+
 ## 0.10.0+10 - 2026-12-08
 
 ### Añadido
