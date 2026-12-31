@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - 2026-12-30
+
+### Interno
+
+- `alarmSchedulerContract` comprueba que la alarma programada conserva su `stopLabel`.
+
 ## 0.2.0 - 2026-12-21
 
 ### Añadido

@@ -64,6 +64,7 @@ void alarmSchedulerContract(
         fadeIn: const Duration(minutes: 1),
         vibrate: false,
         loop: false,
+        stopLabel: 'Apagar',
       );
 
       await scheduler.schedule(wakeUp);
