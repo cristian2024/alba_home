@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.2 - 2026-12-31
+
+### Añadido
+
+- Iconos `calendar` y `calendarPlus`, de la agenda. Los demás conservan su código en la fuente.
+- `AppStatusBlock.maxLabelLines`: la etiqueta puede ocupar dos líneas, para los nombres de la agenda.
+- Componentes de la agenda: `AppAgendaRow` (`Agenda/Row/*`), `AppCalendarDay` (`Agenda/Day/*`), `AppSegmentedControl` (`Agenda/Kind/*`), `AppTimeField` y `AppSwitchField` (`Agenda/Field/*`).
+
+### Cambiado
+
+- `AppFullScreenAlert`: un título largo pasa a dos líneas y después acaba en «…»; antes se cortaba.
+- `tool/generate_tokens.dart` formatea los archivos que genera.
+
 ## 0.2.1 - 2026-12-05
 
 ### Añadido

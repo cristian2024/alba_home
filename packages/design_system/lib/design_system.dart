@@ -3,12 +3,15 @@
 /// componentes accesibles.
 library;
 
+export 'src/components/app_agenda_row.dart';
 export 'src/components/app_alarm_row.dart';
 export 'src/components/app_alert_banner.dart';
 export 'src/components/app_button.dart';
+export 'src/components/app_calendar_day.dart';
 export 'src/components/app_clock_time.dart';
 export 'src/components/app_day_toggle.dart';
 export 'src/components/app_empty_state.dart';
+export 'src/components/app_form_field.dart';
 export 'src/components/app_full_screen_alert.dart';
 export 'src/components/app_icon.dart';
 export 'src/components/app_icon_button.dart';
@@ -17,6 +20,7 @@ export 'src/components/app_photo_scrim.dart';
 export 'src/components/app_pressable.dart';
 export 'src/components/app_quick_ripple.dart';
 export 'src/components/app_saved_chip.dart';
+export 'src/components/app_segmented_control.dart';
 export 'src/components/app_settings_row.dart';
 export 'src/components/app_sound_tile.dart';
 export 'src/components/app_status_block.dart';
