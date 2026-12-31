@@ -48,14 +48,15 @@ import 'presentation/saved/saved_times_screen.dart';
 /// Registra en su scope `ActiveTimersQuery` y publica `TimerFinished`. Para
 /// el reloj es [AmbientStatusSource] (un bloque por temporizador) y
 /// [AmbientAlertSource] (los terminados a pantalla completa).
-class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientStatusSource, AmbientAlertSource {
+class KitchenTimerPlugin extends HomePlugin
+    implements HomePluginEntryRoute, AmbientStatusSource, AmbientAlertSource {
   KitchenTimerPlugin({
     required ServiceLocator locator,
     LocalizationCoordinator? localization,
     Duration? tickEvery = const Duration(seconds: 1),
-  })  : _locator = locator,
-        _localization = localization ?? LocalizationCoordinator.instance,
-        _tickEvery = tickEvery;
+  }) : _locator = locator,
+       _localization = localization ?? LocalizationCoordinator.instance,
+       _tickEvery = tickEvery;
 
   static const String pluginId = 'kitchen_timer';
 
@@ -65,10 +66,12 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
   /// Cada cuánto avanzan las cuentas atrás; `null`, nunca (los tests lo
   /// hacen a mano con `service.tick()`).
   final Duration? _tickEvery;
-  final StreamController<void> _languageChanges = StreamController<void>.broadcast();
+  final StreamController<void> _languageChanges =
+      StreamController<void>.broadcast();
   Timer? _ticker;
 
-  KitchenTimerDependencies get _dependencies => _locator.get<KitchenTimerDependencies>();
+  KitchenTimerDependencies get _dependencies =>
+      _locator.get<KitchenTimerDependencies>();
 
   @override
   String get id => pluginId;
@@ -115,31 +118,44 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
     await _locator.pushScope(
       pluginId,
       init: (ServiceLocator locator) async {
-        final KitchenTimerRepository repository = locator.get<KitchenTimerRepository>();
+        final KitchenTimerRepository repository = locator
+            .get<KitchenTimerRepository>();
         final AlarmScheduler scheduler = locator.get<AlarmScheduler>();
-        final Clock clock = locator.isRegistered<Clock>() ? locator.get<Clock>() : const SystemClock();
-        final IdGenerator ids =
-            locator.isRegistered<IdGenerator>() ? locator.get<IdGenerator>() : const UuidV4Generator();
-        final WallClock wallClock =
-            locator.isRegistered<WallClock>() ? locator.get<WallClock>() : const SystemWallClock();
-        final EventBus events = locator.isRegistered<EventBus>() ? locator.get<EventBus>() : EventBus();
+        final Clock clock = locator.isRegistered<Clock>()
+            ? locator.get<Clock>()
+            : const SystemClock();
+        final IdGenerator ids = locator.isRegistered<IdGenerator>()
+            ? locator.get<IdGenerator>()
+            : const UuidV4Generator();
+        final WallClock wallClock = locator.isRegistered<WallClock>()
+            ? locator.get<WallClock>()
+            : const SystemWallClock();
+        final EventBus events = locator.isRegistered<EventBus>()
+            ? locator.get<EventBus>()
+            : EventBus();
         final SyncTimerSchedule sync = SyncTimerSchedule(
           repository: repository,
           scheduler: scheduler,
           clock: clock,
           texts: (KitchenTimer timer) => (
             title: KitchenFormat.readyTitle(timer.name),
-            body: i18n.kitchenStrings.kitchen.notification.body(duration: KitchenFormat.duration(timer.duration)),
+            body: i18n.kitchenStrings.kitchen.notification.body(
+              duration: KitchenFormat.duration(timer.duration),
+            ),
             stop: i18n.kitchenStrings.kitchen.notification.stop,
           ),
         );
-        await SeedSavedTimes(repository, ids, clock)(KitchenFormat.defaultSavedTimes);
+        await SeedSavedTimes(repository, ids, clock)(
+          KitchenFormat.defaultSavedTimes,
+        );
         final KitchenTimerService service = KitchenTimerService(
           repository: repository,
           scheduler: scheduler,
           clock: clock,
           events: events,
-          fallbackPlayer: locator.isRegistered<AudioPlayback>() ? locator.get<AudioPlayback>() : null,
+          fallbackPlayer: locator.isRegistered<AudioPlayback>()
+              ? locator.get<AudioPlayback>()
+              : null,
         );
         await service.start();
         await sync();
@@ -161,7 +177,8 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
               editSaved: EditSavedTime(repository),
               deleteSaved: DeleteSavedTime(repository),
             ),
-            dispose: (KitchenTimerDependencies dependencies) => dependencies.service.dispose(),
+            dispose: (KitchenTimerDependencies dependencies) =>
+                dependencies.service.dispose(),
           )
           ..registerSingleton<ActiveTimersQuery>(service);
         _localization.languageCode.addListener(_onLanguageChanged);
@@ -180,11 +197,14 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
   }
 
   @override
-  Stream<List<AmbientStatus>> watchStatuses() => _replayMapped(KitchenAmbient.statuses);
+  Stream<List<AmbientStatus>> watchStatuses() =>
+      _replayMapped(KitchenAmbient.statuses);
 
   @override
-  Stream<List<AmbientAlert>> watchAlerts() =>
-      _replayMapped((KitchenSnapshot snapshot) => KitchenAmbient.alerts(snapshot, _dependencies.wallClock));
+  Stream<List<AmbientAlert>> watchAlerts() => _replayMapped(
+    (KitchenSnapshot snapshot) =>
+        KitchenAmbient.alerts(snapshot, _dependencies.wallClock),
+  );
 
   @override
   Future<void> onAction(String alertId, String actionId) async {
@@ -206,9 +226,12 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
   /// Emite lo de ahora al suscribirse y de nuevo con cada cambio de la cocina
   /// o del idioma, sin repetir una lista igual a la anterior (cada tic sin
   /// temporizadores en marcha daría la misma).
-  Stream<List<T>> _replayMapped<T>(List<T> Function(KitchenSnapshot snapshot) map) {
+  Stream<List<T>> _replayMapped<T>(
+    List<T> Function(KitchenSnapshot snapshot) map,
+  ) {
     final KitchenTimerService service = _dependencies.service;
-    final List<StreamSubscription<Object?>> subscriptions = <StreamSubscription<Object?>>[];
+    final List<StreamSubscription<Object?>> subscriptions =
+        <StreamSubscription<Object?>>[];
     List<T>? last;
     late final StreamController<List<T>> controller;
     void emit(KitchenSnapshot snapshot, {bool force = false}) {
@@ -232,7 +255,11 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
         emit(service.current);
         subscriptions
           ..add(service.changes.listen(emit))
-          ..add(_languageChanges.stream.listen((void _) => emit(service.current, force: true)));
+          ..add(
+            _languageChanges.stream.listen(
+              (void _) => emit(service.current, force: true),
+            ),
+          );
       },
       onCancel: () {
         for (final StreamSubscription<Object?> subscription in subscriptions) {
@@ -246,79 +273,100 @@ class KitchenTimerPlugin extends HomePlugin implements HomePluginEntryRoute, Amb
 
   @override
   List<RouteBase> get routes => <RouteBase>[
-        GoRoute(
-          path: KitchenRoutes.base,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<KitchenCubit>(
+    GoRoute(
+      path: KitchenRoutes.base,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<KitchenCubit>(
             create: (BuildContext context) => KitchenCubit(_dependencies),
             child: KitchenScreen(
               wallClock: _dependencies.wallClock,
               onCreate: () => context.push(KitchenRoutes.create),
-              onEditSaved: (String id) => context.push(KitchenRoutes.editSavedOf(id)),
+              onEditSaved: (String id) =>
+                  context.push(KitchenRoutes.editSavedOf(id)),
               onShowAllSaved: () => context.push<String>(
                 KitchenRoutes.saved,
-                extra: const SavedTimesRequest(purpose: SavedTimesPurpose.start),
+                extra: const SavedTimesRequest(
+                  purpose: SavedTimesPurpose.start,
+                ),
               ),
             ),
           ),
-        ),
-        GoRoute(
-          path: KitchenRoutes.create,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<NewTimerCubit>(
+    ),
+    GoRoute(
+      path: KitchenRoutes.create,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<NewTimerCubit>(
             create: (BuildContext context) => NewTimerCubit(_dependencies),
             child: NewTimerScreen(
               onClose: () => _leave(context),
-              onEditName: (String current) => context.push<String>(KitchenRoutes.name, extra: current),
-              onEditSaved: (String id) => context.push(KitchenRoutes.editSavedOf(id)),
+              onEditName: (String current) =>
+                  context.push<String>(KitchenRoutes.name, extra: current),
+              onEditSaved: (String id) =>
+                  context.push(KitchenRoutes.editSavedOf(id)),
               onShowAllSaved: (String? selectedId) => context.push<String>(
                 KitchenRoutes.saved,
-                extra: SavedTimesRequest(purpose: SavedTimesPurpose.choose, selectedId: selectedId),
+                extra: SavedTimesRequest(
+                  purpose: SavedTimesPurpose.choose,
+                  selectedId: selectedId,
+                ),
               ),
             ),
           ),
-        ),
-        GoRoute(
-          path: KitchenRoutes.saved,
-          builder: (BuildContext context, GoRouterState state) {
-            final Object? extra = state.extra;
-            final SavedTimesRequest request =
-                extra is SavedTimesRequest ? extra : const SavedTimesRequest(purpose: SavedTimesPurpose.start);
-            return BlocProvider<KitchenCubit>(
-              create: (BuildContext context) => KitchenCubit(_dependencies),
-              child: SavedTimesScreen(
-                purpose: request.purpose,
-                selectedId: request.selectedId,
-                onChoose: (String id) => context.pop(id),
-                onEditSaved: (String id) => context.push(KitchenRoutes.editSavedOf(id)),
-                onClose: () => _leave(context),
-              ),
-            );
-          },
-        ),
-        GoRoute(
-          path: KitchenRoutes.editSaved,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<EditSavedTimeCubit>(
-            create: (BuildContext context) => EditSavedTimeCubit(_dependencies, state.pathParameters['id'] ?? ''),
+    ),
+    GoRoute(
+      path: KitchenRoutes.saved,
+      builder: (BuildContext context, GoRouterState state) {
+        final Object? extra = state.extra;
+        final SavedTimesRequest request = extra is SavedTimesRequest
+            ? extra
+            : const SavedTimesRequest(purpose: SavedTimesPurpose.start);
+        return BlocProvider<KitchenCubit>(
+          create: (BuildContext context) => KitchenCubit(_dependencies),
+          child: SavedTimesScreen(
+            purpose: request.purpose,
+            selectedId: request.selectedId,
+            onChoose: (String id) => context.pop(id),
+            onEditSaved: (String id) =>
+                context.push(KitchenRoutes.editSavedOf(id)),
+            onClose: () => _leave(context),
+          ),
+        );
+      },
+    ),
+    GoRoute(
+      path: KitchenRoutes.editSaved,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<EditSavedTimeCubit>(
+            create: (BuildContext context) => EditSavedTimeCubit(
+              _dependencies,
+              state.pathParameters['id'] ?? '',
+            ),
             child: EditSavedTimeScreen(
               onClose: () => _leave(context),
-              onEditName: (String current) => context.push<String>(KitchenRoutes.name, extra: current),
+              onEditName: (String current) =>
+                  context.push<String>(KitchenRoutes.name, extra: current),
             ),
           ),
-        ),
-        GoRoute(
-          path: KitchenRoutes.name,
-          builder: (BuildContext context, GoRouterState state) => TimerNameScreen(
-            initialName: state.extra is String ? state.extra! as String : '',
-            onDone: (String? name) => context.pop(name),
-          ),
-        ),
-        GoRoute(
-          path: KitchenRoutes.finished,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<KitchenCubit>(
+    ),
+    GoRoute(
+      path: KitchenRoutes.name,
+      builder: (BuildContext context, GoRouterState state) => TimerNameScreen(
+        initialName: state.extra is String ? state.extra! as String : '',
+        onDone: (String? name) => context.pop(name),
+      ),
+    ),
+    GoRoute(
+      path: KitchenRoutes.finished,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<KitchenCubit>(
             create: (BuildContext context) => KitchenCubit(_dependencies),
-            child: FinishedScreen(wallClock: _dependencies.wallClock, onClose: () => _leave(context)),
+            child: FinishedScreen(
+              wallClock: _dependencies.wallClock,
+              onClose: () => _leave(context),
+            ),
           ),
-        ),
-      ];
+    ),
+  ];
 
   /// Vuelve atrás o, si es la primera pantalla, al inicio de la app.
   static void _leave(BuildContext context) {
