@@ -1,0 +1,42 @@
+name: huawei_guide_example
+description: App de ejemplo del plugin de la guía de Huawei, con los adaptadores reales (ajustes de EMUI y shared_preferences).
+publish_to: none
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+resolution: workspace
+
+dependencies:
+  core_di:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/core/core_di
+      tag_pattern: core_di-v{{version}}
+    version: ^0.1.2
+  core_ui:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/shared/core_ui
+      tag_pattern: core_ui-v{{version}}
+    version: ^0.1.3
+  design_system: ^0.2.1
+  flutter:
+    sdk: flutter
+  go_router: ">=14.0.0 <17.0.0"
+  huawei_guide_android: ^0.1.0
+  huawei_guide_shared_preferences: ^0.1.0
+  plugin_huawei_guide: ^0.1.0
+  settings_contract: ^0.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  huawei_guide_domain: ^0.1.0
+  shared_preferences_platform_interface: ^2.4.2
+
+flutter:
+  uses-material-design: true

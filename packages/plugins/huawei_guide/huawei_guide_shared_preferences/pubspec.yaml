@@ -1,0 +1,28 @@
+name: huawei_guide_shared_preferences
+description: Adaptador de la guía de Huawei sobre shared_preferences. Guarda si el usuario ya la completó y pasa los tests de contrato de huawei_guide_domain.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+resolution: workspace
+
+dependencies:
+  core_di:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/core/core_di
+      tag_pattern: core_di-v{{version}}
+    version: ^0.1.2
+  flutter:
+    sdk: flutter
+  huawei_guide_domain: ^0.1.0
+  shared_preferences: ^2.5.6
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+  shared_preferences_platform_interface: ^2.4.2

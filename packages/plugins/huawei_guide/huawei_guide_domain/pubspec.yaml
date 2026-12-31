@@ -1,0 +1,16 @@
+name: huawei_guide_domain
+description: Dominio de la guía de Huawei en Dart puro. Los contratos de si el usuario ya la completó (con sus tests) y de abrir la pantalla de EMUI que deja a Alba seguir abierta.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  # Solo para los tests de contrato de `package:huawei_guide_domain/testing.dart`.
+  test: ^1.28.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0

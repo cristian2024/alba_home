@@ -1,0 +1,33 @@
+name: huawei_guide_android
+description: Adaptador de AppLaunchSettings para Android. Abre la pantalla de EMUI «Inicio de aplicaciones» con un plugin nativo propio.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+  flutter: ">=3.41.0"
+
+resolution: workspace
+
+dependencies:
+  core_di:
+    git:
+      url: https://github.com/cristian2024/flutter_shared.git
+      path: packages/core/core_di
+      tag_pattern: core_di-v{{version}}
+    version: ^0.1.2
+  flutter:
+    sdk: flutter
+  huawei_guide_domain: ^0.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
+  flutter_test:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.example.alba.huawei_guide_android
+        pluginClass: HuaweiGuideAndroidPlugin
