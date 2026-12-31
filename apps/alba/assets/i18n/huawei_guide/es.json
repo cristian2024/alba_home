@@ -1,0 +1,26 @@
+{
+  "huawei": {
+    "name": "Guía de Huawei",
+    "description": "Los pasos para que EMUI no cierre Alba de noche.",
+    "title": "Que Huawei no cierre Alba",
+    "back": "Volver",
+    "why": "EMUI cierra las apps que considera inactivas. Sin este ajuste, puede detener Alba de noche y la alarma no sonaría.",
+    "openSettings": "Abrir ajustes",
+    "unavailable": "Este teléfono no tiene esa pantalla de ajustes.",
+    "pending": "Sin comprobar",
+    "done": "Hecho",
+    "markDone": "Ya lo hice",
+    "undo": "Deshacer",
+    "markDoneSemantic": "Ya desactivé «Gestionar automáticamente» para Alba",
+    "undoSemantic": "Marcar la guía como pendiente",
+    "step1": "Batería › Inicio de aplicaciones.",
+    "step2": "Busca Alba y desactiva «Gestionar automáticamente».",
+    "step3": "Deja activadas las tres opciones.",
+    "step4": "Vuelve aquí y pulsa «Ya lo hice».",
+    "stepSemantic": "Paso {number}: {text}",
+    "summary": {
+      "pending": "Pendiente · recomendado",
+      "done": "Hecho"
+    }
+  }
+}

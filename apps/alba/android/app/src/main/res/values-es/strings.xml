@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Textos de los paquetes que muestra Android. Los de la app sustituyen a
+         los del paquete con el mismo nombre. -->
+    <string name="alarm_scheduler_alarm_quiet_channel">Alarma con Alba abierta</string>
+</resources>

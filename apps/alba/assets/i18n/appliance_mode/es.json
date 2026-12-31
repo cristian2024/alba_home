@@ -1,0 +1,6 @@
+{
+  "appliance": {
+    "name": "Modo aparato",
+    "description": "Pantalla completa, sin barras del sistema, y siempre encendida mientras está enchufado."
+  }
+}
