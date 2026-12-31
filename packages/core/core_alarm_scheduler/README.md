@@ -10,7 +10,7 @@ Contrato para programar alarmas exactas que suenan aunque la app esté cerrada, 
   - `scheduled()`: las pendientes, de la más próxima a la más lejana.
   - `watchRinging()`: las que suenan, en el orden en que empezaron.
   - `permissions()` y `requestPermissions()`.
-- `ScheduledAlarm`: un disparo único con hora UTC, textos de la notificación, sonido, volumen, subida (`fadeIn`), vibración y bucle. Repetir o posponer lo decide quien la programa.
+- `ScheduledAlarm`: un disparo único con hora UTC, textos de la notificación (y el del botón que la detiene, `stopLabel`), sonido, volumen, subida (`fadeIn`), vibración y bucle. Repetir o posponer lo decide quien la programa.
 - `AlarmPermissions`: alarmas exactas, notificaciones y pantalla completa. Sin alarmas exactas la alarma no suena a su hora (`canRing`).
 - `AlarmValidation`: rechaza horas pasadas o fuera de UTC, volúmenes fuera de rango y fundidos negativos.
 

@@ -5,7 +5,10 @@ import 'scheduled_alarm.dart';
 /// esté cerrada, la pantalla apagada o el teléfono se haya reiniciado.
 ///
 /// Cuando una alarma suena, sale de [scheduled] y pasa a [watchRinging]
-/// hasta que alguien la detiene con [stop].
+/// hasta que alguien la detiene con [stop]. También deja de sonar sin pasar
+/// por la app: con el botón de su notificación (`ScheduledAlarm.stopLabel`)
+/// o al descartarla. Quien la programó lo ve porque sale de [watchRinging], y
+/// debe darla por apagada.
 abstract interface class AlarmScheduler {
   /// Programa [alarm], sustituyendo la que tuviera el mismo id (también si
   /// estaba sonando: deja de sonar).
