@@ -7,11 +7,17 @@ class NightHours extends Equatable {
   NightHours({required this.start, required this.end}) {
     for (final int minutes in <int>[start, end]) {
       if (minutes < 0 || minutes >= minutesPerDay) {
-        throw ArgumentError.value(minutes, 'minutes', 'van de 0 a ${minutesPerDay - 1}');
+        throw ArgumentError.value(
+          minutes,
+          'minutes',
+          'van de 0 a ${minutesPerDay - 1}',
+        );
       }
     }
     if (start == end) {
-      throw ArgumentError('La noche no puede empezar y terminar a la misma hora');
+      throw ArgumentError(
+        'La noche no puede empezar y terminar a la misma hora',
+      );
     }
   }
 

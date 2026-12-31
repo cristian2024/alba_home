@@ -13,7 +13,8 @@ export 'src/testing/night_mode_query_contract.dart';
 class InMemoryNightModeQuery implements NightModeQuery {
   InMemoryNightModeQuery({NightPhase phase = NightPhase.day}) : _phase = phase;
 
-  final StreamController<NightPhase> _changes = StreamController<NightPhase>.broadcast();
+  final StreamController<NightPhase> _changes =
+      StreamController<NightPhase>.broadcast();
   NightPhase _phase;
 
   NightPhase get phase => _phase;
@@ -24,7 +25,8 @@ class InMemoryNightModeQuery implements NightModeQuery {
   }
 
   @override
-  Stream<NightPhase> watchPhase() => _replayCurrent(() => _phase, _changes.stream);
+  Stream<NightPhase> watchPhase() =>
+      _replayCurrent(() => _phase, _changes.stream);
 
   /// Cierra el stream.
   Future<void> close() => _changes.close();
@@ -34,9 +36,11 @@ class InMemoryNightModeQuery implements NightModeQuery {
 /// `nightHoursQueryContract`.
 class InMemoryNightHoursQuery implements NightHoursQuery {
   /// Sin [hours], de 22:30 a 6:45.
-  InMemoryNightHoursQuery({NightHours? hours}) : _hours = hours ?? NightHours(start: 22 * 60 + 30, end: 6 * 60 + 45);
+  InMemoryNightHoursQuery({NightHours? hours})
+    : _hours = hours ?? NightHours(start: 22 * 60 + 30, end: 6 * 60 + 45);
 
-  final StreamController<NightHours> _changes = StreamController<NightHours>.broadcast();
+  final StreamController<NightHours> _changes =
+      StreamController<NightHours>.broadcast();
   NightHours _hours;
 
   NightHours get hours => _hours;
@@ -47,7 +51,8 @@ class InMemoryNightHoursQuery implements NightHoursQuery {
   }
 
   @override
-  Stream<NightHours> watchNightHours() => _replayCurrent(() => _hours, _changes.stream);
+  Stream<NightHours> watchNightHours() =>
+      _replayCurrent(() => _hours, _changes.stream);
 
   /// Cierra el stream.
   Future<void> close() => _changes.close();

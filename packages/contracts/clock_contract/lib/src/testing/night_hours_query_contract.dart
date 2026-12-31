@@ -12,19 +12,25 @@ import '../night_hours_query.dart';
 void nightHoursQueryContract(
   String implementation, {
   required Future<NightHoursQuery> Function() create,
-  required Future<void> Function(NightHoursQuery query, NightHours hours) setHours,
+  required Future<void> Function(NightHoursQuery query, NightHours hours)
+  setHours,
   Future<void> Function(NightHoursQuery query)? dispose,
 }) {
   group('NightHoursQuery ($implementation)', () {
     late NightHoursQuery query;
-    final NightHours standard = NightHours(start: 22 * 60 + 30, end: 6 * 60 + 45);
+    final NightHours standard = NightHours(
+      start: 22 * 60 + 30,
+      end: 6 * 60 + 45,
+    );
     final NightHours later = NightHours(start: 23 * 60, end: 8 * 60);
 
     setUp(() async => query = await create());
     tearDown(() async => dispose?.call(query));
 
     test('emite el horario al suscribirse y cada cambio', () async {
-      final StreamQueue<NightHours> hours = StreamQueue<NightHours>(query.watchNightHours());
+      final StreamQueue<NightHours> hours = StreamQueue<NightHours>(
+        query.watchNightHours(),
+      );
       expect(await hours.next, standard);
 
       await setHours(query, later);
