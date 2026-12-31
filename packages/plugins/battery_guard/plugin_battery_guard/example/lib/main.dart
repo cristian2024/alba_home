@@ -77,13 +77,23 @@ class ExampleScenario {
 
 /// Todo lo que el ejemplo pone en memoria. La alarma es la próxima de las
 /// 6:30.
+///
+/// Empieza en la última situación, con su batería y su hora, no con la real:
+/// el plugin aprende cuánto baja la batería por hora, y de madrugada el 22 %
+/// parecería una bajada lenta que sí llega a la alarma. De [now] (la hora
+/// real si falta) solo sale el día.
 class ExampleWorld {
-  ExampleWorld({Duration? refreshEvery = const Duration(minutes: 1)}) : _refreshEvery = refreshEvery;
+  ExampleWorld({Duration? refreshEvery = const Duration(minutes: 1), DateTime? now})
+      : _refreshEvery = refreshEvery,
+        _today = now ?? DateTime.now();
+
+  static final ExampleScenario _initial = ExampleScenario.all.last;
 
   final Duration? _refreshEvery;
+  final DateTime _today;
   final ServiceLocator locator = ServiceLocator.instance;
-  final FixedClock clock = FixedClock(DateTime.now());
-  final InMemoryBatteryReader reader = InMemoryBatteryReader(initial: ExampleScenario.all.last.status);
+  late final FixedClock clock = FixedClock(_todayAt(_initial.hour, _initial.minute));
+  final InMemoryBatteryReader reader = InMemoryBatteryReader(initial: _initial.status);
   final InMemoryBatteryThresholdsRepository repository = InMemoryBatteryThresholdsRepository();
   final InMemoryNextAlarmQuery nextAlarm = InMemoryNextAlarmQuery();
   late final BatteryGuardPlugin plugin = BatteryGuardPlugin(locator: locator, refreshEvery: _refreshEvery);
@@ -100,10 +110,9 @@ class ExampleWorld {
   /// Pone la hora y la batería de [scenario] (la hora antes, porque cada
   /// lectura recalcula los avisos con la hora de ahora).
   void apply(ExampleScenario scenario) {
-    final DateTime today = DateTime.now();
-    final DateTime now = DateTime(today.year, today.month, today.day, scenario.hour, scenario.minute).toUtc();
+    final DateTime now = _todayAt(scenario.hour, scenario.minute);
     clock.advance(now.difference(clock.nowUtc()));
-    final DateTime todayAlarm = DateTime(today.year, today.month, today.day, 6, 30).toUtc();
+    final DateTime todayAlarm = _todayAt(6, 30);
     nextAlarm.next = NextAlarm(
       alarmId: 'ejemplo',
       ringsAt: todayAlarm.isAfter(now) ? todayAlarm : todayAlarm.add(const Duration(days: 1)),
@@ -111,6 +120,9 @@ class ExampleWorld {
     );
     reader.set(scenario.status);
   }
+
+  DateTime _todayAt(int hour, int minute) =>
+      DateTime(_today.year, _today.month, _today.day, hour, minute).toUtc();
 }
 
 class BatteryGuardExampleApp extends StatefulWidget {

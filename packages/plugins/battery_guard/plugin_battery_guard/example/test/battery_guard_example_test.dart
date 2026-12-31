@@ -9,7 +9,8 @@ void main() {
       ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight)
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final ExampleWorld world = ExampleWorld(refreshEvery: null);
+    // De madrugada: el resultado no depende de la hora a la que se abre.
+    final ExampleWorld world = ExampleWorld(refreshEvery: null, now: DateTime(2026, 12, 8, 0, 10));
     await world.start();
 
     await tester.pumpWidget(BatteryGuardExampleApp(world: world));
