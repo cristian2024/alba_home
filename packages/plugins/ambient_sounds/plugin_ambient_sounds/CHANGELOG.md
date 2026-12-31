@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2026-12-31
+
+### Cambiado
+
+- Prioridades de diez niveles (09.2): el bloque del sonido pasa del 9 al 10. Sigue delante de la próxima alarma.
+
 ## 0.1.0 - 2026-12-07
 
 ### Añadido

@@ -14,10 +14,13 @@ abstract final class SoundsAmbient {
   static const String sourceId = 'ambient_sounds';
   static const String statusId = 'ambient_sounds.playing';
 
-  /// Delante de la próxima alarma (10): a su izquierda, como en 04.4n.
-  static const int priority = 9;
+  /// Delante de la próxima alarma (11): a su izquierda, como en 04.4n.
+  static const int priority = 10;
 
-  static List<AmbientStatus> statuses(AmbientSoundsSnapshot snapshot, WallClock wallClock) {
+  static List<AmbientStatus> statuses(
+    AmbientSoundsSnapshot snapshot,
+    WallClock wallClock,
+  ) {
     final SoundSession session = snapshot.session;
     if (!session.isPlaying) {
       return const <AmbientStatus>[];
@@ -25,7 +28,9 @@ abstract final class SoundsAmbient {
     final SoundsTranslations$sounds$block$es block = soundsStrings.sounds.block;
     final String name = SoundLook.name(session.soundId);
     final Duration? remaining = session.remainingAt(snapshot.now);
-    final String? left = remaining == null ? null : SoundsFormat.left(remaining);
+    final String? left = remaining == null
+        ? null
+        : SoundsFormat.left(remaining);
     return <AmbientStatus>[
       AmbientStatus(
         id: statusId,
@@ -33,7 +38,9 @@ abstract final class SoundsAmbient {
         icon: SoundLook.icon(session.soundId).iconData,
         label: left ?? name,
         detail: left == null ? block.playing : name,
-        semanticLabel: left == null ? block.semanticForever(sound: name) : block.semantic(sound: name, left: left),
+        semanticLabel: left == null
+            ? block.semanticForever(sound: name)
+            : block.semantic(sound: name, left: left),
         priority: priority,
         route: AmbientSoundsRoutes.base,
       ),
