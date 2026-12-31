@@ -33,14 +33,15 @@ import 'presentation/timer/sleep_timer_screen.dart';
 ///
 /// Para el reloj es [AmbientStatusSource]: mientras suena, el bloque con lo
 /// que falta para el apagado (04.4n).
-class AmbientSoundsPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientStatusSource {
+class AmbientSoundsPlugin extends HomePlugin
+    implements HomePluginEntryRoute, AmbientStatusSource {
   AmbientSoundsPlugin({
     required ServiceLocator locator,
     LocalizationCoordinator? localization,
     Duration? tickEvery = const Duration(seconds: 5),
-  })  : _locator = locator,
-        _localization = localization ?? LocalizationCoordinator.instance,
-        _tickEvery = tickEvery;
+  }) : _locator = locator,
+       _localization = localization ?? LocalizationCoordinator.instance,
+       _tickEvery = tickEvery;
 
   static const String pluginId = 'ambient_sounds';
 
@@ -50,10 +51,12 @@ class AmbientSoundsPlugin extends HomePlugin implements HomePluginEntryRoute, Am
   /// Cada cuánto comprueba el apagado y pone al día lo que falta; `null`,
   /// nunca (los tests lo hacen a mano).
   final Duration? _tickEvery;
-  final StreamController<void> _languageChanges = StreamController<void>.broadcast();
+  final StreamController<void> _languageChanges =
+      StreamController<void>.broadcast();
   Timer? _tickTimer;
 
-  AmbientSoundsDependencies get _dependencies => _locator.get<AmbientSoundsDependencies>();
+  AmbientSoundsDependencies get _dependencies =>
+      _locator.get<AmbientSoundsDependencies>();
 
   @override
   String get id => pluginId;
@@ -103,21 +106,31 @@ class AmbientSoundsPlugin extends HomePlugin implements HomePluginEntryRoute, Am
         final AmbientSoundsService service = AmbientSoundsService(
           playback: locator.get<AudioPlayback>(),
           repository: locator.get<SoundPreferencesRepository>(),
-          clock: locator.isRegistered<Clock>() ? locator.get<Clock>() : const SystemClock(),
-          events: locator.isRegistered<EventBus>() ? locator.get<EventBus>() : null,
+          clock: locator.isRegistered<Clock>()
+              ? locator.get<Clock>()
+              : const SystemClock(),
+          events: locator.isRegistered<EventBus>()
+              ? locator.get<EventBus>()
+              : null,
         );
         await service.start();
         locator.registerSingleton<AmbientSoundsDependencies>(
           AmbientSoundsDependencies(
             service: service,
-            wallClock: locator.isRegistered<WallClock>() ? locator.get<WallClock>() : const SystemWallClock(),
+            wallClock: locator.isRegistered<WallClock>()
+                ? locator.get<WallClock>()
+                : const SystemWallClock(),
           ),
-          dispose: (AmbientSoundsDependencies dependencies) => dependencies.service.dispose(),
+          dispose: (AmbientSoundsDependencies dependencies) =>
+              dependencies.service.dispose(),
         );
         _localization.languageCode.addListener(_onLanguageChanged);
         final Duration? every = _tickEvery;
         if (every != null) {
-          _tickTimer = Timer.periodic(every, (Timer timer) => unawaited(service.tick()));
+          _tickTimer = Timer.periodic(
+            every,
+            (Timer timer) => unawaited(service.tick()),
+          );
         }
       },
     );
@@ -133,15 +146,19 @@ class AmbientSoundsPlugin extends HomePlugin implements HomePluginEntryRoute, Am
   Stream<List<AmbientStatus>> watchStatuses() {
     final AmbientSoundsService service = _dependencies.service;
     final WallClock wallClock = _dependencies.wallClock;
-    final List<StreamSubscription<Object?>> subscriptions = <StreamSubscription<Object?>>[];
+    final List<StreamSubscription<Object?>> subscriptions =
+        <StreamSubscription<Object?>>[];
     late final StreamController<List<AmbientStatus>> controller;
-    void add(AmbientSoundsSnapshot snapshot) => controller.add(SoundsAmbient.statuses(snapshot, wallClock));
+    void add(AmbientSoundsSnapshot snapshot) =>
+        controller.add(SoundsAmbient.statuses(snapshot, wallClock));
     controller = StreamController<List<AmbientStatus>>(
       onListen: () {
         add(service.current);
         subscriptions
           ..add(service.changes.listen(add))
-          ..add(_languageChanges.stream.listen((void _) => add(service.current)));
+          ..add(
+            _languageChanges.stream.listen((void _) => add(service.current)),
+          );
       },
       onCancel: () {
         for (final StreamSubscription<Object?> subscription in subscriptions) {
@@ -155,25 +172,32 @@ class AmbientSoundsPlugin extends HomePlugin implements HomePluginEntryRoute, Am
 
   @override
   List<RouteBase> get routes => <RouteBase>[
-        GoRoute(
-          path: AmbientSoundsRoutes.base,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<AmbientSoundsCubit>(
-            create: (BuildContext context) => AmbientSoundsCubit(_dependencies.service),
+    GoRoute(
+      path: AmbientSoundsRoutes.base,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<AmbientSoundsCubit>(
+            create: (BuildContext context) =>
+                AmbientSoundsCubit(_dependencies.service),
             child: SoundsScreen(
               catalog: _dependencies.service.catalog,
               wallClock: _dependencies.wallClock,
               onOpenTimer: () => context.push(AmbientSoundsRoutes.timer),
             ),
           ),
-        ),
-        GoRoute(
-          path: AmbientSoundsRoutes.timer,
-          builder: (BuildContext context, GoRouterState state) => BlocProvider<AmbientSoundsCubit>(
-            create: (BuildContext context) => AmbientSoundsCubit(_dependencies.service),
-            child: SleepTimerScreen(wallClock: _dependencies.wallClock, onBack: () => _leave(context)),
+    ),
+    GoRoute(
+      path: AmbientSoundsRoutes.timer,
+      builder: (BuildContext context, GoRouterState state) =>
+          BlocProvider<AmbientSoundsCubit>(
+            create: (BuildContext context) =>
+                AmbientSoundsCubit(_dependencies.service),
+            child: SleepTimerScreen(
+              wallClock: _dependencies.wallClock,
+              onBack: () => _leave(context),
+            ),
           ),
-        ),
-      ];
+    ),
+  ];
 
   /// Vuelve atrás o, si es la primera pantalla, a los sonidos.
   static void _leave(BuildContext context) {

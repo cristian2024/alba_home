@@ -28,12 +28,24 @@ void main() {
     late EventBus events;
     late AmbientSoundsService service;
 
-    Future<void> start({Set<String> unplayable = const <String>{}, SoundPreferences? preferences}) async {
-      playback = InMemoryAudioPlayback(unplayableAssets: <String>{for (final String id in unplayable) assetOf(id)});
+    Future<void> start({
+      Set<String> unplayable = const <String>{},
+      SoundPreferences? preferences,
+    }) async {
+      playback = InMemoryAudioPlayback(
+        unplayableAssets: <String>{
+          for (final String id in unplayable) assetOf(id),
+        },
+      );
       repository = InMemorySoundPreferencesRepository(preferences: preferences);
       clock = FixedClock(local(23, 15));
       events = EventBus();
-      service = AmbientSoundsService(playback: playback, repository: repository, clock: clock, events: events);
+      service = AmbientSoundsService(
+        playback: playback,
+        repository: repository,
+        clock: clock,
+        events: events,
+      );
       await service.start();
     }
 
@@ -43,7 +55,12 @@ void main() {
     });
 
     test('al empezar lee las preferencias y no suena nada', () async {
-      await start(preferences: SoundPreferences(lastSoundId: AmbientSoundCatalog.waves, volume: SoundVolume(70)));
+      await start(
+        preferences: SoundPreferences(
+          lastSoundId: AmbientSoundCatalog.waves,
+          volume: SoundVolume(70),
+        ),
+      );
 
       expect(service.current.session, const SoundSession.stopped());
       expect(service.current.preferences.volume, SoundVolume(70));
@@ -52,20 +69,23 @@ void main() {
       expect(playback.state.isPlaying, isFalse);
     });
 
-    test('poner un sonido lo reproduce en bucle con el volumen guardado y lo recuerda', () async {
-      await start();
+    test(
+      'poner un sonido lo reproduce en bucle con el volumen guardado y lo recuerda',
+      () async {
+        await start();
 
-      await service.play(AmbientSoundCatalog.rain);
+        await service.play(AmbientSoundCatalog.rain);
 
-      expect(service.current.session.isPlaying, isTrue);
-      expect(service.current.session.soundId, AmbientSoundCatalog.rain);
-      expect(service.current.session.endsAt, local(23, 45));
-      expect(playback.state.track?.asset, assetOf(AmbientSoundCatalog.rain));
-      expect(playback.state.volume, 0.4);
-      expect(playback.state.loop, isTrue);
-      expect(playback.fades.last, AmbientSoundsService.fadeIn);
-      expect((await repository.get()).lastSoundId, AmbientSoundCatalog.rain);
-    });
+        expect(service.current.session.isPlaying, isTrue);
+        expect(service.current.session.soundId, AmbientSoundCatalog.rain);
+        expect(service.current.session.endsAt, local(23, 45));
+        expect(playback.state.track?.asset, assetOf(AmbientSoundCatalog.rain));
+        expect(playback.state.volume, 0.4);
+        expect(playback.state.loop, isTrue);
+        expect(playback.fades.last, AmbientSoundsService.fadeIn);
+        expect((await repository.get()).lastSoundId, AmbientSoundCatalog.rain);
+      },
+    );
 
     test('un sonido que no está en el catálogo falla', () async {
       await start();
@@ -98,23 +118,29 @@ void main() {
       expect(repository.saves, 0);
     });
 
-    test('pausar baja y para; seguir vuelve con lo que le quedaba al apagado', () async {
-      await start();
-      await service.play(AmbientSoundCatalog.rain);
-      clock.advance(const Duration(minutes: 10));
+    test(
+      'pausar baja y para; seguir vuelve con lo que le quedaba al apagado',
+      () async {
+        await start();
+        await service.play(AmbientSoundCatalog.rain);
+        clock.advance(const Duration(minutes: 10));
 
-      await service.togglePause();
-      expect(service.current.session.status, SoundSessionStatus.paused);
-      expect(service.current.session.remaining, const Duration(minutes: 20));
-      expect(playback.state.isPlaying, isFalse);
-      expect(playback.fades.last, AmbientSoundsService.fadeOut);
+        await service.togglePause();
+        expect(service.current.session.status, SoundSessionStatus.paused);
+        expect(service.current.session.remaining, const Duration(minutes: 20));
+        expect(playback.state.isPlaying, isFalse);
+        expect(playback.fades.last, AmbientSoundsService.fadeOut);
 
-      clock.advance(const Duration(hours: 1));
-      await service.togglePause();
-      expect(service.current.session.isPlaying, isTrue);
-      expect(service.current.session.endsAt, local(23, 25).add(const Duration(hours: 1, minutes: 20)));
-      expect(playback.state.isPlaying, isTrue);
-    });
+        clock.advance(const Duration(hours: 1));
+        await service.togglePause();
+        expect(service.current.session.isPlaying, isTrue);
+        expect(
+          service.current.session.endsAt,
+          local(23, 25).add(const Duration(hours: 1, minutes: 20)),
+        );
+        expect(playback.state.isPlaying, isTrue);
+      },
+    );
 
     test('pausar sin nada sonando o con fallo no hace nada', () async {
       await start(unplayable: <String>{AmbientSoundCatalog.rain});
@@ -140,19 +166,22 @@ void main() {
       expect(playback.fades.length, fades);
     });
 
-    test('el volumen sube y baja de 10 en 10, se guarda y cambia lo que suena', () async {
-      await start();
-      await service.play(AmbientSoundCatalog.rain);
+    test(
+      'el volumen sube y baja de 10 en 10, se guarda y cambia lo que suena',
+      () async {
+        await start();
+        await service.play(AmbientSoundCatalog.rain);
 
-      await service.changeVolume(up: true);
-      expect(service.current.preferences.volume, SoundVolume(50));
-      expect(playback.state.volume, 0.5);
-      expect((await repository.get()).volume, SoundVolume(50));
+        await service.changeVolume(up: true);
+        expect(service.current.preferences.volume, SoundVolume(50));
+        expect(playback.state.volume, 0.5);
+        expect((await repository.get()).volume, SoundVolume(50));
 
-      await service.changeVolume(up: false);
-      await service.changeVolume(up: false);
-      expect(playback.state.volume, 0.3);
-    });
+        await service.changeVolume(up: false);
+        await service.changeVolume(up: false);
+        expect(playback.state.volume, 0.3);
+      },
+    );
 
     test('en el límite el volumen no cambia', () async {
       await start(preferences: SoundPreferences(volume: SoundVolume(100)));
@@ -180,7 +209,10 @@ void main() {
 
       await service.setTimer(SleepTimerOption.hour1);
 
-      expect(service.current.session.endsAt, local(23, 20).add(const Duration(hours: 1)));
+      expect(
+        service.current.session.endsAt,
+        local(23, 20).add(const Duration(hours: 1)),
+      );
       expect((await repository.get()).timer, SleepTimerOption.hour1);
     });
 
@@ -225,8 +257,11 @@ void main() {
       // bajada.
       final Completer<void> stopping = Completer<void>();
       final _SlowStopPlayback slow = _SlowStopPlayback(stopping.future);
-      final AmbientSoundsService slowService =
-          AmbientSoundsService(playback: slow, repository: repository, clock: clock);
+      final AmbientSoundsService slowService = AmbientSoundsService(
+        playback: slow,
+        repository: repository,
+        clock: clock,
+      );
       await slowService.start();
       await slowService.play(AmbientSoundCatalog.rain);
       clock.advance(const Duration(minutes: 29, seconds: 30));
@@ -247,7 +282,9 @@ void main() {
       await start();
       await service.play(AmbientSoundCatalog.rain);
 
-      events.publish(AlarmRang(alarmId: 'a1', label: '', rangAt: local(23, 20)));
+      events.publish(
+        AlarmRang(alarmId: 'a1', label: '', rangAt: local(23, 20)),
+      );
       await pumpEventQueue();
 
       expect(service.current.session, const SoundSession.stopped());
@@ -261,14 +298,29 @@ void main() {
     });
 
     test('lo que falta, redondeado al minuto hacia arriba', () {
-      expect(SoundsFormat.left(const Duration(minutes: 27, seconds: 10)), '28 min');
+      expect(
+        SoundsFormat.left(const Duration(minutes: 27, seconds: 10)),
+        '28 min',
+      );
       expect(SoundsFormat.left(const Duration(hours: 2)), '2 h');
       expect(SoundsFormat.left(const Duration(hours: 1, minutes: 5)), '1 h 05');
     });
 
     test('las seis opciones del apagado', () {
-      expect(<String>[for (final SleepTimerOption option in SleepTimerOption.values) SoundsFormat.option(option)],
-          <String>['15 min', '30 min', '45 min', '1 hora', '2 horas', 'No apagar']);
+      expect(
+        <String>[
+          for (final SleepTimerOption option in SleepTimerOption.values)
+            SoundsFormat.option(option),
+        ],
+        <String>[
+          '15 min',
+          '30 min',
+          '45 min',
+          '1 hora',
+          '2 horas',
+          'No apagar',
+        ],
+      );
     });
   });
 
@@ -282,19 +334,38 @@ void main() {
 
   group('SoundLook', () {
     test('cada sonido tiene icono, nombre y detalle', () {
-      expect(<AppIconData>[for (final AmbientSound sound in AmbientSoundCatalog.standard) SoundLook.icon(sound.id)],
-          <AppIconData>[
-            AppIcons.rain,
-            AppIcons.waves,
-            AppIcons.fan,
-            AppIcons.noise,
-            AppIcons.wind,
-            AppIcons.flame,
-            AppIcons.storm,
-            AppIcons.sprout,
-          ]);
-      expect(<String>[for (final AmbientSound sound in AmbientSoundCatalog.standard) SoundLook.name(sound.id)],
-          <String>['Lluvia', 'Olas', 'Ventilador', 'Ruido marrón', 'Viento', 'Chimenea', 'Tormenta', 'Grillos']);
+      expect(
+        <AppIconData>[
+          for (final AmbientSound sound in AmbientSoundCatalog.standard)
+            SoundLook.icon(sound.id),
+        ],
+        <AppIconData>[
+          AppIcons.rain,
+          AppIcons.waves,
+          AppIcons.fan,
+          AppIcons.noise,
+          AppIcons.wind,
+          AppIcons.flame,
+          AppIcons.storm,
+          AppIcons.sprout,
+        ],
+      );
+      expect(
+        <String>[
+          for (final AmbientSound sound in AmbientSoundCatalog.standard)
+            SoundLook.name(sound.id),
+        ],
+        <String>[
+          'Lluvia',
+          'Olas',
+          'Ventilador',
+          'Ruido marrón',
+          'Viento',
+          'Chimenea',
+          'Tormenta',
+          'Grillos',
+        ],
+      );
       expect(SoundLook.detail(AmbientSoundCatalog.crickets), 'Noche de verano');
     });
 
@@ -308,17 +379,30 @@ void main() {
 
   group('SoundsAmbient (04.4n)', () {
     AmbientSoundsSnapshot snapshot(SoundSession session, {DateTime? now}) =>
-        AmbientSoundsSnapshot(session: session, preferences: SoundPreferences(), now: now ?? local(23, 17));
+        AmbientSoundsSnapshot(
+          session: session,
+          preferences: SoundPreferences(),
+          now: now ?? local(23, 17),
+        );
 
     test('parado, sin bloque', () {
-      expect(SoundsAmbient.statuses(snapshot(const SoundSession.stopped()), bogota), isEmpty);
+      expect(
+        SoundsAmbient.statuses(snapshot(const SoundSession.stopped()), bogota),
+        isEmpty,
+      );
     });
 
     test('sonando, lo que falta y el sonido, a la izquierda de la alarma', () {
-      final SoundSession session =
-          const SoundSession.stopped().start(AmbientSoundCatalog.rain, SleepTimerOption.minutes30, local(23, 15));
+      final SoundSession session = const SoundSession.stopped().start(
+        AmbientSoundCatalog.rain,
+        SleepTimerOption.minutes30,
+        local(23, 15),
+      );
 
-      final AmbientStatus status = SoundsAmbient.statuses(snapshot(session), bogota).single;
+      final AmbientStatus status = SoundsAmbient.statuses(
+        snapshot(session),
+        bogota,
+      ).single;
 
       expect(status.label, '28 min');
       expect(status.detail, 'Lluvia');
@@ -329,10 +413,16 @@ void main() {
     });
 
     test('sin apagado, el sonido y «Sonando»', () {
-      final SoundSession session =
-          const SoundSession.stopped().start(AmbientSoundCatalog.waves, SleepTimerOption.never, local(23, 15));
+      final SoundSession session = const SoundSession.stopped().start(
+        AmbientSoundCatalog.waves,
+        SleepTimerOption.never,
+        local(23, 15),
+      );
 
-      final AmbientStatus status = SoundsAmbient.statuses(snapshot(session), bogota).single;
+      final AmbientStatus status = SoundsAmbient.statuses(
+        snapshot(session),
+        bogota,
+      ).single;
 
       expect(status.label, 'Olas');
       expect(status.detail, 'Sonando');
@@ -358,32 +448,43 @@ void main() {
       expect(plugin.entryRoute, AmbientSoundsRoutes.base);
       expect(await plugin.isAvailable(), isTrue);
       expect(harness.localization.translate('sounds.name'), 'Sonidos');
-      expect(harness.localization.translate('sounds.catalog'), 'sounds.catalog');
+      expect(
+        harness.localization.translate('sounds.catalog'),
+        'sounds.catalog',
+      );
     });
 
-    test('el bloque sale al poner un sonido, se va al parar y vuelve con el idioma', () async {
-      harness = Harness();
-      await harness.start();
-      final AmbientSoundsService service = harness.locator.get<AmbientSoundsDependencies>().service;
-      final List<List<AmbientStatus>> seen = <List<AmbientStatus>>[];
-      final StreamSubscription<List<AmbientStatus>> subscription = harness.plugin.watchStatuses().listen(seen.add);
-      await pumpEventQueue();
-      expect(seen.single, isEmpty);
+    test(
+      'el bloque sale al poner un sonido, se va al parar y vuelve con el idioma',
+      () async {
+        harness = Harness();
+        await harness.start();
+        final AmbientSoundsService service = harness.locator
+            .get<AmbientSoundsDependencies>()
+            .service;
+        final List<List<AmbientStatus>> seen = <List<AmbientStatus>>[];
+        final StreamSubscription<List<AmbientStatus>> subscription = harness
+            .plugin
+            .watchStatuses()
+            .listen(seen.add);
+        await pumpEventQueue();
+        expect(seen.single, isEmpty);
 
-      await service.play(AmbientSoundCatalog.rain);
-      await pumpEventQueue();
-      expect(seen.last.single.label, '30 min');
+        await service.play(AmbientSoundCatalog.rain);
+        await pumpEventQueue();
+        expect(seen.last.single.label, '30 min');
 
-      harness.localization.setLanguage('en');
-      await pumpEventQueue();
-      expect(seen.last.single.detail, 'Rain');
-      harness.localization.setLanguage('es');
+        harness.localization.setLanguage('en');
+        await pumpEventQueue();
+        expect(seen.last.single.detail, 'Rain');
+        harness.localization.setLanguage('es');
 
-      await service.stop();
-      await pumpEventQueue();
-      expect(seen.last, isEmpty);
-      await subscription.cancel();
-    });
+        await service.stop();
+        await pumpEventQueue();
+        expect(seen.last, isEmpty);
+        await subscription.cancel();
+      },
+    );
 
     test('comprueba el apagado cada pocos segundos', () async {
       harness = Harness();
@@ -396,7 +497,9 @@ void main() {
         ..registerSingleton<AudioPlayback>(harness.playback)
         ..registerSingleton<SoundPreferencesRepository>(harness.repository);
       await plugin.initialize();
-      final AmbientSoundsService service = harness.locator.get<AmbientSoundsDependencies>().service;
+      final AmbientSoundsService service = harness.locator
+          .get<AmbientSoundsDependencies>()
+          .service;
 
       final AmbientSoundsSnapshot snapshot = await service.changes.first;
 
@@ -415,22 +518,31 @@ void main() {
       harness = Harness();
       await harness.start();
 
-      harness.localization.overrideTranslations('ambient_sounds', 'es', <String, Object?>{
-        'sounds': <String, Object?>{'title': 'Para dormir'},
-      });
+      harness.localization.overrideTranslations(
+        'ambient_sounds',
+        'es',
+        <String, Object?>{
+          'sounds': <String, Object?>{'title': 'Para dormir'},
+        },
+      );
 
       expect(harness.localization.translate('sounds.title'), 'Para dormir');
-      harness.localization.overrideTranslations('ambient_sounds', 'es', <String, Object?>{
-        'sounds': <String, Object?>{'title': 'Sonidos'},
-      });
+      harness.localization.overrideTranslations(
+        'ambient_sounds',
+        'es',
+        <String, Object?>{
+          'sounds': <String, Object?>{'title': 'Sonidos'},
+        },
+      );
     });
   });
 
   test('el cubit deja de escuchar al cerrarse', () async {
     final Harness harness = Harness();
     await harness.start();
-    final AmbientSoundsCubit cubit =
-        AmbientSoundsCubit(harness.locator.get<AmbientSoundsDependencies>().service);
+    final AmbientSoundsCubit cubit = AmbientSoundsCubit(
+      harness.locator.get<AmbientSoundsDependencies>().service,
+    );
 
     await cubit.close();
     cubit.play(AmbientSoundCatalog.rain);
@@ -456,11 +568,18 @@ class _SlowStopPlayback implements AudioPlayback {
   Stream<PlaybackState> watchState() => const Stream<PlaybackState>.empty();
 
   @override
-  Future<void> play(AudioTrack track, {double volume = 1, bool loop = true, Duration fadeIn = Duration.zero}) async =>
-      plays++;
+  Future<void> play(
+    AudioTrack track, {
+    double volume = 1,
+    bool loop = true,
+    Duration fadeIn = Duration.zero,
+  }) async => plays++;
 
   @override
-  Future<void> setVolume(double volume, {Duration fade = Duration.zero}) async => volumes.add(volume);
+  Future<void> setVolume(
+    double volume, {
+    Duration fade = Duration.zero,
+  }) async => volumes.add(volume);
 
   @override
   Future<void> stop({Duration fadeOut = Duration.zero}) => _stopped;
