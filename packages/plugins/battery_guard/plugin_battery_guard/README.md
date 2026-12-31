@@ -29,6 +29,8 @@ Las reglas son las de `battery_guard_domain`. El plugin recalcula con cada lectu
 - La alarma «En riesgo» abre la lista de alarmas (`AlarmPublicRoutes.alarms` de `alarm_contract`), igual que el bloque de la alarma al que tapa. Los bloques del nivel y de la temperatura abren los avisos de batería.
 - El icono del nivel, y el de los banners de «no llega a la alarma» y batería baja, sigue a la carga: una raya por debajo del 34 %, dos hasta el 66 % y tres desde el 67 %; la crítica lleva la batería de alerta.
 
+- **Ajustes**: registra una `SettingsSummaryQuery` (`settings_contract`) con el nombre de `BatteryGuardRoutes.settings`, el resumen de su fila en el índice: «Baja al 20 %, alta al 80 %». Solo emite cuando cambian los umbrales.
+
 ## Pantallas
 
 | Ruta | Pantallas | Qué es |

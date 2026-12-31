@@ -11,6 +11,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:settings_contract/settings_contract.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import 'battery_guard_dependencies.dart';
@@ -34,8 +35,9 @@ import 'presentation/settings/battery_settings_screen.dart';
 ///
 /// Para el reloj es [AmbientStatusSource] (nivel, temperatura y alarma en
 /// riesgo) y [AmbientAlertSource] (la crítica a pantalla completa y los
-/// banners).
-class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, AmbientAlertSource {
+/// banners). Registra en su scope el resumen de Ajustes de los avisos
+/// (`SettingsSummaryQuery` con el nombre de [BatteryGuardRoutes.settings]).
+class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, AmbientAlertSource, SettingsSummaryQuery {
   BatteryGuardPlugin({
     required ServiceLocator locator,
     LocalizationCoordinator? localization,
@@ -70,7 +72,7 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
   IconData get icon => AppIcons.battery.iconData;
 
   @override
-  String get version => '0.1.2';
+  String get version => '0.1.3';
 
   @override
   Future<bool> isAvailable() async => true;
@@ -113,6 +115,7 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
           ),
           dispose: (BatteryGuardDependencies dependencies) => dependencies.service.dispose(),
         );
+        locator.registerSingleton<SettingsSummaryQuery>(this, instanceName: BatteryGuardRoutes.settings);
         _localization.languageCode.addListener(_onLanguageChanged);
         final Duration? every = _refreshEvery;
         if (every != null) {
@@ -135,6 +138,12 @@ class BatteryGuardPlugin extends HomePlugin implements AmbientStatusSource, Ambi
   @override
   Stream<List<AmbientAlert>> watchAlerts() =>
       _replayMapped((BatteryGuardSnapshot snapshot) => BatteryAmbient.alerts(snapshot, _dependencies.wallClock));
+
+  /// Los umbrales en Ajustes. Solo emite cuando cambian, no con cada lectura
+  /// de la batería.
+  @override
+  Stream<SettingsSummary> watchSettingsSummary() =>
+      _replayMapped((BatteryGuardSnapshot snapshot) => BatteryAmbient.settingsSummary(snapshot.thresholds)).distinct();
 
   @override
   Future<void> onAction(String alertId, String actionId) async {

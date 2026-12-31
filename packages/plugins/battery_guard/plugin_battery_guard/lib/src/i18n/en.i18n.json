@@ -48,7 +48,8 @@
       "temperature": "Temperature",
       "temperatureDetail": "Warning if the phone gets hot",
       "lower": "Lower the {name} warning",
-      "raise": "Raise the {name} warning"
+      "raise": "Raise the {name} warning",
+      "summary": "Low at {low}, high at {high}"
     }
   }
 }

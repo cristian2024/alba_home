@@ -9,6 +9,8 @@ import 'package:core_utils/core_utils.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
+import 'package:settings_contract/settings_contract.dart';
+import 'package:settings_contract/testing.dart';
 import 'package:plugin_battery_guard/src/domain/battery_guard_service.dart';
 import 'package:plugin_battery_guard/src/domain/battery_threshold_steps.dart';
 import 'package:plugin_battery_guard/src/presentation/common/battery_ambient.dart';
@@ -165,6 +167,34 @@ void main() {
 
     tearDown(() => harness.dispose());
 
+    settingsSummaryQueryContract(
+      'BatteryGuardPlugin',
+      create: () async {
+        harness = Harness();
+        await harness.start();
+        return harness.plugin;
+      },
+      change: (SettingsSummaryQuery query) async {
+        await harness.repository.save(BatteryThresholds(low: 30));
+        await pumpEventQueue();
+      },
+    );
+
+    test('resume en Ajustes los umbrales, sin repetirse con cada lectura', () async {
+      harness = Harness();
+      await harness.start();
+
+      expect(harness.locator.get<SettingsSummaryQuery>(instanceName: BatteryGuardRoutes.settings), same(harness.plugin));
+      final StreamQueue<SettingsSummary> summaries = StreamQueue<SettingsSummary>(harness.plugin.watchSettingsSummary());
+      expect(await summaries.next, const SettingsSummary('Baja al 20 %, alta al 80 %'));
+
+      harness.reader.set(unplugged(63));
+      await pumpEventQueue();
+      await harness.repository.save(BatteryThresholds(low: 25, high: 90));
+      expect(await summaries.next, const SettingsSummary('Baja al 25 %, alta al 90 %'));
+      await summaries.cancel();
+    });
+
     Future<(List<AmbientStatus>, List<AmbientAlert>)> ambient() async {
       final StreamQueue<List<AmbientStatus>> statuses = StreamQueue<List<AmbientStatus>>(harness.plugin.watchStatuses());
       final StreamQueue<List<AmbientAlert>> alerts = StreamQueue<List<AmbientAlert>>(harness.plugin.watchAlerts());
@@ -185,7 +215,7 @@ void main() {
       expect(harness.plugin.nameKey, 'battery.name');
       expect(harness.plugin.descriptionKey, 'battery.description');
       expect(harness.plugin.icon, AppIcons.battery.iconData);
-      expect(harness.plugin.version, '0.1.2');
+      expect(harness.plugin.version, '0.1.3');
       expect(await harness.plugin.isAvailable(), isTrue);
       final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
       expect(statuses, isEmpty);

@@ -2,6 +2,7 @@ import 'package:alarm_contract/alarm_contract.dart';
 import 'package:battery_guard_domain/battery_guard_domain.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:design_system/design_system.dart';
+import 'package:settings_contract/settings_contract.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import '../../domain/battery_guard_service.dart';
@@ -75,6 +76,14 @@ abstract final class BatteryAmbient {
   static const String sourceId = 'battery_guard';
 
   static BatteryTranslations$battery$es get _strings => batteryStrings.battery;
+
+  /// Los umbrales en Ajustes (08.1): «Baja al 20 %, alta al 80 %».
+  static SettingsSummary settingsSummary(BatteryThresholds thresholds) => SettingsSummary(
+        _strings.settings.summary(
+          low: BatteryFormat.percent(thresholds.low),
+          high: BatteryFormat.percent(thresholds.high),
+        ),
+      );
 
   /// Los bloques de los avisos activos, aceptados o no. «No llega a la
   /// alarma» pone la alarma «En riesgo» y el nivel con su misma prioridad,
