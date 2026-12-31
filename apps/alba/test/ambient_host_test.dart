@@ -12,7 +12,8 @@ import 'package:go_router/go_router.dart';
 
 /// Plugin que publica los avisos de un [InMemoryAmbientAlertSource].
 class _AlertPlugin extends HomePlugin implements AmbientAlertSource {
-  _AlertPlugin(this.id, [List<AmbientAlert> initial = const <AmbientAlert>[]]) : source = InMemoryAmbientAlertSource(initial);
+  _AlertPlugin(this.id, [List<AmbientAlert> initial = const <AmbientAlert>[]])
+    : source = InMemoryAmbientAlertSource(initial);
 
   @override
   final String id;
@@ -37,7 +38,8 @@ class _AlertPlugin extends HomePlugin implements AmbientAlertSource {
   @override
   Stream<List<AmbientAlert>> watchAlerts() => source.watchAlerts();
   @override
-  Future<void> onAction(String alertId, String actionId) => source.onAction(alertId, actionId);
+  Future<void> onAction(String alertId, String actionId) =>
+      source.onAction(alertId, actionId);
 }
 
 /// Plugin que publica bloques de estado.
@@ -55,7 +57,8 @@ class _QuietPlugin extends _AlertPlugin {
   _QuietPlugin() : super('quiet');
 }
 
-AmbientAlert _alert(String source, String id, int priority, {String? route}) => AmbientAlert(
+AmbientAlert _alert(String source, String id, int priority, {String? route}) =>
+    AmbientAlert(
       id: id,
       sourceId: source,
       priority: priority,
@@ -66,25 +69,52 @@ AmbientAlert _alert(String source, String id, int priority, {String? route}) => 
     );
 
 void main() {
-  test('junta los avisos de todos los plugins y gana el de menor prioridad', () async {
-    final _AlertPlugin battery = _AlertPlugin('battery', <AmbientAlert>[_alert('battery', 'critical', 3)]);
-    final _AlertPlugin alarm = _AlertPlugin('alarm');
-    final StreamQueue<AmbientResolution> resolutions = StreamQueue<AmbientResolution>(
-      AmbientHost(<HomePlugin>[battery, alarm]).watch(),
-    );
+  test(
+    'junta los avisos de todos los plugins y gana el de menor prioridad',
+    () async {
+      final _AlertPlugin battery = _AlertPlugin('battery', <AmbientAlert>[
+        _alert('battery', 'critical', 3),
+      ]);
+      final _AlertPlugin alarm = _AlertPlugin('alarm');
+      final StreamQueue<AmbientResolution> resolutions =
+          StreamQueue<AmbientResolution>(
+            AmbientHost(<HomePlugin>[battery, alarm]).watch(),
+          );
 
-    expect((await resolutions.next).fullScreen?.id, 'critical');
-    expect((await resolutions.next).fullScreen?.id, 'critical');
+      expect((await resolutions.next).fullScreen?.id, 'critical');
+      expect((await resolutions.next).fullScreen?.id, 'critical');
 
-    alarm.source.set(<AmbientAlert>[_alert('alarm', 'ringing', 1, route: '/alarm/ringing')]);
-    final AmbientResolution both = await resolutions.next;
-    expect(both.fullScreen?.id, 'ringing');
-    expect(both.queuedFullScreen.single.id, 'critical');
+      alarm.source.set(<AmbientAlert>[
+        _alert('alarm', 'ringing', 1, route: '/alarm/ringing'),
+      ]);
+      final AmbientResolution both = await resolutions.next;
+      expect(both.fullScreen?.id, 'ringing');
+      expect(both.queuedFullScreen.single.id, 'critical');
 
-    alarm.source.set(const <AmbientAlert>[]);
-    expect((await resolutions.next).fullScreen?.id, 'critical');
-    await resolutions.cancel();
-  });
+      alarm.source.set(const <AmbientAlert>[]);
+      expect((await resolutions.next).fullScreen?.id, 'critical');
+      await resolutions.cancel();
+    },
+  );
+
+  test(
+    'avisa si hay algo más importante a pantalla completa, aunque se escuche antes de tener los plugins',
+    () async {
+      final _AlertPlugin battery = _AlertPlugin('battery');
+      final AmbientHost host = AmbientHost();
+      final StreamQueue<bool> above = StreamQueue<bool>(
+        host.watchFullScreenAbove(4),
+      );
+      host.attach(<HomePlugin>[battery]);
+      expect(await above.next, isFalse);
+
+      battery.source.set(<AmbientAlert>[_alert('battery', 'critical', 3)]);
+      expect(await above.next, isTrue);
+      battery.source.set(<AmbientAlert>[_alert('agenda', 'alert', 4)]);
+      expect(await above.next, isFalse);
+      await above.cancel();
+    },
+  );
 
   test('pasa cada acción al plugin que publicó el aviso', () async {
     final _AlertPlugin alarm = _AlertPlugin('alarm');
@@ -98,12 +128,22 @@ void main() {
 
   test('junta los bloques de estado por prioridad', () async {
     final _StatusPlugin alarm = _StatusPlugin('alarm');
-    final StreamQueue<AmbientResolution> resolutions = StreamQueue<AmbientResolution>(AmbientHost(<HomePlugin>[alarm]).watch());
+    final StreamQueue<AmbientResolution> resolutions =
+        StreamQueue<AmbientResolution>(
+          AmbientHost(<HomePlugin>[alarm]).watch(),
+        );
     expect((await resolutions.next).statuses, isEmpty);
     await resolutions.next;
 
     alarm.statuses.set(const <AmbientStatus>[
-      AmbientStatus(id: 'b', sourceId: 'alarm', icon: IconData(0xE000), label: '6:30', semanticLabel: 'b', priority: 10),
+      AmbientStatus(
+        id: 'b',
+        sourceId: 'alarm',
+        icon: IconData(0xE000),
+        label: '6:30',
+        semanticLabel: 'b',
+        priority: 10,
+      ),
     ]);
     expect((await resolutions.next).statuses.single.label, '6:30');
     await resolutions.cancel();
@@ -122,8 +162,10 @@ void main() {
         title: 'Batería baja',
       ),
     ]);
-    final AmbientHost host = AmbientHost()..attach(<HomePlugin>[battery], nightMode: nightMode);
-    final StreamQueue<AmbientResolution> resolutions = StreamQueue<AmbientResolution>(host.watch());
+    final AmbientHost host = AmbientHost()
+      ..attach(<HomePlugin>[battery], nightMode: nightMode);
+    final StreamQueue<AmbientResolution> resolutions =
+        StreamQueue<AmbientResolution>(host.watch());
     expect((await resolutions.next).banner?.id, 'low');
 
     nightMode.phase = NightPhase.night;

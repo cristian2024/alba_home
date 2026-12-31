@@ -1,3 +1,4 @@
+import 'package:plugin_agenda/plugin_agenda.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
 import 'package:plugin_appliance_mode/plugin_appliance_mode.dart';
@@ -16,6 +17,7 @@ import 'package:plugin_settings/plugin_settings.dart';
 /// claves y el respaldo.
 const List<String> injectedTranslationPackages = <String>[
   'core_ui',
+  AgendaPlugin.pluginId,
   AlarmPlugin.pluginId,
   AmbientSoundsPlugin.pluginId,
   ApplianceModePlugin.pluginId,

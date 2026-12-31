@@ -76,10 +76,10 @@ class _IdleReturnState extends State<IdleReturn> {
 
   @override
   Widget build(BuildContext context) => Listener(
-        behavior: HitTestBehavior.translucent,
-        onPointerDown: (PointerDownEvent _) => _restart(),
-        onPointerMove: (PointerMoveEvent _) => _restart(),
-        onPointerUp: (PointerUpEvent _) => _restart(),
-        child: widget.child,
-      );
+    behavior: HitTestBehavior.translucent,
+    onPointerDown: (PointerDownEvent _) => _restart(),
+    onPointerMove: (PointerMoveEvent _) => _restart(),
+    onPointerUp: (PointerUpEvent _) => _restart(),
+    child: widget.child,
+  );
 }

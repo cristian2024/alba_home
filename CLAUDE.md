@@ -43,11 +43,15 @@ Mismas pautas que home_tasks y la skill `flutter-guidelines`; aquí va lo propio
 
 ## Contrato de plugin
 - `HomePlugin` de `core_contracts` con interfaces opcionales que el host busca con un patrón de tipo: `HomePluginEntryRoute` (la pantalla del modo), `AmbientStatusSource` (cápsulas en el reloj) y `AmbientAlertSource` (avisos a pantalla completa o banner).
-- Qué aviso gana lo decide `AmbientAlertResolver` con los 9 niveles de prioridad de `DESIGN.md` (09.2): menor número, más prioridad.
+- Qué aviso gana lo decide `AmbientAlertResolver` con los 10 niveles de prioridad de `DESIGN.md` (09.2): menor número, más prioridad.
 - Ningún plugin importa a otro: eventos para hechos (`AlarmRang`, `TimerFinished`) y capacidades para consultas (`NextAlarmQuery`…), publicados en `packages/contracts/`.
 
 ## Convenciones de código
+- **Al día según se toca:** una regla nueva se aplica a los paquetes que toque cada rama, enteros. Nada de PRs masivos para ponerla en todo el repo.
+- **`dart format` siempre:** cada archivo Dart creado o modificado se formatea antes de darlo por terminado, con el ancho estándar (80). El formatter no parte comentarios ni textos: los que se pasen, a mano.
 - Las de la skill `flutter-guidelines`: tipos explícitos (`always_specify_types`, `toleratedCodes` vacío en `tool/analyze.dart`), nada de funciones que devuelven widgets, widgets reutilizables agnósticos, getters privados para `widget.x` repetido, estilos del tema y secciones de textos leídas varias veces (`final AlarmTranslations$alarm$edit$es editStrings = alarmStrings.alarm.edit;`) en variables al inicio del método, constantes en su `abstract final class`, nombres descriptivos, `Semantics` o `tooltip` en todo lo interactivo.
+- **Nada de números quemados** en vistas, lógica ni dobles de prueba: van con nombre en un archivo de constantes aparte (`abstract final class`), o salen de lo que ya existe (`design_system`, `Duration.minutesPerHour`, `DateTime.daysPerWeek`). `22 * 60 + 30` no se entiende; `NightHoursSamples.standard`, sí.
+- Para comprobar o transformar colecciones, funciones de orden superior (`every`, `any`, `map`) antes que un `for` con `if`.
 - Dominio en Dart puro, UUID v4 y `DateTime` en UTC, con `Clock` e `IdGenerator` inyectados. Igualdad con `Equatable`.
 - Textos con slang, en español e inglés, inyectados por el consumidor (`core_ui`). Nada de textos escritos a mano en la UI.
 - **La app es la fuente de la verdad de los textos:** se editan en `apps/alba/assets/i18n/<paquete>/<idioma>.json`. El JSON del paquete es contrato de claves y respaldo. Una clave nueva va, en la misma rama, al paquete y a la app; si no, falla `injected_translations_test.dart`.

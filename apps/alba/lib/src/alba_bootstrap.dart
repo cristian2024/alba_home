@@ -46,8 +46,10 @@ class AlbaEnvironment {
 
 /// Arranque:
 /// 1. Textos que la app inyecta en los paquetes (de [assetBundle], por defecto
-///    `rootBundle`), idioma ([languageCode]) y servicios base: `EventBus`, `IdGenerator`,
-///    [clock] (el del sistema; uno fijo en los tests) y el [AmbientHost], que el reloj pide como `AmbientFeed`.
+///    `rootBundle`), idioma ([languageCode]) y servicios base: `EventBus`,
+///    `IdGenerator`, [clock] (el del sistema; uno fijo en los tests) y el
+///    [AmbientHost], que el reloj pide como `AmbientFeed` y la agenda para
+///    saber cuándo esperar.
 /// 2. Adaptadores ([adapters], por defecto [albaAdapters]): cada uno abre sus
 ///    recursos y registra sus contratos.
 /// 3. Plugins ([plugins], por defecto [albaPlugins]) con su ciclo de vida:
@@ -64,15 +66,25 @@ Future<AlbaEnvironment> bootstrapAlba({
   AssetBundle? assetBundle,
 }) async {
   final ServiceLocator services = locator ?? ServiceLocator.instance;
-  final LocalizationCoordinator l10n = localization ?? LocalizationCoordinator.instance;
-  await injectTranslations(l10n, bundle: assetBundle ?? rootBundle, packages: injectedTranslationPackages);
+  final LocalizationCoordinator l10n =
+      localization ?? LocalizationCoordinator.instance;
+  await injectTranslations(
+    l10n,
+    bundle: assetBundle ?? rootBundle,
+    packages: injectedTranslationPackages,
+  );
   l10n.setLanguage(languageCode);
   services
-    ..registerSingleton<EventBus>(EventBus(), dispose: (EventBus bus) => bus.dispose())
+    ..registerSingleton<EventBus>(
+      EventBus(),
+      dispose: (EventBus bus) => bus.dispose(),
+    )
     ..registerSingleton<IdGenerator>(const UuidV4Generator())
     ..registerSingleton<Clock>(clock);
   final AmbientHost ambient = AmbientHost();
-  services.registerSingleton<AmbientFeed>(ambient);
+  services
+    ..registerSingleton<AmbientHost>(ambient)
+    ..registerSingleton<AmbientFeed>(ambient);
   for (final DependencyModule adapter in adapters ?? albaAdapters()) {
     await adapter.register(services);
   }
@@ -85,13 +97,26 @@ Future<AlbaEnvironment> bootstrapAlba({
     registry: registry,
     preferences: services.get<PluginPreferenceRepository>(),
     onError: (String pluginId, Object error, StackTrace stackTrace) =>
-        developer.log('El plugin $pluginId falló', name: 'alba', error: error, stackTrace: stackTrace),
+        developer.log(
+          'El plugin $pluginId falló',
+          name: 'alba',
+          error: error,
+          stackTrace: stackTrace,
+        ),
   ).load();
   final List<HomePlugin> ready = <HomePlugin>[
     for (final PluginState state in states)
       if (state.status == PluginStatus.ready) state.plugin,
   ];
-  final NightModeQuery? nightMode = services.isRegistered<NightModeQuery>() ? services.get<NightModeQuery>() : null;
+  final NightModeQuery? nightMode = services.isRegistered<NightModeQuery>()
+      ? services.get<NightModeQuery>()
+      : null;
   ambient.attach(ready, nightMode: nightMode);
-  return AlbaEnvironment(locator: services, localization: l10n, plugins: ready, ambient: ambient, nightMode: nightMode);
+  return AlbaEnvironment(
+    locator: services,
+    localization: l10n,
+    plugins: ready,
+    ambient: ambient,
+    nightMode: nightMode,
+  );
 }
