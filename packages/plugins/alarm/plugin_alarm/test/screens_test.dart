@@ -9,6 +9,8 @@ import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
+import 'package:settings_contract/settings_contract.dart';
+import 'package:settings_contract/testing.dart';
 
 import 'helpers/harness.dart';
 
@@ -17,6 +19,18 @@ void main() {
 
   setUp(() => harness = Harness());
   tearDown(() => harness.dispose());
+
+  settingsSummaryQueryContract(
+    'AlarmPlugin',
+    create: () async {
+      await harness.start(alarms: <Alarm>[alarm('work', 6, 30)]);
+      return harness.plugin;
+    },
+    change: (SettingsSummaryQuery query) async {
+      await harness.repository.saveAlarm(alarm('late', 7, 15));
+      await pumpEventQueue();
+    },
+  );
 
   group('lista (03.1, 03.2, 03.7)', () {
     testWidgets('vacía: invita a crear una', (WidgetTester tester) async {
@@ -418,7 +432,7 @@ void main() {
       expect(harness.plugin.nameKey, 'alarm.name');
       expect(harness.plugin.descriptionKey, 'alarm.description');
       expect(harness.plugin.icon, AppIcons.alarm.iconData);
-      expect(harness.plugin.version, '0.1.5');
+      expect(harness.plugin.version, '0.2.0');
       expect(harness.plugin.entryRoute, AlarmRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(5));
@@ -457,6 +471,22 @@ void main() {
       next = AmbientStatusLike.of(await harness.plugin.watchStatuses().first);
       expect(next.detail, 'No sonará');
       expect(next.urgent, isTrue);
+    });
+
+    test('resume en Ajustes las activas y la próxima', () async {
+      await harness.start(alarms: <Alarm>[alarm('work', 6, 30), alarm('off', 9, 0, enabled: false)]);
+
+      expect(harness.locator.get<SettingsSummaryQuery>(instanceName: AlarmRoutes.base), same(harness.plugin));
+      expect(await harness.plugin.watchSettingsSummary().first, const SettingsSummary('1 activa · próxima a las 6:30'));
+
+      await harness.repository.saveAlarm(alarm('late', 7, 15));
+      await pumpEventQueue();
+      expect((await harness.plugin.watchSettingsSummary().first).text, '2 activas · próxima a las 6:30');
+
+      await harness.repository.saveAlarm(alarm('work', 6, 30, enabled: false));
+      await harness.repository.saveAlarm(alarm('late', 7, 15, enabled: false));
+      await pumpEventQueue();
+      expect(await harness.plugin.watchSettingsSummary().first, const SettingsSummary('Ninguna activa'));
     });
 
     test('sin alarmas no publica cápsulas ni avisos', () async {

@@ -2,6 +2,7 @@ import 'package:alarm_contract/alarm_contract.dart';
 import 'package:alarm_domain/alarm_domain.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:design_system/design_system.dart';
+import 'package:settings_contract/settings_contract.dart';
 
 import '../../domain/use_cases/ringing_use_cases.dart';
 import '../../i18n/strings.g.dart';
@@ -36,6 +37,24 @@ abstract final class AlarmAmbient {
   static const String sourceId = 'alarm';
 
   static AlarmTranslations$alarm$es get _strings => alarmStrings.alarm;
+
+  /// El resumen de las alarmas en Ajustes (08.1): cuántas hay activas y a qué
+  /// hora suena la próxima.
+  static SettingsSummary settingsSummary({
+    required List<Alarm> alarms,
+    required NextAlarm? next,
+    required WallClock wallClock,
+  }) {
+    final AlarmTranslations$alarm$settings$es strings = _strings.settings;
+    final int active = alarms.where((Alarm alarm) => alarm.enabled).length;
+    if (active == 0) {
+      return SettingsSummary(strings.none);
+    }
+    final String count = strings.active(n: active);
+    return SettingsSummary(
+      next == null ? count : strings.withNext(active: count, time: AlarmFormat.localTime(next.ringsAt, wallClock)),
+    );
+  }
 
   /// La próxima alarma (o la pospuesta) como bloque; urgente si Android la
   /// bloquea.

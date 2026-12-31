@@ -88,15 +88,35 @@ class DismissAlarm {
     if (session == null) {
       return;
     }
+    // Primero sin sesión: al dejar de sonar, [HandleRingStopped] ya no la
+    // apaga otra vez.
+    await _repository.saveSession(null);
     await _scheduler.stop(session.alarmId);
     await _scheduler.cancel(session.alarmId);
-    await _repository.saveSession(null);
     final Alarm? alarm = await _repository.getAlarm(session.alarmId);
     if (alarm != null) {
       await _repository.saveAlarm(afterDismiss(alarm));
     }
     await _sync();
     _events.publish(AlarmDismissed(alarmId: session.alarmId, dismissedAt: _clock.nowUtc()));
+  }
+}
+
+/// Llamado cuando [scheduledId] deja de sonar en Android. Si la app no la
+/// apagó ni la pospuso (se detuvo desde la notificación), la apaga como
+/// [DismissAlarm]; si no, no hace nada.
+class HandleRingStopped {
+  HandleRingStopped(this._repository, this._dismiss);
+
+  final AlarmRepository _repository;
+  final DismissAlarm _dismiss;
+
+  Future<void> call(String scheduledId) async {
+    final AlarmSession? session = await _repository.getSession();
+    if (session == null || session.alarmId != scheduledId || session.isSnoozed) {
+      return;
+    }
+    await _dismiss();
   }
 }
 
@@ -115,17 +135,28 @@ class WatchRingingAlarm {
       });
 }
 
-/// Escucha lo que Android hace sonar y lo pasa a [HandleAlarmRang]. Devuelve
-/// la suscripción para cancelarla al liberar el plugin.
+/// Escucha lo que Android hace sonar y lo pasa a [HandleAlarmRang], y lo que
+/// deja de sonar, a [HandleRingStopped]. Devuelve el stream para suscribirse
+/// y cancelarlo al liberar el plugin.
 class ListenToRinging {
-  ListenToRinging(this._scheduler, this._handle);
+  ListenToRinging(this._scheduler, this._handle, this._stopped);
 
   final AlarmScheduler _scheduler;
   final HandleAlarmRang _handle;
+  final HandleRingStopped _stopped;
 
-  Stream<void> call() => _scheduler.watchRinging().asyncExpand(
-        (List<ScheduledAlarm> ringing) => Stream<void>.fromFutures(<Future<void>>[
-          for (final ScheduledAlarm alarm in ringing) _handle(alarm.id),
-        ]),
-      );
+  Stream<void> call() {
+    // Solo lo que se ha visto sonar en esta suscripción: tras reiniciar, una
+    // sesión abierta sin nada sonando no se apaga sola.
+    Set<String> previous = <String>{};
+    return _scheduler.watchRinging().asyncExpand((List<ScheduledAlarm> ringing) {
+      final Set<String> current = <String>{for (final ScheduledAlarm alarm in ringing) alarm.id};
+      final Set<String> stopped = previous.difference(current);
+      previous = current;
+      return Stream<void>.fromFutures(<Future<void>>[
+        for (final String id in stopped) _stopped(id),
+        for (final String id in current) _handle(id),
+      ]);
+    });
+  }
 }

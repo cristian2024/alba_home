@@ -99,6 +99,7 @@
     },
     "ringing": {
       "holdToDismiss": "Mantén para apagar",
+      "notificationStop": "Apagar",
       "holding": "Sigue pulsando…",
       "snooze": "Posponer {minutes} min",
       "tapAnywhere": "Toca en cualquier sitio para posponer",
@@ -128,6 +129,14 @@
       "capsule": "Alarma {time}",
       "block": "Alarma",
       "blockSemantic": "Próxima alarma a las {time}"
+    },
+    "settings": {
+      "active": {
+        "one": "{n} activa",
+        "other": "{n} activas"
+      },
+      "withNext": "{active} · próxima a las {time}",
+      "none": "Ninguna activa"
     }
   }
 }

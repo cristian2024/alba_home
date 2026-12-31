@@ -19,9 +19,12 @@ Android hace sonar la alarma aunque la app no esté abierta. Al arrancar, el plu
 - la que está sonando en ese momento no se toca: la atiende la pantalla de alarma sonando;
 - lo programado que no es de ninguna alarma guardada se cancela, salvo lo de otros plugins que comparten el `AlarmScheduler`: lo reconoce porque sus ids llevan espacio de nombres (`kitchen_timer:…`) y las alarmas, no.
 
+La notificación lleva el botón «Apagar». Si la alarma deja de sonar sin pasar por la app (ese botón), se apaga igual que desde la pantalla.
+
 ## Qué publica
 
 - `NextAlarmQuery`: la próxima alarma y si Android la deja sonar. Lo usan el reloj y la batería.
+- `SettingsSummaryQuery` (`settings_contract`), con el nombre de `AlarmRoutes.base`: el resumen de la fila de Ajustes, «2 activas · próxima a las 6:30» o «Ninguna activa».
 - `AmbientStatusSource`: la próxima alarma (o la pospuesta, o «No sonará») como bloque.
 - `AmbientAlertSource`:
   - la alarma sonando, a pantalla completa (prioridad 1), con las acciones posponer y apagar;

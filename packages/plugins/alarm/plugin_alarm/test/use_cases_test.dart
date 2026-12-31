@@ -37,7 +37,7 @@ class _World {
       scheduler: scheduler,
       clock: clock,
       wallClock: bogota,
-      texts: (Alarm alarm) => (title: alarm.label.isEmpty ? 'Alarma' : alarm.label, body: null),
+      texts: (Alarm alarm) => (title: alarm.label.isEmpty ? 'Alarma' : alarm.label, body: null, stop: 'Apagar'),
     );
   }
 
@@ -52,6 +52,7 @@ class _World {
   HandleAlarmRang get handleRang => HandleAlarmRang(repository, events, clock);
   SnoozeRingingAlarm get snooze => SnoozeRingingAlarm(repository, sync, events, clock);
   DismissAlarm get dismiss => DismissAlarm(repository, scheduler, sync, events, clock);
+  ListenToRinging get listen => ListenToRinging(scheduler, handleRang, HandleRingStopped(repository, dismiss));
 
   Future<void> dispose() async {
     await repository.close();
@@ -383,13 +384,67 @@ void main() {
 
     test('ListenToRinging pasa cada alarma que suena a HandleAlarmRang', () async {
       final Alarm alarm = await world.create(AlarmDraft(time: AlarmTime(23, 30)));
-      final StreamSubscription<void> subscription = ListenToRinging(world.scheduler, world.handleRang)().listen(null);
+      final StreamSubscription<void> subscription = world.listen().listen(null);
 
       world.scheduler.fire(alarm.id);
       await pumpEventQueue();
 
       expect(await world.repository.getSession(), isNotNull);
       await subscription.cancel();
+    });
+
+    test('detenida desde la notificación, la apaga como en la app', () async {
+      final Alarm alarm = await world.create(AlarmDraft(time: AlarmTime(23, 30)));
+      final StreamSubscription<void> subscription = world.listen().listen(null);
+      world.clock.advance(const Duration(minutes: 13));
+      world.scheduler.fire(alarm.id);
+      await pumpEventQueue();
+
+      // El botón de la notificación: Android la detiene sin pasar por la app.
+      await world.scheduler.stop(alarm.id);
+      await pumpEventQueue();
+
+      expect(await world.repository.getSession(), isNull);
+      expect((await world.repository.getAlarm(alarm.id))!.enabled, isFalse);
+      expect(world.events.publishedOf<AlarmDismissed>().single.alarmId, alarm.id);
+      await subscription.cancel();
+    });
+
+    test('posponer o apagar en la app no la apaga otra vez al dejar de sonar', () async {
+      final Alarm alarm = await world.create(AlarmDraft(time: AlarmTime(23, 30), repeat: Weekday.everyDay));
+      final StreamSubscription<void> subscription = world.listen().listen(null);
+      world.clock.advance(const Duration(minutes: 13));
+      world.scheduler.fire(alarm.id);
+      await pumpEventQueue();
+
+      await world.snooze();
+      await pumpEventQueue();
+      expect((await world.repository.getSession())!.isSnoozed, isTrue);
+      expect(world.events.publishedOf<AlarmDismissed>(), isEmpty);
+
+      world.clock.advance(const Duration(minutes: 10));
+      world.scheduler.fireDue();
+      await pumpEventQueue();
+      await world.dismiss();
+      await pumpEventQueue();
+      expect(world.events.publishedOf<AlarmDismissed>(), hasLength(1));
+      await subscription.cancel();
+    });
+
+    test('una sesión abierta sin nada sonando al empezar a escuchar no se apaga', () async {
+      final Alarm alarm = await world.create(AlarmDraft(time: AlarmTime(23, 30)));
+      await world.handleRang(alarm.id);
+      final StreamSubscription<void> subscription = world.listen().listen(null);
+      await pumpEventQueue();
+
+      expect(await world.repository.getSession(), isNotNull);
+      await subscription.cancel();
+    });
+
+    test('la notificación lleva el botón para apagarla', () async {
+      await world.create(AlarmDraft(time: AlarmTime(23, 30)));
+
+      expect((await world.scheduler.scheduled()).single.stopLabel, 'Apagar');
     });
   });
 

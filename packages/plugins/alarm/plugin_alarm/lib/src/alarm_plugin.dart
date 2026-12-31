@@ -13,6 +13,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:settings_contract/settings_contract.dart';
 
 import 'alarm_dependencies.dart';
 import 'domain/use_cases/alarm_use_cases.dart';
@@ -40,10 +41,13 @@ import 'presentation/ringing/ringing_cubit.dart';
 ///   usa los suyos).
 ///
 /// Registra en su scope `NextAlarmQuery`, que usan el reloj y la batería, y
+/// el resumen de Ajustes (`SettingsSummaryQuery` con el nombre de
+/// [AlarmRoutes.base]), y
 /// publica `AlarmRang`, `AlarmSnoozed` y `AlarmDismissed`. Para el reloj es
 /// además [AmbientStatusSource] (la próxima alarma) y [AmbientAlertSource]
 /// (la alarma sonando y el aviso de permiso).
-class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientStatusSource, AmbientAlertSource {
+class AlarmPlugin extends HomePlugin
+    implements HomePluginEntryRoute, AmbientStatusSource, AmbientAlertSource, SettingsSummaryQuery {
   AlarmPlugin({
     required ServiceLocator locator,
     LocalizationCoordinator? localization,
@@ -64,6 +68,7 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   Timer? _refreshTimer;
 
   NextAlarm? _next;
+  List<Alarm> _alarms = const <Alarm>[];
   bool _canRing = true;
   RingingAlarm? _ringing;
 
@@ -82,7 +87,7 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   IconData get icon => AppIcons.alarm.iconData;
 
   @override
-  String get version => '0.1.5';
+  String get version => '0.2.0';
 
   @override
   String get entryRoute => AlarmRoutes.base;
@@ -130,6 +135,7 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
           texts: (Alarm alarm) => (
             title: AlarmFormat.label(alarm),
             body: AlarmFormat.paddedOf(alarm.time),
+            stop: i18n.alarmStrings.alarm.ringing.notificationStop,
           ),
         );
         final NextAlarmService nextAlarm = NextAlarmService(
@@ -139,6 +145,7 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
           wallClock: wallClock,
         );
         final HandleAlarmRang handleRang = HandleAlarmRang(repository, events, clock);
+        final DismissAlarm dismiss = DismissAlarm(repository, scheduler, sync, events, clock);
         locator
           ..registerSingleton<AlarmDependencies>(
             AlarmDependencies(
@@ -152,13 +159,14 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
               setEnabled: SetAlarmEnabled(repository, sync),
               entries: GetAlarmEntries(wallClock),
               snooze: SnoozeRingingAlarm(repository, sync, events, clock),
-              dismiss: DismissAlarm(repository, scheduler, sync, events, clock),
+              dismiss: dismiss,
               watchRinging: WatchRingingAlarm(repository),
               nextAlarm: nextAlarm,
               previewPlayer: locator.isRegistered<AudioPlayback>() ? () => locator.get<AudioPlayback>() : null,
             ),
           )
-          ..registerSingleton<NextAlarmQuery>(nextAlarm, dispose: (NextAlarmQuery query) => nextAlarm.dispose());
+          ..registerSingleton<NextAlarmQuery>(nextAlarm, dispose: (NextAlarmQuery query) => nextAlarm.dispose())
+          ..registerSingleton<SettingsSummaryQuery>(this, instanceName: AlarmRoutes.base);
         await nextAlarm.start();
         await sync();
         // Lo actual ya, para que la primera emisión de cápsulas y avisos no
@@ -170,8 +178,10 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
         final AlarmSession? session = await repository.getSession();
         final Alarm? ringingAlarm = session == null ? null : await repository.getAlarm(session.alarmId);
         _ringing = session == null || ringingAlarm == null ? null : RingingAlarm(alarm: ringingAlarm, session: session);
+        _alarms = await repository.getAlarms();
         _subscriptions
-          ..add(ListenToRinging(scheduler, handleRang)().listen(null))
+          ..add(repository.watchAlarms().listen((List<Alarm> alarms) => _update(() => _alarms = alarms)))
+          ..add(ListenToRinging(scheduler, handleRang, HandleRingStopped(repository, dismiss))().listen(null))
           ..add(nextAlarm.watchNextAlarm().listen((NextAlarm? next) => _update(() => _next = next)))
           ..add(nextAlarm.watchCanRing().listen((bool canRing) => _update(() => _canRing = canRing)))
           ..add(WatchRingingAlarm(repository)().listen((RingingAlarm? ringing) => _update(() => _ringing = ringing)));
@@ -201,6 +211,11 @@ class AlarmPlugin extends HomePlugin implements HomePluginEntryRoute, AmbientSta
   @override
   Stream<List<AmbientAlert>> watchAlerts() => _replayMapped(
         () => AlarmAmbient.alerts(ringing: _ringing, next: _next, canRing: _canRing, wallClock: _dependencies.wallClock),
+      );
+
+  @override
+  Stream<SettingsSummary> watchSettingsSummary() => _replayMapped(
+        () => AlarmAmbient.settingsSummary(alarms: _alarms, next: _next, wallClock: _dependencies.wallClock),
       );
 
   @override

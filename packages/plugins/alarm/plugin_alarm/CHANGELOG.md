@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0 - 2026-12-21
+
+### Añadido
+
+- La notificación de la alarma lleva el botón «Apagar» (`ScheduledAlarm.stopLabel`, de `core_alarm_scheduler` ^0.2.0), para apagarla aunque Alba no esté delante.
+- Resumen para Ajustes: `AlarmPlugin` es una `SettingsSummaryQuery` (`settings_contract`) y se registra con el nombre de `AlarmRoutes.base`. Dice cuántas alarmas hay activas y a qué hora suena la próxima, y pasa sus tests de contrato.
+
+### Corregido
+
+- Si la alarma dejaba de sonar sin pasar por la app (el botón de la notificación, o deslizarla), la pantalla de la alarma seguía abierta en silencio. Ahora `HandleRingStopped` la apaga como en la app: cierra la sesión, desactiva las de una sola vez y programa la próxima. Posponer o apagar en la app no la apaga otra vez: `DismissAlarm` cierra la sesión antes de detenerla.
+
 ## 0.1.5 - 2026-12-07
 
 ### Cambiado
