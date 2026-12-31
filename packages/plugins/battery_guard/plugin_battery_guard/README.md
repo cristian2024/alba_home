@@ -18,10 +18,10 @@ Las reglas son las de `battery_guard_domain`. El plugin recalcula con cada lectu
 | Aviso | Prioridad | Forma | De noche | Bloques |
 | :--- | :--- | :--- | :--- | :--- |
 | Crítica (≤ 5 % sin cargador) | 3 | Pantalla completa, ruta `/battery/critical` | Se muestra | «5 % · Batería», urgente |
-| No llega a la alarma (próximas 12 h) | 5 | Banner | Se muestra | «6:30 · En riesgo» y «22 % · Batería» |
-| Temperatura | 6 | Banner | Se muestra | «43 °C · Teléfono» |
-| Batería baja | 7 | Banner | Espera a la mañana | «18 % · Batería» |
-| Carga alta | 8 | Banner con «Hecho» | Espera a la mañana | — |
+| No llega a la alarma (próximas 12 h) | 6 | Banner | Se muestra | «6:30 · En riesgo» y «22 % · Batería» |
+| Temperatura | 7 | Banner | Se muestra | «43 °C · Teléfono» |
+| Batería baja | 8 | Banner | Espera a la mañana | «18 % · Batería» |
+| Carga alta | 9 | Banner con «Hecho» | Espera a la mañana | — |
 
 - **«Entendido» o «Hecho»** quita el banner (o la pantalla) hasta que el aviso deja de cumplirse. El bloque sigue mientras dure. La crítica vuelve al 3 %.
 - **«No llega a la alarma»** pone sus dos bloques con la misma prioridad, para que tapen el bloque normal de la alarma, como en 07.5.

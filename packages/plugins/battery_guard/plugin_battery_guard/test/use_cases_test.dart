@@ -18,7 +18,9 @@ import 'package:plugin_battery_guard/src/presentation/common/battery_ambient.dar
 import 'helpers/harness.dart';
 
 List<BatteryWarningKind> kinds(BatteryGuardSnapshot snapshot) =>
-    <BatteryWarningKind>[for (final BatteryWarning warning in snapshot.warnings) warning.kind];
+    <BatteryWarningKind>[
+      for (final BatteryWarning warning in snapshot.warnings) warning.kind,
+    ];
 
 void main() {
   group('BatteryGuardService', () {
@@ -28,7 +30,11 @@ void main() {
     late FixedClock clock;
     late BatteryGuardService service;
 
-    Future<void> start({BatteryStatus? status, NextAlarm? next, bool withAlarm = true}) async {
+    Future<void> start({
+      BatteryStatus? status,
+      NextAlarm? next,
+      bool withAlarm = true,
+    }) async {
       reader = InMemoryBatteryReader(initial: status ?? unplugged(64));
       repository = InMemoryBatteryThresholdsRepository();
       nextAlarm = InMemoryNextAlarmQuery(next: next);
@@ -50,31 +56,41 @@ void main() {
       await nextAlarm.close();
     });
 
-    test('empieza con la lectura y los umbrales de ahora, sin avisos al 64 %', () async {
-      await start(next: alarmAt630());
+    test(
+      'empieza con la lectura y los umbrales de ahora, sin avisos al 64 %',
+      () async {
+        await start(next: alarmAt630());
 
-      expect(service.current.status, unplugged(64));
-      expect(service.current.thresholds, BatteryThresholds());
-      expect(service.current.nextAlarm, alarmAt630());
-      expect(service.current.warnings, isEmpty);
-    });
+        expect(service.current.status, unplugged(64));
+        expect(service.current.thresholds, BatteryThresholds());
+        expect(service.current.nextAlarm, alarmAt630());
+        expect(service.current.warnings, isEmpty);
+      },
+    );
 
     test('cada lectura nueva recalcula los avisos y se emite', () async {
       await start();
-      final StreamQueue<BatteryGuardSnapshot> changes = StreamQueue<BatteryGuardSnapshot>(service.changes);
+      final StreamQueue<BatteryGuardSnapshot> changes =
+          StreamQueue<BatteryGuardSnapshot>(service.changes);
 
       reader.set(unplugged(18));
 
-      expect(kinds(await changes.next), <BatteryWarningKind>[BatteryWarningKind.low]);
+      expect(kinds(await changes.next), <BatteryWarningKind>[
+        BatteryWarningKind.low,
+      ]);
       await changes.cancel();
     });
 
     test('con la alarma de las 6:30, el 22 % no llega (07.5)', () async {
       await start(status: unplugged(22), next: alarmAt630());
 
-      final BatteryWarning warning = service.current.warning(BatteryWarningKind.notEnoughForAlarm)!;
+      final BatteryWarning warning = service.current.warning(
+        BatteryWarningKind.notEnoughForAlarm,
+      )!;
       expect(warning.alarmAt, alarmAt630().ringsAt);
-      expect(kinds(service.current), <BatteryWarningKind>[BatteryWarningKind.notEnoughForAlarm]);
+      expect(kinds(service.current), <BatteryWarningKind>[
+        BatteryWarningKind.notEnoughForAlarm,
+      ]);
     });
 
     test('sin la alarma compuesta no hay «no llega a la alarma»', () async {
@@ -89,7 +105,9 @@ void main() {
 
       nextAlarm.next = alarmAt630();
       await pumpEventQueue();
-      expect(kinds(service.current), <BatteryWarningKind>[BatteryWarningKind.notEnoughForAlarm]);
+      expect(kinds(service.current), <BatteryWarningKind>[
+        BatteryWarningKind.notEnoughForAlarm,
+      ]);
 
       nextAlarm.next = null;
       await pumpEventQueue();
@@ -116,19 +134,26 @@ void main() {
       await pumpEventQueue();
 
       expect(service.current.thresholds.low, 25);
-      expect(kinds(service.current), <BatteryWarningKind>[BatteryWarningKind.low]);
+      expect(kinds(service.current), <BatteryWarningKind>[
+        BatteryWarningKind.low,
+      ]);
       expect(await repository.get(), BatteryThresholds(low: 25));
     });
 
-    test('refresh recalcula con la hora: de madrugada el 40 % ya llega a las 6:30', () async {
-      await start(status: unplugged(40), next: alarmAt630());
-      expect(kinds(service.current), <BatteryWarningKind>[BatteryWarningKind.notEnoughForAlarm]);
+    test(
+      'refresh recalcula con la hora: de madrugada el 40 % ya llega a las 6:30',
+      () async {
+        await start(status: unplugged(40), next: alarmAt630());
+        expect(kinds(service.current), <BatteryWarningKind>[
+          BatteryWarningKind.notEnoughForAlarm,
+        ]);
 
-      clock.advance(const Duration(hours: 5));
-      service.refresh();
+        clock.advance(const Duration(hours: 5));
+        service.refresh();
 
-      expect(service.current.warnings, isEmpty);
-    });
+        expect(service.current.warnings, isEmpty);
+      },
+    );
 
     test('sin cambios no emite otra vez', () async {
       await start();
@@ -146,19 +171,79 @@ void main() {
     test('sube y baja de 5 en 5 los niveles y de 1 en 1 la temperatura', () {
       final BatteryThresholds thresholds = BatteryThresholds();
 
-      expect(BatteryThresholdSteps.step(thresholds, BatteryThresholdKind.low, up: true)!.low, 25);
-      expect(BatteryThresholdSteps.step(thresholds, BatteryThresholdKind.high, up: false)!.high, 75);
-      expect(BatteryThresholdSteps.step(thresholds, BatteryThresholdKind.temperature, up: true)!.temperature, 43);
+      expect(
+        BatteryThresholdSteps.step(
+          thresholds,
+          BatteryThresholdKind.low,
+          up: true,
+        )!.low,
+        25,
+      );
+      expect(
+        BatteryThresholdSteps.step(
+          thresholds,
+          BatteryThresholdKind.high,
+          up: false,
+        )!.high,
+        75,
+      );
+      expect(
+        BatteryThresholdSteps.step(
+          thresholds,
+          BatteryThresholdKind.temperature,
+          up: true,
+        )!.temperature,
+        43,
+      );
     });
 
     test('en los límites no da más pasos', () {
-      final BatteryThresholds limits = BatteryThresholds(low: 40, high: 60, temperature: 50);
+      final BatteryThresholds limits = BatteryThresholds(
+        low: 40,
+        high: 60,
+        temperature: 50,
+      );
 
-      expect(BatteryThresholdSteps.canStep(limits, BatteryThresholdKind.low, up: true), isFalse);
-      expect(BatteryThresholdSteps.canStep(limits, BatteryThresholdKind.low, up: false), isTrue);
-      expect(BatteryThresholdSteps.canStep(limits, BatteryThresholdKind.high, up: false), isFalse);
-      expect(BatteryThresholdSteps.canStep(limits, BatteryThresholdKind.temperature, up: true), isFalse);
-      expect(BatteryThresholdSteps.step(BatteryThresholds(low: 10), BatteryThresholdKind.low, up: false), isNull);
+      expect(
+        BatteryThresholdSteps.canStep(
+          limits,
+          BatteryThresholdKind.low,
+          up: true,
+        ),
+        isFalse,
+      );
+      expect(
+        BatteryThresholdSteps.canStep(
+          limits,
+          BatteryThresholdKind.low,
+          up: false,
+        ),
+        isTrue,
+      );
+      expect(
+        BatteryThresholdSteps.canStep(
+          limits,
+          BatteryThresholdKind.high,
+          up: false,
+        ),
+        isFalse,
+      );
+      expect(
+        BatteryThresholdSteps.canStep(
+          limits,
+          BatteryThresholdKind.temperature,
+          up: true,
+        ),
+        isFalse,
+      );
+      expect(
+        BatteryThresholdSteps.step(
+          BatteryThresholds(low: 10),
+          BatteryThresholdKind.low,
+          up: false,
+        ),
+        isNull,
+      );
     });
   });
 
@@ -180,120 +265,205 @@ void main() {
       },
     );
 
-    test('resume en Ajustes los umbrales, sin repetirse con cada lectura', () async {
-      harness = Harness();
-      await harness.start();
+    test(
+      'resume en Ajustes los umbrales, sin repetirse con cada lectura',
+      () async {
+        harness = Harness();
+        await harness.start();
 
-      expect(harness.locator.get<SettingsSummaryQuery>(instanceName: BatteryGuardRoutes.settings), same(harness.plugin));
-      final StreamQueue<SettingsSummary> summaries = StreamQueue<SettingsSummary>(harness.plugin.watchSettingsSummary());
-      expect(await summaries.next, const SettingsSummary('Baja al 20 %, alta al 80 %'));
+        expect(
+          harness.locator.get<SettingsSummaryQuery>(
+            instanceName: BatteryGuardRoutes.settings,
+          ),
+          same(harness.plugin),
+        );
+        final StreamQueue<SettingsSummary> summaries =
+            StreamQueue<SettingsSummary>(harness.plugin.watchSettingsSummary());
+        expect(
+          await summaries.next,
+          const SettingsSummary('Baja al 20 %, alta al 80 %'),
+        );
 
-      harness.reader.set(unplugged(63));
-      await pumpEventQueue();
-      await harness.repository.save(BatteryThresholds(low: 25, high: 90));
-      expect(await summaries.next, const SettingsSummary('Baja al 25 %, alta al 90 %'));
-      await summaries.cancel();
-    });
+        harness.reader.set(unplugged(63));
+        await pumpEventQueue();
+        await harness.repository.save(BatteryThresholds(low: 25, high: 90));
+        expect(
+          await summaries.next,
+          const SettingsSummary('Baja al 25 %, alta al 90 %'),
+        );
+        await summaries.cancel();
+      },
+    );
 
     Future<(List<AmbientStatus>, List<AmbientAlert>)> ambient() async {
-      final StreamQueue<List<AmbientStatus>> statuses = StreamQueue<List<AmbientStatus>>(harness.plugin.watchStatuses());
-      final StreamQueue<List<AmbientAlert>> alerts = StreamQueue<List<AmbientAlert>>(harness.plugin.watchAlerts());
-      final (List<AmbientStatus>, List<AmbientAlert>) result = (await statuses.next, await alerts.next);
+      final StreamQueue<List<AmbientStatus>> statuses =
+          StreamQueue<List<AmbientStatus>>(harness.plugin.watchStatuses());
+      final StreamQueue<List<AmbientAlert>> alerts =
+          StreamQueue<List<AmbientAlert>>(harness.plugin.watchAlerts());
+      final (List<AmbientStatus>, List<AmbientAlert>) result = (
+        await statuses.next,
+        await alerts.next,
+      );
       await statuses.cancel();
       await alerts.cancel();
       return result;
     }
 
-    test('es fuente de bloques y avisos, sin pantalla propia de modo', () async {
-      harness = Harness();
-      await harness.start();
+    test(
+      'es fuente de bloques y avisos, sin pantalla propia de modo',
+      () async {
+        harness = Harness();
+        await harness.start();
 
-      expect(harness.plugin, isA<AmbientStatusSource>());
-      expect(harness.plugin, isA<AmbientAlertSource>());
-      expect(harness.plugin, isNot(isA<HomePluginEntryRoute>()));
-      expect(harness.plugin.id, 'battery_guard');
-      expect(harness.plugin.nameKey, 'battery.name');
-      expect(harness.plugin.descriptionKey, 'battery.description');
-      expect(harness.plugin.icon, AppIcons.battery.iconData);
-      expect(harness.plugin.version, '0.1.3');
-      expect(await harness.plugin.isAvailable(), isTrue);
-      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
-      expect(statuses, isEmpty);
-      expect(alerts, isEmpty);
-    });
+        expect(harness.plugin, isA<AmbientStatusSource>());
+        expect(harness.plugin, isA<AmbientAlertSource>());
+        expect(harness.plugin, isNot(isA<HomePluginEntryRoute>()));
+        expect(harness.plugin.id, 'battery_guard');
+        expect(harness.plugin.nameKey, 'battery.name');
+        expect(harness.plugin.descriptionKey, 'battery.description');
+        expect(harness.plugin.icon, AppIcons.battery.iconData);
+        expect(harness.plugin.version, '0.1.4');
+        expect(await harness.plugin.isAvailable(), isTrue);
+        final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
+            await ambient();
+        expect(statuses, isEmpty);
+        expect(alerts, isEmpty);
+      },
+    );
 
-    test('no llega a la alarma (07.5): alarma en riesgo, nivel y banner', () async {
-      harness = Harness(now: local(22, 10), status: unplugged(22), next: alarmAt630());
-      await harness.start();
-      await pumpEventQueue();
+    test(
+      'no llega a la alarma (07.5): alarma en riesgo, nivel y banner',
+      () async {
+        harness = Harness(
+          now: local(22, 10),
+          status: unplugged(22),
+          next: alarmAt630(),
+        );
+        await harness.start();
+        await pumpEventQueue();
 
-      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
+        final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
+            await ambient();
 
-      expect(statuses.map((AmbientStatus s) => (s.label, s.detail, s.priority, s.urgency)), <Object>[
-        ('6:30', 'En riesgo', 5, AmbientUrgency.warning),
-        ('22 %', 'Batería', 5, AmbientUrgency.warning),
-      ]);
-      expect(statuses.first.semanticLabel, 'La alarma de las 6:30 está en riesgo: la batería no llega');
-      expect(statuses.first.route, AlarmPublicRoutes.alarms, reason: 'tapa la alarma: lleva a la lista');
-      expect(statuses.last.icon, AppIcons.batteryLow.iconData);
-      expect(statuses.last.route, BatteryGuardRoutes.settings);
-      final AmbientAlert banner = alerts.single;
-      expect(banner.title, 'Con 22 % no llega a las 6:30');
-      expect(banner.message, 'Conecta el cargador antes de dormir.');
-      expect(banner.presentation, AmbientAlertPresentation.banner);
-      expect(banner.quietHours, AmbientQuietHoursPolicy.show);
-      expect(banner.priority, 5);
-      expect(banner.actions.single.label, 'Entendido');
-      expect(banner.icon, AppIcons.batteryLow.iconData);
-    });
+        expect(
+          statuses.map(
+            (AmbientStatus s) => (s.label, s.detail, s.priority, s.urgency),
+          ),
+          <Object>[
+            ('6:30', 'En riesgo', 6, AmbientUrgency.warning),
+            ('22 %', 'Batería', 6, AmbientUrgency.warning),
+          ],
+        );
+        expect(
+          statuses.first.semanticLabel,
+          'La alarma de las 6:30 está en riesgo: la batería no llega',
+        );
+        expect(
+          statuses.first.route,
+          AlarmPublicRoutes.alarms,
+          reason: 'tapa la alarma: lleva a la lista',
+        );
+        expect(statuses.last.icon, AppIcons.batteryLow.iconData);
+        expect(statuses.last.route, BatteryGuardRoutes.settings);
+        final AmbientAlert banner = alerts.single;
+        expect(banner.title, 'Con 22 % no llega a las 6:30');
+        expect(banner.message, 'Conecta el cargador antes de dormir.');
+        expect(banner.presentation, AmbientAlertPresentation.banner);
+        expect(banner.quietHours, AmbientQuietHoursPolicy.show);
+        expect(banner.priority, 6);
+        expect(banner.actions.single.label, 'Entendido');
+        expect(banner.icon, AppIcons.batteryLow.iconData);
+      },
+    );
 
-    test('batería baja (07.2): bloque y banner que espera a la mañana', () async {
-      harness = Harness(status: unplugged(18), next: NextAlarm(alarmId: 'a1', ringsAt: local(22, 0), label: ''));
-      await harness.start();
-      await pumpEventQueue();
+    test(
+      'batería baja (07.2): bloque y banner que espera a la mañana',
+      () async {
+        harness = Harness(
+          status: unplugged(18),
+          next: NextAlarm(alarmId: 'a1', ringsAt: local(22, 0), label: ''),
+        );
+        await harness.start();
+        await pumpEventQueue();
 
-      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
+        final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
+            await ambient();
 
-      expect(statuses.single.label, '18 %');
-      expect(statuses.single.icon, AppIcons.batteryLow.iconData);
-      expect(statuses.single.route, BatteryGuardRoutes.settings);
-      expect(alerts.single.title, 'Batería baja · 18 %');
-      expect(alerts.single.icon, AppIcons.batteryLow.iconData);
-      expect(alerts.single.message, 'Conecta el cargador para que suene la alarma de las 22:00.');
-      expect(alerts.single.quietHours, AmbientQuietHoursPolicy.defer);
-    });
+        expect(statuses.single.label, '18 %');
+        expect(statuses.single.icon, AppIcons.batteryLow.iconData);
+        expect(statuses.single.route, BatteryGuardRoutes.settings);
+        expect(alerts.single.title, 'Batería baja · 18 %');
+        expect(alerts.single.icon, AppIcons.batteryLow.iconData);
+        expect(
+          alerts.single.message,
+          'Conecta el cargador para que suene la alarma de las 22:00.',
+        );
+        expect(alerts.single.quietHours, AmbientQuietHoursPolicy.defer);
+      },
+    );
 
     test('el icono del nivel sigue a la carga: una, dos o tres rayas', () {
       expect(BatteryLevelIcons.of(0), AppIcons.batteryLow);
-      expect(BatteryLevelIcons.of(BatteryLevelIcons.mediumFrom - 1), AppIcons.batteryLow);
-      expect(BatteryLevelIcons.of(BatteryLevelIcons.mediumFrom), AppIcons.batteryMedium);
-      expect(BatteryLevelIcons.of(BatteryLevelIcons.fullFrom - 1), AppIcons.batteryMedium);
-      expect(BatteryLevelIcons.of(BatteryLevelIcons.fullFrom), AppIcons.batteryFull);
+      expect(
+        BatteryLevelIcons.of(BatteryLevelIcons.mediumFrom - 1),
+        AppIcons.batteryLow,
+      );
+      expect(
+        BatteryLevelIcons.of(BatteryLevelIcons.mediumFrom),
+        AppIcons.batteryMedium,
+      );
+      expect(
+        BatteryLevelIcons.of(BatteryLevelIcons.fullFrom - 1),
+        AppIcons.batteryMedium,
+      );
+      expect(
+        BatteryLevelIcons.of(BatteryLevelIcons.fullFrom),
+        AppIcons.batteryFull,
+      );
       expect(BatteryLevelIcons.of(100), AppIcons.batteryFull);
     });
 
-    test('no llega a la alarma con la batería llena: tres rayas, no la vacía', () async {
-      // Alarma a 11 h 30 (dentro de las 12 h): al 50 % con 5 %/h no llega.
-      harness = Harness(now: local(19, 0), status: unplugged(50), next: alarmAt630());
-      await harness.start();
-      await pumpEventQueue();
+    test(
+      'no llega a la alarma con la batería llena: tres rayas, no la vacía',
+      () async {
+        // Alarma a 11 h 30 (dentro de las 12 h): al 50 % con 5 %/h no llega.
+        harness = Harness(
+          now: local(19, 0),
+          status: unplugged(50),
+          next: alarmAt630(),
+        );
+        await harness.start();
+        await pumpEventQueue();
 
-      final List<AmbientStatus> statuses = (await ambient()).$1;
+        final List<AmbientStatus> statuses = (await ambient()).$1;
 
-      expect(statuses.map((AmbientStatus s) => s.label), <String>['6:30', '50 %']);
-      expect(statuses.last.icon, AppIcons.batteryMedium.iconData);
-      expect((await ambient()).$2.single.icon, AppIcons.batteryMedium.iconData, reason: 'el banner también');
-    });
+        expect(statuses.map((AmbientStatus s) => s.label), <String>[
+          '6:30',
+          '50 %',
+        ]);
+        expect(statuses.last.icon, AppIcons.batteryMedium.iconData);
+        expect(
+          (await ambient()).$2.single.icon,
+          AppIcons.batteryMedium.iconData,
+          reason: 'el banner también',
+        );
+      },
+    );
 
     test('una alarma de dentro de días no queda «En riesgo»', () async {
       harness = Harness(
         status: unplugged(100),
-        next: NextAlarm(alarmId: 'a1', ringsAt: local(20, 2, day: 24), label: ''),
+        next: NextAlarm(
+          alarmId: 'a1',
+          ringsAt: local(20, 2, day: 24),
+          label: '',
+        ),
       );
       await harness.start();
       await pumpEventQueue();
 
-      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
+      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
+          await ambient();
 
       expect(statuses, isEmpty);
       expect(alerts, isEmpty);
@@ -303,53 +473,74 @@ void main() {
       harness = Harness(status: unplugged(18));
       await harness.start();
 
-      expect((await ambient()).$2.single.message, 'Conecta el cargador pronto.');
+      expect(
+        (await ambient()).$2.single.message,
+        'Conecta el cargador pronto.',
+      );
     });
 
     test('temperatura (07.4): «43 °C · Teléfono» con o sin cargador', () async {
-      harness = Harness(now: local(14, 10), status: charging(60, temperature: 43.1));
+      harness = Harness(
+        now: local(14, 10),
+        status: charging(60, temperature: 43.1),
+      );
       await harness.start();
 
-      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
+      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
+          await ambient();
 
       expect(statuses.single.label, '43 °C');
       expect(statuses.single.detail, 'Teléfono');
       expect(statuses.single.semanticLabel, 'El teléfono está a 43 °C');
       expect(alerts.single.title, 'El teléfono está caliente · 43 °C');
-      expect(alerts.single.message, 'Apártalo del fuego o del sol y desenchúfalo un rato.');
-      expect(alerts.single.priority, 6);
+      expect(
+        alerts.single.message,
+        'Apártalo del fuego o del sol y desenchúfalo un rato.',
+      );
+      expect(alerts.single.priority, 7);
     });
 
-    test('carga alta (07.1): solo banner, con «Hecho», que espera a la mañana', () async {
-      harness = Harness(now: local(16, 20), status: charging(80));
-      await harness.start();
+    test(
+      'carga alta (07.1): solo banner, con «Hecho», que espera a la mañana',
+      () async {
+        harness = Harness(now: local(16, 20), status: charging(80));
+        await harness.start();
 
-      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
+        final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
+            await ambient();
 
-      expect(statuses, isEmpty);
-      expect(alerts.single.title, 'Batería al 80 %');
-      expect(alerts.single.message, 'Desenchufa el cargador para cuidarla.');
-      expect(alerts.single.actions.single.label, 'Hecho');
-      expect(alerts.single.urgency, AmbientUrgency.normal);
-      expect(alerts.single.quietHours, AmbientQuietHoursPolicy.defer);
-    });
+        expect(statuses, isEmpty);
+        expect(alerts.single.title, 'Batería al 80 %');
+        expect(alerts.single.message, 'Desenchufa el cargador para cuidarla.');
+        expect(alerts.single.actions.single.label, 'Hecho');
+        expect(alerts.single.urgency, AmbientUrgency.normal);
+        expect(alerts.single.quietHours, AmbientQuietHoursPolicy.defer);
+      },
+    );
 
-    test('crítica (07.3): pantalla completa con su ruta y bloque urgente', () async {
-      harness = Harness(status: unplugged(5), next: alarmAt630());
-      await harness.start();
-      await pumpEventQueue();
+    test(
+      'crítica (07.3): pantalla completa con su ruta y bloque urgente',
+      () async {
+        harness = Harness(status: unplugged(5), next: alarmAt630());
+        await harness.start();
+        await pumpEventQueue();
 
-      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
+        final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
+            await ambient();
 
-      expect(statuses.single.urgency, AmbientUrgency.urgent);
-      expect(statuses.single.icon, AppIcons.batteryAlert.iconData);
-      expect(statuses.single.priority, 3);
-      final AmbientAlert critical = alerts.single;
-      expect(critical.presentation, AmbientAlertPresentation.fullScreen);
-      expect(critical.route, BatteryGuardRoutes.critical);
-      expect(critical.title, 'Batería crítica · 5 %');
-      expect(critical.message, 'Conecta el cargador: sin él, la alarma de las 6:30 no sonará. Te lo recuerdo al 3 %.');
-    });
+        expect(statuses.single.urgency, AmbientUrgency.urgent);
+        expect(statuses.single.icon, AppIcons.batteryAlert.iconData);
+        expect(statuses.single.priority, 3);
+        final AmbientAlert critical = alerts.single;
+        expect(critical.presentation, AmbientAlertPresentation.fullScreen);
+        expect(critical.route, BatteryGuardRoutes.critical);
+        expect(critical.title, 'Batería crítica · 5 %');
+        expect(
+          critical.message,
+          'Conecta el cargador: sin él, la alarma de las 6:30 no sonará. Te lo recuerdo al 3 %.',
+        );
+      },
+    );
 
     test('«Entendido» quita el banner y deja el bloque', () async {
       harness = Harness(status: unplugged(18));
@@ -360,7 +551,8 @@ void main() {
       await harness.plugin.onAction('otro.plugin', 'acknowledge');
       await harness.plugin.onAction(banner.id, 'otra');
 
-      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) = await ambient();
+      final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
+          await ambient();
       expect(statuses.single.label, '18 %');
       expect(alerts, isEmpty);
     });
@@ -368,19 +560,24 @@ void main() {
     test('los bloques y avisos siguen a la batería', () async {
       harness = Harness();
       await harness.start();
-      final StreamQueue<List<AmbientAlert>> alerts = StreamQueue<List<AmbientAlert>>(harness.plugin.watchAlerts());
+      final StreamQueue<List<AmbientAlert>> alerts =
+          StreamQueue<List<AmbientAlert>>(harness.plugin.watchAlerts());
       expect(await alerts.next, isEmpty);
 
       harness.reader.set(unplugged(18));
 
-      expect((await alerts.next).single.id, BatteryAmbientIds.alert(BatteryWarningKind.low));
+      expect(
+        (await alerts.next).single.id,
+        BatteryAmbientIds.alert(BatteryWarningKind.low),
+      );
       await alerts.cancel();
     });
 
     test('al cambiar de idioma, los textos llegan en inglés', () async {
       harness = Harness(status: unplugged(18));
       await harness.start();
-      final StreamQueue<List<AmbientAlert>> alerts = StreamQueue<List<AmbientAlert>>(harness.plugin.watchAlerts());
+      final StreamQueue<List<AmbientAlert>> alerts =
+          StreamQueue<List<AmbientAlert>>(harness.plugin.watchAlerts());
       await alerts.next;
 
       harness.localization.setLanguage('en');
