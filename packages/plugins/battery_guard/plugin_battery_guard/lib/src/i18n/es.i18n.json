@@ -48,7 +48,8 @@
       "temperature": "Temperatura",
       "temperatureDetail": "Aviso si el teléfono se calienta",
       "lower": "Bajar el aviso de {name}",
-      "raise": "Subir el aviso de {name}"
+      "raise": "Subir el aviso de {name}",
+      "summary": "Baja al {low}, alta al {high}"
     }
   }
 }

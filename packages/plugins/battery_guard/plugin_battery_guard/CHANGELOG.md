@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.3 - 2026-12-08
+
+### Añadido
+
+- Resumen para Ajustes: `BatteryGuardPlugin` es una `SettingsSummaryQuery` (`settings_contract`) y se registra con el nombre de `BatteryGuardRoutes.settings`. Muestra los umbrales de batería baja y carga alta, emite solo cuando cambian y pasa sus tests de contrato.
+
+### Interno
+
+- El ejemplo empieza siempre a la hora de su situación inicial, no a la real: de madrugada, «07.5 · 22 %» no mostraba su aviso y su test fallaba.
+
 ## 0.1.2 - 2026-12-07
 
 ### Corregido
