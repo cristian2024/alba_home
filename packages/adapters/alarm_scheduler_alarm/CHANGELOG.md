@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1 - 2026-12-30
+
+### Cambiado
+
+- Con la app a la vista, la notificación de lo que suena pasa a un canal discreto (`ForegroundAlarmNotification`, nativo): sin aviso flotante encima de la pantalla de la alarma. Vuelve a avisar, con su botón, si otra app pasa delante o se bloquea el teléfono.
+
 ## 0.2.0 - 2026-12-21
 
 ### Añadido
