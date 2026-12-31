@@ -1,12 +1,13 @@
 import 'package:design_system/design_system.dart';
 
-/// Las secciones de los ajustes (08.1), en el orden de Penpot: de arriba
-/// abajo por la columna izquierda y después por la derecha.
+/// Las secciones de los ajustes (08.1), en el orden de Penpot: por filas,
+/// de izquierda a derecha.
 enum SettingsSection {
   huawei(AppIcons.shieldAlert),
-  alarms(AppIcons.alarm),
-  night(AppIcons.moon),
   battery(AppIcons.battery),
+  alarms(AppIcons.alarm),
+  agenda(AppIcons.calendar),
+  night(AppIcons.moon),
   photos(AppIcons.images),
   language(AppIcons.languages);
 

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1 - 2026-12-31
+
+### Añadido
+
+- Sección `agenda`.
+- `openRoute`: la app decide cómo se abre cada sección.
+
+### Cambiado
+
+- El índice va por filas, como en 08.1, y con siete secciones se desliza: la última fila asoma por abajo.
+
 ## 0.2.0 - 2026-12-08
 
 ### Añadido

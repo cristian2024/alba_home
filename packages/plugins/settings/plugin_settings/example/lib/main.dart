@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_settings/plugin_settings.dart';
 
-/// Ejemplo del plugin de ajustes: el índice con las seis secciones de Penpot
+/// Ejemplo del plugin de ajustes: el índice con las siete secciones de Penpot
 /// y, detrás de cada fila, una pantalla de muestra.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -35,7 +35,8 @@ class _SettingsExampleAppState extends State<SettingsExampleApp> {
       ...widget.plugin.routes,
       GoRoute(
         path: '/sample/:section',
-        builder: (BuildContext context, GoRouterState state) => _SampleScreen(section: state.pathParameters['section']!),
+        builder: (BuildContext context, GoRouterState state) =>
+            _SampleScreen(section: state.pathParameters['section']!),
       ),
     ],
   );
@@ -48,14 +49,15 @@ class _SettingsExampleAppState extends State<SettingsExampleApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'Ajustes',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
-        supportedLocales: LocalizationCoordinator.supportedLocales,
-        routerConfig: _router,
-        builder: (BuildContext context, Widget? child) => AppViewport(child: child ?? const SizedBox.shrink()),
-      );
+    title: 'Ajustes',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light,
+    localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
+    supportedLocales: LocalizationCoordinator.supportedLocales,
+    routerConfig: _router,
+    builder: (BuildContext context, Widget? child) =>
+        AppViewport(child: child ?? const SizedBox.shrink()),
+  );
 }
 
 /// Lo que abriría la fila de [section].
@@ -66,12 +68,12 @@ class _SampleScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        body: Center(
-          child: AppButton(
-            label: 'Volver de $section',
-            icon: AppIcons.chevronLeft,
-            onPressed: () => context.pop(),
-          ),
-        ),
-      );
+    body: Center(
+      child: AppButton(
+        label: 'Volver de $section',
+        icon: AppIcons.chevronLeft,
+        onPressed: () => context.pop(),
+      ),
+    ),
+  );
 }
