@@ -1,10 +1,10 @@
 # Alba · bitácora de desarrollo (fases 3 a 5)
 
-Última actualización: 2026-12-30 (cierre de la fase 5).
+Última actualización: 2026-12-31 (app 0.12.1, ambientes, textos en la app y «Ver todos»).
 
 ## Fase actual
 
-**Fases 3 y 4 cerradas. Fase 5 (app y modo aparato) entera en `main`**, con `apps/alba` 0.10.0+10 instalada en el Mate 20 Lite. Para cerrarla faltan la llave de firma, revisar el cargador y el visto bueno del usuario tras una semana de uso (ver «Pendientes»).
+**Fases 3 y 4 cerradas. Fase 5 (app y modo aparato) entera en `main`**, con `apps/alba` 0.12.1+13. En el Mate 20 Lite está instalada la 0.11.0+11. Para cerrarla faltan la llave de firma, revisar el cargador y el visto bueno del usuario tras una semana de uso (ver «Pendientes»).
 
 ### Fase 3 (visto bueno el 2026-11-22)
 
@@ -91,6 +91,13 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 - **Alarma real (2026-12-30)**, con los Ajustes de Android delante: suena a su hora, deslizar la notificación no la quita ni la calla, y «Apagar» la detiene y deja desactivada la de una sola vez.
 - **Batería agotada (2026-12-21):** el teléfono se apagó a las 07:18 por falta de batería. Al arrancar, EMUI mostró «Smart recovery», culpó a Alba y volvió a poner su propia pantalla de inicio; se recupera con `adb shell cmd package set-home-activity com.uranodev.alba/.MainActivity`.
 
+- **Alarma** (#83 y #84, 2026-12-30): posponer apagaba la alarma si había otra activa con una hora más temprana; corregido. Con la alarma sonando solo responden sus dos botones (en Penpot, 03.5, tocar la pantalla la posponía: ya no coincide). Con Alba delante no sale el aviso flotante.
+- **Icono y ambientes** (#86, app 0.11.0+11): icono propio de Alba. Ambientes `produccion` (`com.uranodev.alba`) y `pruebas` (`com.uranodev.alba.pruebas`, el que se usa sin `--flavor`), con sus propios datos: los tests nunca tocan la Alba de verdad, salvo que se lancen con `--flavor produccion`, que la desinstalaría.
+- **Tests de integración** (#86, `apps/alba/integration_test`): arranque, alarma que sigue tras reabrir, alarma que suena, se pospone y se apaga, y temporizador. Pasaron los cuatro en el Mate 20 Lite (0.11.0) y en un emulador con Android 16 (0.12.0). No corren en la CI, que no tiene dispositivo.
+- **Textos en la app** (#87, app 0.12.0+12): la app inyecta al arrancar los textos de todos los paquetes, desde `assets/i18n/<paquete>/<idioma>.json`. Los de los paquetes quedan como contrato y respaldo; un test falla si falta o sobra alguno.
+- **«Ver todos»** (#88 y #89, app 0.12.1+13): la ficha de Cocina destaca en ámbar y con flecha, sin el lavado de la elegida. En Penpot, el componente `Saved/Chip/More` y las pantallas 05.1b, 05.3b y 05.7 «Tiempos guardados», en claro y oscuro (aprobadas el 2026-12-31).
+- **Qué se versiona** (#87 y #91): del diseño, solo `DESIGN.md`, `tokens.json`, `spec.json` y el original del icono. El logo completo (`marca/`), las imágenes, las notas de diseño y Penpot están en esta carpeta, ignorados por git. Al pasar a una rama anterior al #91 y volver, git borra del disco lo que allí estaba versionado: copiar antes `design/`.
+
 ### design_system (paso 4)
 
 - `packages/design_system` 0.1.0, solo Flutter. Tokens generados por `tool/generate_tokens.dart` desde `tokens.json` y los iconos de `spec.json`; un test falla si lo versionado no coincide con el JSON.
@@ -129,8 +136,13 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 | Aviso de noche «no llega a la alarma» | Texto corto «No llega a la alarma» en la cápsula del reloj (02.6n); texto largo «Con 9 % no llega a las 6:30» en el banner (07.5n) |
 | Idioma (usuario, 2026-12-08) | Solo español e inglés |
 | Guía de Huawei (usuario, 2026-12-08) | Se marca a mano con «Ya lo hice» |
-| Tiempos guardados (usuario, 2026-12-21) | Ficha «Ver todos» cuando alguno no cabe; abre una pantalla que no está en Penpot |
+| Tiempos guardados (usuario, 2026-12-21) | Ficha «Ver todos» cuando alguno no cabe; abre «Tiempos guardados» (05.7) |
+| Tiempos con el mismo nombre (usuario, 2026-12-31) | Empezar otro temporizador con el nombre de un tiempo guardado le cambia la duración; se queda así |
 | Anochecer sin fotos (usuario, 2026-12-21) | El texto pasa a claro cuando el oscuro deja de leerse bien |
+| Alarma sonando (usuario, 2026-12-30) | Solo la apagan o posponen sus botones; tocar la hora no hace nada |
+| Ambientes (usuario, 2026-12-30) | Cada uno con su identificador, para que no se borren entre sí |
+| Textos (usuario, 2026-12-31) | La app es la fuente de la verdad; los paquetes solo dan la estructura |
+| Repo (usuario, 2026-12-31) | Solo lo que usa el código. Sigue en la raíz de `phone_work`, no en una subcarpeta |
 | Isar | `isar_community` 3.4.1 (la skill dice 3.3.2; manda la decisión del proyecto) |
 
 ## Pendientes
@@ -139,14 +151,17 @@ Para cerrar la fase 5:
 
 - **Llave de firma y `android/key.properties`** (los crea el usuario). Sin ellos, la release va firmada con la llave de depuración. Pasar a la definitiva obliga a desinstalar Alba, así que se pierden las alarmas y los ajustes: mejor antes de la semana de uso.
 - **Cargador de la mesa de noche:** comprobar que la batería sube con la pantalla encendida (ver el apagado del 2026-12-21).
+- **Instalar la 0.12.1 en el Mate 20 Lite** y pasar allí los tests de integración.
 - **Visto bueno del usuario** tras una semana de uso.
 
 Después:
 
-- **Mejorar las notificaciones de alarma y temporizador** (usuario, 2026-12-21): deben verse también con la pantalla bloqueada, con su botón para apagarlas. Hoy (`alarm_scheduler_alarm` 0.2.0, `androidFullScreenIntent: true`) solo se han probado con la pantalla desbloqueada y otra app delante. Ahí salen como aviso flotante, pero plegado: en EMUI, «Apagar» no se ve hasta desplegarlo con la flecha. Además llevan el icono de Flutter. Falta probar en el Mate 20 Lite con la pantalla bloqueada y apagada, y revisar los permisos de EMUI (notificaciones en la pantalla de bloqueo, pantalla completa).
+- **Mejorar las notificaciones de alarma y temporizador** (usuario, 2026-12-21): deben verse también con la pantalla bloqueada, con su botón para apagarlas. Hoy (`androidFullScreenIntent: true`) solo se han probado con la pantalla desbloqueada y otra app delante. Ahí salen como aviso flotante, pero plegado: en EMUI, «Apagar» no se ve hasta desplegarlo con la flecha. Llevaban el icono de Flutter; falta ver cómo queda el de Alba. Falta también probar en el Mate 20 Lite con la pantalla bloqueada y apagada, y revisar los permisos de EMUI (notificaciones en la pantalla de bloqueo, pantalla completa).
 - **Aviso de carga alta:** elegir entre apagarlo por defecto o quitarlo (`PLAN.md` §12).
 - `alarm_domain` debe usar `wall_clock`; hoy tiene su propia copia de `WallClock`.
 - Actualizar Dart y Flutter y cambiar los *method channels* por interop nativa directa, solo en los adaptadores.
-- Tests de integración en el teléfono (`AppHarness`, `PLAN.md` §7): no están hechos. Los de `apps/alba` son tests de widgets.
 - Repasar toda la app con TalkBack.
-- Pasar «Tiempos guardados» a Penpot.
+- Pasar «Editar tiempo» a Penpot y corregir allí 03.5 (tocar la pantalla ya no pospone).
+- En inglés, el título «Keep Huawei from closing Alba» se corta en Ajustes: acortarlo en los textos de la app.
+- La pantalla de arranque usa el fondo del tema de Android (blanco con el tema claro) y de noche puede deslumbrar: hacerla oscura, con el símbolo.
+- Las apps de `example/` siguen usando los textos de su paquete; la regla pide que tengan los suyos (un PR por paquete).
