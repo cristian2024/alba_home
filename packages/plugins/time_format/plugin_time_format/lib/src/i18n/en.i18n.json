@@ -1,0 +1,13 @@
+{
+  "timeFormat": {
+    "name": "Time format",
+    "description": "Alba's times, in 24 or 12 hours.",
+    "title": "Time format",
+    "back": "Back",
+    "hours24": "24-hour",
+    "hours12": "12-hour",
+    "am": "AM",
+    "pm": "PM",
+    "note": "Changes right away on the clock, alarms, agenda and alerts.\nTimers stay the same: they count minutes, not times of day."
+  }
+}

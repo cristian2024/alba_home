@@ -1,0 +1,17 @@
+name: time_format_domain
+description: Dominio del formato de hora de Alba en Dart puro. El contrato de dónde se guarda la elección (24 o 12 horas), con sus tests.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: ^3.11.0
+
+resolution: workspace
+
+dependencies:
+  # Solo para los tests de contrato de `package:time_format_domain/testing.dart`.
+  test: ^1.28.0
+  time_format: ^0.1.0
+
+dev_dependencies:
+  flutter_lints: ^6.0.0
