@@ -87,7 +87,9 @@ class AppButton extends StatelessWidget {
           // Con expand el contenido va centrado y el relleno no se ve: basta con
           // un mínimo para que quepa una etiqueta en un hueco justo.
           padding: EdgeInsets.symmetric(
-            horizontal: expand ? AppSpacing.s400 : (large ? AppSpacing.s800 : AppSpacing.s600),
+            horizontal: expand
+                ? AppSpacing.s400
+                : (large ? AppSpacing.s800 : AppSpacing.s600),
           ),
           child: Row(
             mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
@@ -95,13 +97,19 @@ class AppButton extends StatelessWidget {
             spacing: large ? AppSpacing.s300 : AppSpacing.s200,
             children: <Widget>[
               if (leading != null)
-                AppIcon(leading, size: large ? AppSizes.iconMedium : AppSizes.iconSmall, color: colors.foreground),
+                AppIcon(
+                  leading,
+                  size: large ? AppSizes.iconMedium : AppSizes.iconSmall,
+                  color: colors.foreground,
+                ),
               Flexible(
                 child: Text(
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: (large ? AppTypography.labelLarge : AppTypography.label).copyWith(color: colors.foreground),
+                  style:
+                      (large ? AppTypography.labelLarge : AppTypography.label)
+                          .copyWith(color: colors.foreground),
                 ),
               ),
             ],
@@ -114,43 +122,48 @@ class AppButton extends StatelessWidget {
 
 /// Colores de una variante de botón en el tema actual.
 class AppButtonColors {
-  const AppButtonColors({required this.background, required this.pressed, required this.foreground, this.border});
+  const AppButtonColors({
+    required this.background,
+    required this.pressed,
+    required this.foreground,
+    this.border,
+  });
 
   factory AppButtonColors.of(BuildContext context, AppButtonVariant variant) {
     final AppThemeColors theme = AppThemeColors.of(context);
     return switch (variant) {
       AppButtonVariant.primary => AppButtonColors(
-          background: theme.actionPrimaryDefault,
-          pressed: theme.actionPrimaryPressed,
-          foreground: theme.textOnBrand,
-        ),
+        background: theme.actionPrimaryDefault,
+        pressed: theme.actionPrimaryPressed,
+        foreground: theme.textOnBrand,
+      ),
       AppButtonVariant.secondary => AppButtonColors(
-          background: theme.actionSecondaryDefault,
-          pressed: theme.actionSecondaryPressed,
-          foreground: theme.textPrimary,
-          border: theme.borderDefault,
-        ),
+        background: theme.actionSecondaryDefault,
+        pressed: theme.actionSecondaryPressed,
+        foreground: theme.textPrimary,
+        border: theme.borderDefault,
+      ),
       AppButtonVariant.ghost => AppButtonColors(
-          background: null,
-          pressed: theme.actionGhostPressed,
-          foreground: theme.textPrimary,
-        ),
+        background: null,
+        pressed: theme.actionGhostPressed,
+        foreground: theme.textPrimary,
+      ),
       AppButtonVariant.danger => AppButtonColors(
-          background: theme.actionDangerDefault,
-          pressed: theme.actionDangerPressed,
-          foreground: theme.textOnDanger,
-        ),
+        background: theme.actionDangerDefault,
+        pressed: theme.actionDangerPressed,
+        foreground: theme.textOnDanger,
+      ),
       AppButtonVariant.night => const AppButtonColors(
-          background: AppNightColors.action,
-          pressed: AppNightColors.border,
-          foreground: AppNightColors.textPrimary,
-          border: AppNightColors.border,
-        ),
+        background: AppNightColors.action,
+        pressed: AppNightColors.border,
+        foreground: AppNightColors.textPrimary,
+        border: AppNightColors.border,
+      ),
       AppButtonVariant.nightPrimary => const AppButtonColors(
-          background: AppNightColors.textPrimary,
-          pressed: AppNightColors.textSecondary,
-          foreground: AppNightColors.bg,
-        ),
+        background: AppNightColors.textPrimary,
+        pressed: AppNightColors.textSecondary,
+        foreground: AppNightColors.bg,
+      ),
     };
   }
 

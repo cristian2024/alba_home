@@ -58,7 +58,9 @@ class AppSavedChip extends StatelessWidget {
                 Text(
                   duration,
                   maxLines: 1,
-                  style: AppTypography.labelLarge.copyWith(color: selected ? theme.textBrand : theme.textSecondary),
+                  style: AppTypography.labelLarge.copyWith(
+                    color: selected ? theme.textBrand : theme.textSecondary,
+                  ),
                 ),
             ],
           ),

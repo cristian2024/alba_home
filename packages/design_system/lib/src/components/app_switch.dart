@@ -7,7 +7,12 @@ import 'app_pressable.dart';
 /// Interruptor (`Settings/Switch/*`): área de 72 × 48, pista de 56 × 32 y
 /// botón de 24. Encendido, pista ámbar y botón a la derecha.
 class AppSwitch extends StatelessWidget {
-  const AppSwitch({super.key, required this.value, required this.onChanged, required this.semanticLabel});
+  const AppSwitch({
+    super.key,
+    required this.value,
+    required this.onChanged,
+    required this.semanticLabel,
+  });
 
   final bool value;
   final ValueChanged<bool>? onChanged;
@@ -38,13 +43,18 @@ class AppSwitch extends StatelessWidget {
             padding: const EdgeInsets.all(4),
             alignment: value ? Alignment.centerRight : Alignment.centerLeft,
             decoration: BoxDecoration(
-              color: value ? theme.actionPrimaryDefault : theme.actionSecondaryPressed,
+              color: value
+                  ? theme.actionPrimaryDefault
+                  : theme.actionSecondaryPressed,
               borderRadius: BorderRadius.circular(AppRadii.full),
             ),
             child: Container(
               width: 24,
               height: 24,
-              decoration: BoxDecoration(color: theme.bgSurface, shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: theme.bgSurface,
+                shape: BoxShape.circle,
+              ),
             ),
           ),
         ),

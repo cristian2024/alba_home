@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.3 - 2027-01-01
+
+### Añadido
+
+- Icono `clock`, del formato de hora. Los demás conservan su código en la fuente.
+- `AppTimeWheels`: las ruedas de hora y minutos, hasta ahora repetidas en cada plugin. Con 12 horas llevan debajo el selector «a. m. / p. m.» (`Time/Period/*`).
+- `AppTimeFormatCard` (`Time/Format/*`), la ficha para elegir el formato.
+- `period` en `AppStatusBlock`, `AppAlarmRow`, `AppAgendaRow` y `AppTimeField`: «a. m.» o «p. m.», más pequeño que las cifras.
+- `AppSegmentedControl.segmentWidth`.
+- `AppAlarmRow.undo`: la fila de una alarma recién eliminada, hundida y con «Deshacer» en lugar del interruptor, como en la agenda.
+
 ## 0.2.2 - 2026-12-31
 
 ### Añadido

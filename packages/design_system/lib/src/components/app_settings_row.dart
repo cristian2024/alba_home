@@ -32,8 +32,14 @@ class AppSettingsRow extends StatelessWidget {
     this.attention = false,
     this.semanticLabel,
     this.trailing,
-  })  : assert(switchValue == null || onTap == null, 'una fila con interruptor no navega'),
-        assert(trailing == null || (onTap == null && switchValue == null), 'una fila con control propio no se pulsa');
+  }) : assert(
+         switchValue == null || onTap == null,
+         'una fila con interruptor no navega',
+       ),
+       assert(
+         trailing == null || (onTap == null && switchValue == null),
+         'una fila con control propio no se pulsa',
+       );
 
   final AppIconData icon;
   final String title;
@@ -68,7 +74,10 @@ class AppSettingsRow extends StatelessWidget {
     final Widget row = SizedBox(
       height: height,
       child: Padding(
-        padding: const EdgeInsets.only(left: AppSpacing.s400, right: AppSpacing.s400),
+        padding: const EdgeInsets.only(
+          left: AppSpacing.s400,
+          right: AppSpacing.s400,
+        ),
         child: Row(
           spacing: AppSpacing.s400,
           children: <Widget>[
@@ -80,7 +89,10 @@ class AppSettingsRow extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
               alignment: Alignment.center,
-              child: AppIcon(icon, color: attention ? warningColor : primaryColor),
+              child: AppIcon(
+                icon,
+                color: attention ? warningColor : primaryColor,
+              ),
             ),
             Expanded(
               child: Column(
@@ -92,23 +104,37 @@ class AppSettingsRow extends StatelessWidget {
                     title,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.bodyLarge.copyWith(color: primaryColor),
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: primaryColor,
+                    ),
                   ),
                   if (sub != null)
                     Text(
                       sub,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.caption.copyWith(color: attention ? warningColor : secondaryColor),
+                      style: AppTypography.caption.copyWith(
+                        color: attention ? warningColor : secondaryColor,
+                      ),
                     ),
                 ],
               ),
             ),
             if (trailingValue != null)
-              Text(trailingValue, maxLines: 1, style: AppTypography.body.copyWith(color: secondaryColor)),
+              Text(
+                trailingValue,
+                maxLines: 1,
+                style: AppTypography.body.copyWith(color: secondaryColor),
+              ),
             ?control,
             if (toggle != null)
-              ExcludeSemantics(child: AppSwitch(value: toggle, onChanged: onSwitchChanged, semanticLabel: title))
+              ExcludeSemantics(
+                child: AppSwitch(
+                  value: toggle,
+                  onChanged: onSwitchChanged,
+                  semanticLabel: title,
+                ),
+              )
             else if (onTap != null)
               AppIcon(AppIcons.chevronRight, color: theme.textTertiary),
           ],
@@ -118,12 +144,18 @@ class AppSettingsRow extends StatelessWidget {
     final Color background = attention ? theme.bgWarningSubtle : raisedColor;
     final Color border = attention ? theme.borderWarning : theme.borderDefault;
     final BorderRadius radius = BorderRadius.circular(AppRadii.large);
-    final String label = semanticLabel ?? <String?>[title, sub, trailingValue].whereType<String>().join(', ');
+    final String label =
+        semanticLabel ??
+        <String?>[title, sub, trailingValue].whereType<String>().join(', ');
     if (control != null) {
       return Semantics(
         container: true,
         child: DecoratedBox(
-          decoration: BoxDecoration(color: background, borderRadius: radius, border: Border.all(color: border)),
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: radius,
+            border: Border.all(color: border),
+          ),
           child: row,
         ),
       );
@@ -156,7 +188,12 @@ class AppSettingsRow extends StatelessWidget {
 /// Campo de un formulario de ajustes (`Settings/Row/Field`), de 72 de alto:
 /// etiqueta pequeña encima del valor y *chevron* («Nombre · Trabajo»).
 class AppSettingsField extends StatelessWidget {
-  const AppSettingsField({super.key, required this.label, required this.value, required this.onTap});
+  const AppSettingsField({
+    super.key,
+    required this.label,
+    required this.value,
+    required this.onTap,
+  });
 
   final String label;
   final String value;
@@ -175,7 +212,10 @@ class AppSettingsField extends StatelessWidget {
       child: SizedBox(
         height: AppSizes.controlLarge,
         child: Padding(
-          padding: const EdgeInsets.only(left: AppSpacing.s500, right: AppSpacing.s600),
+          padding: const EdgeInsets.only(
+            left: AppSpacing.s500,
+            right: AppSpacing.s600,
+          ),
           child: Row(
             children: <Widget>[
               Expanded(
@@ -184,12 +224,20 @@ class AppSettingsField extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   spacing: 4,
                   children: <Widget>[
-                    Text(label, maxLines: 1, style: AppTypography.label.copyWith(color: theme.textSecondary)),
+                    Text(
+                      label,
+                      maxLines: 1,
+                      style: AppTypography.label.copyWith(
+                        color: theme.textSecondary,
+                      ),
+                    ),
                     Text(
                       value,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
+                      style: AppTypography.bodyLarge.copyWith(
+                        color: theme.textPrimary,
+                      ),
                     ),
                   ],
                 ),

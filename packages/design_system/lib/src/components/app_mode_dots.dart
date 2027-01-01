@@ -51,7 +51,11 @@ class AppModeDots extends StatelessWidget {
     return Semantics(
       label: semanticLabel,
       excludeSemantics: true,
-      child: Row(mainAxisSize: MainAxisSize.min, spacing: AppSpacing.s200, children: dots),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: AppSpacing.s200,
+        children: dots,
+      ),
     );
   }
 }

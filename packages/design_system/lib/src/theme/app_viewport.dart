@@ -28,15 +28,24 @@ class AppViewport extends StatelessWidget {
 
   /// El factor para un espacio útil de [size] dp.
   static double factorFor(Size size) => math.min(
-        1,
-        math.max(minFactor, math.min(size.width / AppLayout.screenWidth, size.height / AppLayout.screenHeight)),
-      );
+    1,
+    math.max(
+      minFactor,
+      math.min(
+        size.width / AppLayout.screenWidth,
+        size.height / AppLayout.screenHeight,
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {
     final MediaQueryData media = MediaQuery.of(context);
     final EdgeInsets padding = media.padding;
-    final Size usable = Size(media.size.width - padding.horizontal, media.size.height - padding.vertical);
+    final Size usable = Size(
+      media.size.width - padding.horizontal,
+      media.size.height - padding.vertical,
+    );
     final double factor = factorFor(usable);
     if (factor == 1) {
       return child;
@@ -58,7 +67,11 @@ class AppViewport extends StatelessWidget {
           maxWidth: logical.width,
           minHeight: logical.height,
           maxHeight: logical.height,
-          child: Transform.scale(scale: factor, alignment: Alignment.topLeft, child: child),
+          child: Transform.scale(
+            scale: factor,
+            alignment: Alignment.topLeft,
+            child: child,
+          ),
         ),
       ),
     );

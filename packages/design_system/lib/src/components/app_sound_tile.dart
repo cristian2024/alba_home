@@ -41,14 +41,18 @@ class AppSoundTile extends StatelessWidget {
     final AppThemeColors theme = AppThemeColors.of(context);
     final Color secondaryColor = theme.textSecondary;
     final bool night = tone == AppTone.night;
-    final Color background = night ? AppNightColors.bg : (selected ? theme.bgBrandSubtle : theme.bgSurfaceRaised);
+    final Color background = night
+        ? AppNightColors.bg
+        : (selected ? theme.bgBrandSubtle : theme.bgSurfaceRaised);
     final Color border = night
         ? (selected ? AppNightColors.textSecondary : AppNightColors.border)
         : (selected ? theme.borderBrand : theme.borderDefault);
     final Color iconColor = night
         ? (selected ? AppNightColors.textPrimary : AppNightColors.textSecondary)
         : (selected ? theme.textBrand : secondaryColor);
-    final Color nameColor = night ? (selected ? AppNightColors.textPrimary : AppNightColors.textSecondary) : theme.textPrimary;
+    final Color nameColor = night
+        ? (selected ? AppNightColors.textPrimary : AppNightColors.textSecondary)
+        : theme.textPrimary;
     final Color detailColor = night
         ? AppNightColors.textSecondary
         : (selected ? theme.textOnBrandSubtle : secondaryColor);

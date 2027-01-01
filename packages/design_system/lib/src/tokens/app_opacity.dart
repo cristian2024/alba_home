@@ -5,8 +5,10 @@
 abstract final class AppOpacity {
   /// `scrimPhoto`
   static const double scrimPhoto = 0.72;
+
   /// `nightDim`
   static const double nightDim = 0.6;
+
   /// `disabled`
   static const double disabled = 0.4;
 }

@@ -42,7 +42,11 @@ class AppIconButton extends StatelessWidget {
       child: SizedBox.square(
         dimension: side,
         child: Center(
-          child: AppIcon(icon, size: large ? AppSizes.iconLarge : AppSizes.iconMedium, color: colors.foreground),
+          child: AppIcon(
+            icon,
+            size: large ? AppSizes.iconLarge : AppSizes.iconMedium,
+            color: colors.foreground,
+          ),
         ),
       ),
     );

@@ -28,6 +28,8 @@ export 'src/components/app_status_capsule.dart';
 export 'src/components/app_status_colors.dart';
 export 'src/components/app_stepper.dart';
 export 'src/components/app_switch.dart';
+export 'src/components/app_time_format_card.dart';
+export 'src/components/app_time_wheels.dart';
 export 'src/components/app_timer_card.dart';
 export 'src/components/app_wheel_picker.dart';
 export 'src/design_system_licenses.dart';

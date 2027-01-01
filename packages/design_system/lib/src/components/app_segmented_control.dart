@@ -6,21 +6,26 @@ import '../tokens/app_theme_colors.dart';
 import '../tokens/app_typography.dart';
 import 'app_pressable.dart';
 
-/// Selector de una entre pocas opciones (`Agenda/Kind/*`): píldora hundida de
-/// 48 con un tramo de 160 por opción y la elegida con lavado y borde ámbar.
+/// Selector de una entre pocas opciones (`Agenda/Kind/*`, `Time/Period/*`):
+/// píldora hundida de 48 con un tramo de [segmentWidth] por opción y la elegida con lavado y borde ámbar.
 class AppSegmentedControl extends StatelessWidget {
   const AppSegmentedControl({
     super.key,
     required this.labels,
     required this.selectedIndex,
     required this.onChanged,
+    this.segmentWidth = kindSegmentWidth,
   });
 
   final List<String> labels;
   final int selectedIndex;
   final ValueChanged<int> onChanged;
 
-  static const double segmentWidth = 160;
+  /// Ancho de cada tramo.
+  final double segmentWidth;
+
+  /// El de `Agenda/Kind/*`.
+  static const double kindSegmentWidth = 160;
 
   @override
   Widget build(BuildContext context) {

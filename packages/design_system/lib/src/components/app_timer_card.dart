@@ -111,9 +111,14 @@ class AppTimerCard extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: finished ? theme.bgBrandSubtle : (stopped ? theme.bgSurfaceSunken : theme.bgSurfaceRaised),
+          color: finished
+              ? theme.bgBrandSubtle
+              : (stopped ? theme.bgSurfaceSunken : theme.bgSurfaceRaised),
           borderRadius: BorderRadius.circular(AppRadii.extraLarge),
-          border: Border.all(color: finished ? theme.borderBrand : theme.borderDefault, width: AppSizes.strokeThin),
+          border: Border.all(
+            color: finished ? theme.borderBrand : theme.borderDefault,
+            width: AppSizes.strokeThin,
+          ),
         ),
         child: Stack(
           children: <Widget>[
@@ -127,13 +132,17 @@ class AppTimerCard extends StatelessWidget {
                     name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: AppTypography.heading.copyWith(color: theme.textPrimary),
+                    style: AppTypography.heading.copyWith(
+                      color: theme.textPrimary,
+                    ),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     statusLabel,
                     maxLines: 1,
-                    style: AppTypography.labelLarge.copyWith(color: finished ? brandColor : secondaryColor),
+                    style: AppTypography.labelLarge.copyWith(
+                      color: finished ? brandColor : secondaryColor,
+                    ),
                   ),
                   const SizedBox(height: 8),
                   SizedBox(
@@ -147,7 +156,8 @@ class AppTimerCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 12),
-                  if (!stopped) _ProgressTrack(progress: progress, active: !dimmed),
+                  if (!stopped)
+                    _ProgressTrack(progress: progress, active: !dimmed),
                   const Spacer(),
                   if (stopped)
                     AppButton(
@@ -182,7 +192,9 @@ class AppTimerCard extends StatelessWidget {
                             AppTimerStatus.paused => labels.resumeSemantic,
                             _ => labels.dismissSemantic,
                           },
-                          variant: finished ? AppButtonVariant.primary : AppButtonVariant.secondary,
+                          variant: finished
+                              ? AppButtonVariant.primary
+                              : AppButtonVariant.secondary,
                           onPressed: onToggle,
                         ),
                       ],
@@ -206,7 +218,12 @@ class AppTimerCard extends StatelessWidget {
               Positioned(
                 right: AppSpacing.s500,
                 bottom: 44,
-                child: Text(countdown, style: AppTypography.labelLarge.copyWith(color: secondaryColor)),
+                child: Text(
+                  countdown,
+                  style: AppTypography.labelLarge.copyWith(
+                    color: secondaryColor,
+                  ),
+                ),
               ),
           ],
         ),

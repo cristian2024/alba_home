@@ -5,20 +5,31 @@ import 'dart:ui';
 /// SVG general.
 abstract final class SvgPathParser {
   static final Map<String, Path> _cache = <String, Path>{};
-  static final RegExp _token = RegExp(r'[MLHVQZ]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?');
+  static final RegExp _token = RegExp(
+    r'[MLHVQZ]|-?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?',
+  );
 
   /// [parse] con caché: cada icono se convierte una sola vez.
-  static Path parseCached(String data) => _cache.putIfAbsent(data, () => parse(data));
+  static Path parseCached(String data) =>
+      _cache.putIfAbsent(data, () => parse(data));
 
   /// Lanza [FormatException] con un comando que no conoce.
   static Path parse(String data) {
     final Path path = Path();
-    final List<String> tokens = <String>[for (final RegExpMatch match in _token.allMatches(data)) match.group(0)!];
+    final List<String> tokens = <String>[
+      for (final RegExpMatch match in _token.allMatches(data)) match.group(0)!,
+    ];
     final Set<String> known = <String>{'M', 'L', 'H', 'V', 'Q', 'Z'};
     final RegExp unknown = RegExp(r'[A-DF-Za-df-z]');
-    final Match? unknownCommand = unknown.allMatches(data).where((Match m) => !known.contains(m.group(0))).firstOrNull;
+    final Match? unknownCommand = unknown
+        .allMatches(data)
+        .where((Match m) => !known.contains(m.group(0)))
+        .firstOrNull;
     if (unknownCommand != null) {
-      throw FormatException('Comando de trazado no admitido: ${unknownCommand.group(0)}', data);
+      throw FormatException(
+        'Comando de trazado no admitido: ${unknownCommand.group(0)}',
+        data,
+      );
     }
     int index = 0;
     String command = 'M';

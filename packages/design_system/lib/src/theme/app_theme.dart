@@ -79,7 +79,10 @@ abstract final class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: brightness,
-      colorScheme: scheme.copyWith(surfaceTint: AppColors.alphaScrim0, shadow: AppColors.alphaScrim0),
+      colorScheme: scheme.copyWith(
+        surfaceTint: AppColors.alphaScrim0,
+        shadow: AppColors.alphaScrim0,
+      ),
       scaffoldBackgroundColor: canvas ?? colors.bgCanvas,
       canvasColor: canvas ?? colors.bgCanvas,
       fontFamily: AppTypography.fontFamily,
@@ -103,20 +106,20 @@ abstract final class AppTheme {
   /// los widgets de Flutter que leen `textTheme`. Los componentes de Alba usan
   /// [AppTypography] directamente.
   static TextTheme _textTheme(Color color) => const TextTheme(
-        displayLarge: AppTypography.clockMedium,
-        displayMedium: AppTypography.clockSmall,
-        displaySmall: AppTypography.display,
-        headlineLarge: AppTypography.display,
-        headlineMedium: AppTypography.title,
-        headlineSmall: AppTypography.subtitle,
-        titleLarge: AppTypography.title,
-        titleMedium: AppTypography.heading,
-        titleSmall: AppTypography.labelLarge,
-        bodyLarge: AppTypography.bodyLarge,
-        bodyMedium: AppTypography.body,
-        bodySmall: AppTypography.caption,
-        labelLarge: AppTypography.labelLarge,
-        labelMedium: AppTypography.label,
-        labelSmall: AppTypography.caption,
-      ).apply(bodyColor: color, displayColor: color);
+    displayLarge: AppTypography.clockMedium,
+    displayMedium: AppTypography.clockSmall,
+    displaySmall: AppTypography.display,
+    headlineLarge: AppTypography.display,
+    headlineMedium: AppTypography.title,
+    headlineSmall: AppTypography.subtitle,
+    titleLarge: AppTypography.title,
+    titleMedium: AppTypography.heading,
+    titleSmall: AppTypography.labelLarge,
+    bodyLarge: AppTypography.bodyLarge,
+    bodyMedium: AppTypography.body,
+    bodySmall: AppTypography.caption,
+    labelLarge: AppTypography.labelLarge,
+    labelMedium: AppTypography.label,
+    labelSmall: AppTypography.caption,
+  ).apply(bodyColor: color, displayColor: color);
 }
