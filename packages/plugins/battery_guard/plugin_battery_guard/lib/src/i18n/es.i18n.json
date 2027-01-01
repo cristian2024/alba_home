@@ -11,17 +11,17 @@
       "atRisk": "En riesgo",
       "levelSemantic": "Batería al {level}",
       "temperatureSemantic": "El teléfono está a {temperature}",
-      "atRiskSemantic": "La alarma de las {time} está en riesgo: la batería no llega"
+      "atRiskSemantic": "La alarma de {time} está en riesgo: la batería no llega"
     },
     "critical": {
       "title": "Batería crítica · {level}",
-      "withAlarm": "Conecta el cargador: sin él, la alarma de las {time} no sonará.",
+      "withAlarm": "Conecta el cargador: sin él, la alarma de {time} no sonará.",
       "noAlarm": "Conecta el cargador: sin él, el teléfono se apagará pronto.",
       "reminder": "Te lo recuerdo al {level}.",
       "settings": "Ver ajustes"
     },
     "notEnough": {
-      "title": "Con {level} no llega a las {time}",
+      "title": "Con {level} no llega a {time}",
       "message": "Conecta el cargador antes de dormir."
     },
     "hot": {
@@ -30,7 +30,7 @@
     },
     "low": {
       "title": "Batería baja · {level}",
-      "withAlarm": "Conecta el cargador para que suene la alarma de las {time}.",
+      "withAlarm": "Conecta el cargador para que suene la alarma de {time}.",
       "noAlarm": "Conecta el cargador pronto."
     },
     "high": {
@@ -50,6 +50,10 @@
       "lower": "Bajar el aviso de {name}",
       "raise": "Subir el aviso de {name}",
       "summary": "Baja al {low}, alta al {high}"
+    },
+    "clockTime": {
+      "oneOClock": "la {time}",
+      "anyOther": "las {time}"
     }
   }
 }

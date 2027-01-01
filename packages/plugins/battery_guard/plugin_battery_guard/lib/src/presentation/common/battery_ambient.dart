@@ -115,7 +115,7 @@ abstract final class BatteryAmbient {
           label: BatteryFormat.time(alarmAt, wallClock),
           detail: blockStrings.atRisk,
           semanticLabel: blockStrings.atRiskSemantic(
-            time: BatteryFormat.time(alarmAt, wallClock),
+            time: BatteryFormat.clock(alarmAt, wallClock),
           ),
           priority: BatteryPriorities.notEnoughForAlarm,
           urgency: AmbientUrgency.warning,
@@ -165,7 +165,7 @@ abstract final class BatteryAmbient {
     final DateTime? nextAlarmAt = snapshot.nextAlarm?.ringsAt;
     final String? alarmTime = nextAlarmAt == null
         ? null
-        : BatteryFormat.time(nextAlarmAt, wallClock);
+        : BatteryFormat.clock(nextAlarmAt, wallClock);
     return <AmbientAlert>[
       for (final BatteryWarning warning in snapshot.warnings)
         if (!warning.acknowledged) _alert(warning, alarmTime, wallClock),
@@ -214,7 +214,7 @@ abstract final class BatteryAmbient {
           icon: BatteryLevelIcons.of(warning.level).iconData,
           title: strings.notEnough.title(
             level: level,
-            time: BatteryFormat.time(alarmAt, wallClock),
+            time: BatteryFormat.clock(alarmAt, wallClock),
           ),
           message: strings.notEnough.message,
           actions: <AmbientAlertAction>[understood],

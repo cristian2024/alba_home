@@ -28,7 +28,12 @@ Future<void> main() async {
 
 /// Una situación de 07.x: la batería y la hora.
 class ExampleScenario {
-  const ExampleScenario({required this.label, required this.status, required this.hour, required this.minute});
+  const ExampleScenario({
+    required this.label,
+    required this.status,
+    required this.hour,
+    required this.minute,
+  });
 
   final String label;
   final BatteryStatus status;
@@ -38,37 +43,61 @@ class ExampleScenario {
   static const List<ExampleScenario> all = <ExampleScenario>[
     ExampleScenario(
       label: '07.1 · 80 %',
-      status: BatteryStatus(level: 80, state: BatteryChargeState.charging, temperatureCelsius: 31),
+      status: BatteryStatus(
+        level: 80,
+        state: BatteryChargeState.charging,
+        temperatureCelsius: 31,
+      ),
       hour: 16,
       minute: 20,
     ),
     ExampleScenario(
       label: '07.2 · 18 %',
-      status: BatteryStatus(level: 18, state: BatteryChargeState.discharging, temperatureCelsius: 30),
+      status: BatteryStatus(
+        level: 18,
+        state: BatteryChargeState.discharging,
+        temperatureCelsius: 30,
+      ),
       hour: 6,
       minute: 0,
     ),
     ExampleScenario(
       label: '07.3 · 5 %',
-      status: BatteryStatus(level: 5, state: BatteryChargeState.discharging, temperatureCelsius: 30),
+      status: BatteryStatus(
+        level: 5,
+        state: BatteryChargeState.discharging,
+        temperatureCelsius: 30,
+      ),
       hour: 21,
       minute: 5,
     ),
     ExampleScenario(
       label: '07.4 · 43 °C',
-      status: BatteryStatus(level: 60, state: BatteryChargeState.charging, temperatureCelsius: 43),
+      status: BatteryStatus(
+        level: 60,
+        state: BatteryChargeState.charging,
+        temperatureCelsius: 43,
+      ),
       hour: 14,
       minute: 10,
     ),
     ExampleScenario(
       label: '07.5 · 22 %',
-      status: BatteryStatus(level: 22, state: BatteryChargeState.discharging, temperatureCelsius: 30),
+      status: BatteryStatus(
+        level: 22,
+        state: BatteryChargeState.discharging,
+        temperatureCelsius: 30,
+      ),
       hour: 22,
       minute: 10,
     ),
     ExampleScenario(
       label: '64 %',
-      status: BatteryStatus(level: 64, state: BatteryChargeState.discharging, temperatureCelsius: 30),
+      status: BatteryStatus(
+        level: 64,
+        state: BatteryChargeState.discharging,
+        temperatureCelsius: 30,
+      ),
       hour: 12,
       minute: 0,
     ),
@@ -83,20 +112,30 @@ class ExampleScenario {
 /// parecería una bajada lenta que sí llega a la alarma. De [now] (la hora
 /// real si falta) solo sale el día.
 class ExampleWorld {
-  ExampleWorld({Duration? refreshEvery = const Duration(minutes: 1), DateTime? now})
-      : _refreshEvery = refreshEvery,
-        _today = now ?? DateTime.now();
+  ExampleWorld({
+    Duration? refreshEvery = const Duration(minutes: 1),
+    DateTime? now,
+  }) : _refreshEvery = refreshEvery,
+       _today = now ?? DateTime.now();
 
   static final ExampleScenario _initial = ExampleScenario.all.last;
 
   final Duration? _refreshEvery;
   final DateTime _today;
   final ServiceLocator locator = ServiceLocator.instance;
-  late final FixedClock clock = FixedClock(_todayAt(_initial.hour, _initial.minute));
-  final InMemoryBatteryReader reader = InMemoryBatteryReader(initial: _initial.status);
-  final InMemoryBatteryThresholdsRepository repository = InMemoryBatteryThresholdsRepository();
+  late final FixedClock clock = FixedClock(
+    _todayAt(_initial.hour, _initial.minute),
+  );
+  final InMemoryBatteryReader reader = InMemoryBatteryReader(
+    initial: _initial.status,
+  );
+  final InMemoryBatteryThresholdsRepository repository =
+      InMemoryBatteryThresholdsRepository();
   final InMemoryNextAlarmQuery nextAlarm = InMemoryNextAlarmQuery();
-  late final BatteryGuardPlugin plugin = BatteryGuardPlugin(locator: locator, refreshEvery: _refreshEvery);
+  late final BatteryGuardPlugin plugin = BatteryGuardPlugin(
+    locator: locator,
+    refreshEvery: _refreshEvery,
+  );
 
   Future<void> start() async {
     locator
@@ -115,7 +154,9 @@ class ExampleWorld {
     final DateTime todayAlarm = _todayAt(6, 30);
     nextAlarm.next = NextAlarm(
       alarmId: 'ejemplo',
-      ringsAt: todayAlarm.isAfter(now) ? todayAlarm : todayAlarm.add(const Duration(days: 1)),
+      ringsAt: todayAlarm.isAfter(now)
+          ? todayAlarm
+          : todayAlarm.add(const Duration(days: 1)),
       label: '',
     );
     reader.set(scenario.status);
@@ -137,7 +178,11 @@ class BatteryGuardExampleApp extends StatefulWidget {
 class _BatteryGuardExampleAppState extends State<BatteryGuardExampleApp> {
   late final GoRouter _router = GoRouter(
     routes: <RouteBase>[
-      GoRoute(path: '/', builder: (BuildContext context, GoRouterState state) => _Controls(world: widget.world)),
+      GoRoute(
+        path: '/',
+        builder: (BuildContext context, GoRouterState state) =>
+            _Controls(world: widget.world),
+      ),
       ...widget.world.plugin.routes,
     ],
   );
@@ -150,14 +195,14 @@ class _BatteryGuardExampleAppState extends State<BatteryGuardExampleApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'Batería',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
-        supportedLocales: LocalizationCoordinator.supportedLocales,
-        routerConfig: _router,
-      );
+    title: 'Batería',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light,
+    darkTheme: AppTheme.dark,
+    localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
+    supportedLocales: LocalizationCoordinator.supportedLocales,
+    routerConfig: _router,
+  );
 }
 
 /// Inicio del ejemplo: una fila de situaciones, la vista previa del reloj y
@@ -172,7 +217,8 @@ class _Controls extends StatefulWidget {
 }
 
 class _ControlsState extends State<_Controls> {
-  final List<StreamSubscription<Object?>> _subscriptions = <StreamSubscription<Object?>>[];
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
   List<AmbientAlert> _alerts = const <AmbientAlert>[];
   List<AmbientStatus> _statuses = const <AmbientStatus>[];
 
@@ -182,8 +228,17 @@ class _ControlsState extends State<_Controls> {
   void initState() {
     super.initState();
     _subscriptions
-      ..add(_plugin.watchAlerts().listen((List<AmbientAlert> alerts) => setState(() => _alerts = alerts)))
-      ..add(_plugin.watchStatuses().listen((List<AmbientStatus> statuses) => setState(() => _statuses = statuses)));
+      ..add(
+        _plugin.watchAlerts().listen(
+          (List<AmbientAlert> alerts) => setState(() => _alerts = alerts),
+        ),
+      )
+      ..add(
+        _plugin.watchStatuses().listen(
+          (List<AmbientStatus> statuses) =>
+              setState(() => _statuses = statuses),
+        ),
+      );
   }
 
   @override
@@ -196,7 +251,10 @@ class _ControlsState extends State<_Controls> {
 
   @override
   Widget build(BuildContext context) {
-    final AmbientResolution resolution = AmbientAlertResolver.resolve(alerts: _alerts, statuses: _statuses);
+    final AmbientResolution resolution = AmbientAlertResolver.resolve(
+      alerts: _alerts,
+      statuses: _statuses,
+    );
     final AmbientAlert? banner = resolution.banner;
     final AmbientAlert? fullScreen = resolution.fullScreen;
     return Scaffold(
@@ -227,11 +285,17 @@ class _ControlsState extends State<_Controls> {
                     AppButton(
                       label: 'Ver la crítica',
                       icon: AppIcons.batteryAlert,
-                      onPressed: () => context.push(BatteryGuardRoutes.critical),
+                      onPressed: () =>
+                          context.push(BatteryGuardRoutes.critical),
                     ),
                 ],
               ),
-              if (banner != null) _PreviewBanner(alert: banner, onAction: (String actionId) => _plugin.onAction(banner.id, actionId)),
+              if (banner != null)
+                _PreviewBanner(
+                  alert: banner,
+                  onAction: (String actionId) =>
+                      _plugin.onAction(banner.id, actionId),
+                ),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: <Widget>[
@@ -239,7 +303,9 @@ class _ControlsState extends State<_Controls> {
                     SizedBox(
                       width: 140,
                       child: AppStatusBlock(
-                        icon: AppIcons.byCodepoint(status.icon.codePoint) ?? AppIcons.info,
+                        icon:
+                            AppIcons.byCodepoint(status.icon.codePoint) ??
+                            AppIcons.info,
                         value: status.label,
                         label: status.detail ?? '',
                         tone: AppTone.surface,
@@ -277,7 +343,9 @@ class _PreviewBanner extends StatelessWidget {
       message: alert.message ?? '',
       actionLabel: action?.label ?? '',
       onAction: action == null ? null : () => onAction(action.id),
-      variant: alert.urgency == AmbientUrgency.normal ? AppBannerVariant.info : AppBannerVariant.warning,
+      variant: alert.urgency == AmbientUrgency.normal
+          ? AppBannerVariant.info
+          : AppBannerVariant.warning,
     );
   }
 }

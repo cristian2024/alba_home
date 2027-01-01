@@ -9,9 +9,11 @@ import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 
 import 'helpers/harness.dart';
 
-AppFullScreenAlert alertOf(WidgetTester tester) => tester.widget<AppFullScreenAlert>(find.byType(AppFullScreenAlert));
+AppFullScreenAlert alertOf(WidgetTester tester) =>
+    tester.widget<AppFullScreenAlert>(find.byType(AppFullScreenAlert));
 
-AppStepper stepperOf(WidgetTester tester, int index) => tester.widget<AppStepper>(find.byType(AppStepper).at(index));
+AppStepper stepperOf(WidgetTester tester, int index) =>
+    tester.widget<AppStepper>(find.byType(AppStepper).at(index));
 
 void main() {
   late Harness harness;
@@ -19,14 +21,18 @@ void main() {
   tearDown(() => harness.dispose());
 
   group('batería crítica (07.3)', () {
-    testWidgets('título, texto y botones, con la alarma de las 6:30', (WidgetTester tester) async {
+    testWidgets('título, texto y botones, con la alarma de las 6:30', (
+      WidgetTester tester,
+    ) async {
       harness = Harness(status: unplugged(5), next: alarmAt630());
       await harness.start();
       await harness.pump(tester, BatteryGuardRoutes.critical);
 
       expect(find.text('Batería crítica · 5 %'), findsOneWidget);
       expect(
-        find.text('Conecta el cargador: sin él, la alarma de las 6:30 no sonará. Te lo recuerdo al 3 %.'),
+        find.text(
+          'Conecta el cargador: sin él, la alarma de las 6:30 no sonará. Te lo recuerdo al 3 %.',
+        ),
         findsOneWidget,
       );
       expect(find.text('Ver ajustes'), findsOneWidget);
@@ -35,18 +41,36 @@ void main() {
       expect(alertOf(tester).icon, AppIcons.batteryAlert);
     });
 
-    testWidgets('al 3 % y sin alarma, sin recordatorio', (WidgetTester tester) async {
+    testWidgets('al 3 % y sin alarma, sin recordatorio', (
+      WidgetTester tester,
+    ) async {
       harness = Harness(status: unplugged(3));
       await harness.start();
       await harness.pump(tester, BatteryGuardRoutes.critical);
 
-      expect(find.text('Conecta el cargador: sin él, el teléfono se apagará pronto.'), findsOneWidget);
+      expect(
+        find.text(
+          'Conecta el cargador: sin él, el teléfono se apagará pronto.',
+        ),
+        findsOneWidget,
+      );
     });
 
-    testWidgets('de noche, en negro y ámbar (07.3n)', (WidgetTester tester) async {
-      harness = Harness(now: local(0, 12), status: unplugged(5), next: alarmAt630());
+    testWidgets('de noche, en negro y ámbar (07.3n)', (
+      WidgetTester tester,
+    ) async {
+      harness = Harness(
+        now: local(0, 12),
+        status: unplugged(5),
+        next: alarmAt630(),
+      );
       await harness.start();
-      await harness.pump(tester, BatteryGuardRoutes.critical, theme: AppTheme.night, tone: AppTone.night);
+      await harness.pump(
+        tester,
+        BatteryGuardRoutes.critical,
+        theme: AppTheme.night,
+        tone: AppTone.night,
+      );
 
       expect(alertOf(tester).variant, AppFullScreenVariant.night);
     });
@@ -73,7 +97,9 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('«Ver ajustes» abre los avisos de batería', (WidgetTester tester) async {
+    testWidgets('«Ver ajustes» abre los avisos de batería', (
+      WidgetTester tester,
+    ) async {
       harness = Harness(status: unplugged(5));
       await harness.start();
       await harness.pump(tester, BatteryGuardRoutes.critical);
@@ -94,32 +120,37 @@ void main() {
       expect(find.text('inicio'), findsOneWidget);
     });
 
-    testWidgets('al enchufar con los avisos encima, los deja y se cierra al volver', (WidgetTester tester) async {
-      final SemanticsHandle semantics = tester.ensureSemantics();
-      harness = Harness(status: unplugged(5));
-      await harness.start();
-      final GoRouter router = await harness.pump(tester, '/');
-      unawaited(router.push(BatteryGuardRoutes.critical));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Ver ajustes'));
-      await tester.pumpAndSettle();
+    testWidgets(
+      'al enchufar con los avisos encima, los deja y se cierra al volver',
+      (WidgetTester tester) async {
+        final SemanticsHandle semantics = tester.ensureSemantics();
+        harness = Harness(status: unplugged(5));
+        await harness.start();
+        final GoRouter router = await harness.pump(tester, '/');
+        unawaited(router.push(BatteryGuardRoutes.critical));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Ver ajustes'));
+        await tester.pumpAndSettle();
 
-      harness.reader.set(charging(5));
-      await tester.pumpAndSettle();
+        harness.reader.set(charging(5));
+        await tester.pumpAndSettle();
 
-      expect(find.text('Avisos de batería'), findsOneWidget);
+        expect(find.text('Avisos de batería'), findsOneWidget);
 
-      await tester.tap(find.bySemanticsLabel('Volver'));
-      await tester.pumpAndSettle();
+        await tester.tap(find.bySemanticsLabel('Volver'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('inicio'), findsOneWidget);
-      expect(router.state.matchedLocation, '/');
-      semantics.dispose();
-    });
+        expect(find.text('inicio'), findsOneWidget);
+        expect(router.state.matchedLocation, '/');
+        semantics.dispose();
+      },
+    );
   });
 
   group('avisos de batería (08.3)', () {
-    testWidgets('los tres umbrales con sus valores', (WidgetTester tester) async {
+    testWidgets('los tres umbrales con sus valores', (
+      WidgetTester tester,
+    ) async {
       harness = Harness();
       await harness.start();
       await harness.pump(tester, BatteryGuardRoutes.settings);
@@ -128,14 +159,23 @@ void main() {
       expect(find.text('Batería baja'), findsOneWidget);
       expect(find.text('Aviso para enchufar el cargador'), findsOneWidget);
       expect(find.text('Carga alta'), findsOneWidget);
-      expect(find.text('Aviso para desenchufar y cuidar la batería'), findsOneWidget);
+      expect(
+        find.text('Aviso para desenchufar y cuidar la batería'),
+        findsOneWidget,
+      );
       expect(find.text('Temperatura'), findsOneWidget);
       expect(find.text('Aviso si el teléfono se calienta'), findsOneWidget);
       expect(find.text('20 %'), findsOneWidget);
       expect(find.text('80 %'), findsOneWidget);
       expect(find.text('42 °C'), findsOneWidget);
-      expect(stepperOf(tester, 0).decrementLabel, 'Bajar el aviso de batería baja');
-      expect(stepperOf(tester, 2).incrementLabel, 'Subir el aviso de temperatura');
+      expect(
+        stepperOf(tester, 0).decrementLabel,
+        'Bajar el aviso de batería baja',
+      );
+      expect(
+        stepperOf(tester, 2).incrementLabel,
+        'Subir el aviso de temperatura',
+      );
     });
 
     testWidgets('cada paso se guarda al momento', (WidgetTester tester) async {
@@ -153,11 +193,16 @@ void main() {
 
       expect(find.text('25 %'), findsOneWidget);
       expect(find.text('41 °C'), findsOneWidget);
-      expect(await harness.repository.get(), BatteryThresholds(low: 25, temperature: 41));
+      expect(
+        await harness.repository.get(),
+        BatteryThresholds(low: 25, temperature: 41),
+      );
       semantics.dispose();
     });
 
-    testWidgets('en el límite, el botón queda desactivado', (WidgetTester tester) async {
+    testWidgets('en el límite, el botón queda desactivado', (
+      WidgetTester tester,
+    ) async {
       harness = Harness();
       await harness.repository.save(BatteryThresholds(low: 40, high: 60));
       await harness.start();
@@ -172,7 +217,10 @@ void main() {
       final SemanticsHandle semantics = tester.ensureSemantics();
       harness = Harness();
       await harness.start();
-      final GoRouter router = await harness.pump(tester, BatteryGuardRoutes.settings);
+      final GoRouter router = await harness.pump(
+        tester,
+        BatteryGuardRoutes.settings,
+      );
 
       await tester.tap(find.bySemanticsLabel('Volver'));
       await tester.pumpAndSettle();
@@ -181,7 +229,9 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('cabe en el teléfono con la barra de estado (780 × 330)', (WidgetTester tester) async {
+    testWidgets('cabe en el teléfono con la barra de estado (780 × 330)', (
+      WidgetTester tester,
+    ) async {
       harness = Harness();
       await harness.start();
       await harness.pump(tester, BatteryGuardRoutes.settings);

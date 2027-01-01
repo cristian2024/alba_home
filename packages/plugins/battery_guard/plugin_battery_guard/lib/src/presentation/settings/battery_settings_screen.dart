@@ -18,13 +18,15 @@ class BatterySettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BatteryTranslations$battery$settings$es settingsStrings = batteryStrings.battery.settings;
+    final BatteryTranslations$battery$settings$es settingsStrings =
+        batteryStrings.battery.settings;
     final AppThemeColors theme = AppThemeColors.of(context);
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<BatteryGuardCubit, BatteryGuardSnapshot>(
-          buildWhen: (BatteryGuardSnapshot previous, BatteryGuardSnapshot current) =>
-              previous.thresholds != current.thresholds,
+          buildWhen:
+              (BatteryGuardSnapshot previous, BatteryGuardSnapshot current) =>
+                  previous.thresholds != current.thresholds,
           builder: (BuildContext context, BatteryGuardSnapshot snapshot) {
             final BatteryThresholds thresholds = snapshot.thresholds;
             return Column(
@@ -44,14 +46,24 @@ class BatterySettingsScreen extends StatelessWidget {
                       const SizedBox(width: AppSpacing.s200),
                       Semantics(
                         header: true,
-                        child: Text(settingsStrings.title, style: AppTypography.title.copyWith(color: theme.textPrimary)),
+                        child: Text(
+                          settingsStrings.title,
+                          style: AppTypography.title.copyWith(
+                            color: theme.textPrimary,
+                          ),
+                        ),
                       ),
                     ],
                   ),
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s400, AppSpacing.s800, AppSpacing.s800),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.s800,
+                      AppSpacing.s400,
+                      AppSpacing.s800,
+                      AppSpacing.s800,
+                    ),
                     child: Column(
                       spacing: AppSpacing.s400,
                       children: <Widget>[
@@ -112,7 +124,8 @@ class _ThresholdRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final BatteryTranslations$battery$settings$es settingsStrings = batteryStrings.battery.settings;
+    final BatteryTranslations$battery$settings$es settingsStrings =
+        batteryStrings.battery.settings;
     final BatteryGuardCubit cubit = context.read<BatteryGuardCubit>();
     final String name = title.toLowerCase();
     return AppSettingsRow(
@@ -123,8 +136,12 @@ class _ThresholdRow extends StatelessWidget {
         value: value,
         decrementLabel: settingsStrings.lower(name: name),
         incrementLabel: settingsStrings.raise(name: name),
-        onDecrement: BatteryThresholdSteps.canStep(thresholds, kind, up: false) ? () => cubit.step(kind, up: false) : null,
-        onIncrement: BatteryThresholdSteps.canStep(thresholds, kind, up: true) ? () => cubit.step(kind, up: true) : null,
+        onDecrement: BatteryThresholdSteps.canStep(thresholds, kind, up: false)
+            ? () => cubit.step(kind, up: false)
+            : null,
+        onIncrement: BatteryThresholdSteps.canStep(thresholds, kind, up: true)
+            ? () => cubit.step(kind, up: true)
+            : null,
       ),
     );
   }

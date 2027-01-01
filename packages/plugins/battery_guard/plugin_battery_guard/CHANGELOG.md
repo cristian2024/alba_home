@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.5 - 2027-01-01
+
+### Añadido
+
+- La hora de la alarma en los avisos sigue el formato elegido (`time_format`).
+
+### Corregido
+
+- «la alarma de la 1:30» en lugar de «de las 1:30».
+
 ## 0.1.4 - 2026-12-31
 
 ### Cambiado
