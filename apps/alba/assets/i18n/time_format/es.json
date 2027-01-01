@@ -1,0 +1,13 @@
+{
+  "timeFormat": {
+    "name": "Formato de hora",
+    "description": "Las horas de Alba, con 24 o 12 horas.",
+    "title": "Formato de hora",
+    "back": "Volver",
+    "hours24": "24 horas",
+    "hours12": "12 horas",
+    "am": "a. m.",
+    "pm": "p. m.",
+    "note": "Cambia al momento en el reloj, las alarmas, la agenda y los avisos.\nLos temporizadores siguen igual: cuentan minutos, no horas del día."
+  }
+}

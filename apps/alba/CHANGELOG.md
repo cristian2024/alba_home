@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.14.0+15 - 2027-01-01
+
+### Añadido
+
+- Formato de hora (`plugin_time_format` 0.1.0): en Ajustes se elige entre 24 horas, como hasta ahora, y 12 horas con «a. m.» y «p. m.». Cambia al momento en el reloj, las alarmas, la agenda, el horario de noche y los avisos.
+- Al eliminar una alarma se puede deshacer durante 5 segundos.
+
+### Cambiado
+
+- El índice de Ajustes tiene ocho secciones.
+
+### Corregido
+
+- Las frases dicen «a la 1:30» en lugar de «a las 1:30».
+
 ## 0.13.0+14 - 2026-12-31
 
 ### Añadido
