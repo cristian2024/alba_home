@@ -34,15 +34,17 @@ abstract final class ClockAmbient {
     }
     final ClockTranslations$clock$nightMode$es nightModeStrings =
         clockStrings.clock.nightMode;
-    final String time = ClockFormat.short(wallClock.toLocal(startsAt));
+    final DateTime local = wallClock.toLocal(startsAt);
     return <AmbientStatus>[
       AmbientStatus(
         id: 'clock.nightMode',
         sourceId: sourceId,
         icon: AppIcons.moon.iconData,
-        label: time,
+        label: ClockFormat.short(local),
         detail: nightModeStrings.status,
-        semanticLabel: nightModeStrings.statusSemantic(time: time),
+        semanticLabel: nightModeStrings.statusSemantic(
+          time: ClockFormat.withArticle(local),
+        ),
         priority: nightModePriority,
         route: ClockRoutes.nightSchedule,
       ),

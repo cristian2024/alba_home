@@ -12,6 +12,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
 import 'package:settings_contract/settings_contract.dart';
+import 'package:time_format/time_format.dart';
 
 import 'ambient_feed.dart';
 import 'clock_dependencies.dart';
@@ -94,6 +95,7 @@ class ClockPlugin extends HomePlugin
   StreamSubscription<NightPhase>? _phaseSubscription;
   StreamSubscription<NightSchedule>? _scheduleSubscription;
   NightSchedule _schedule = NightSchedule.standard();
+  StreamSubscription<TimeFormatter>? _timeFormatSubscription;
   Timer? _refreshTimer;
 
   ClockDependencies get _dependencies => _locator.get<ClockDependencies>();
@@ -111,7 +113,7 @@ class ClockPlugin extends HomePlugin
   IconData get icon => AppIcons.sun.iconData;
 
   @override
-  String get version => '0.1.6';
+  String get version => '0.1.7';
 
   @override
   String get entryRoute => ClockRoutes.base;
@@ -196,6 +198,9 @@ class ClockPlugin extends HomePlugin
             .skip(1)
             .listen((NightPhase phase) => _changes.add(null));
         _localization.languageCode.addListener(_onLanguageChanged);
+        _timeFormatSubscription = TimeFormatCoordinator.instance.changes.listen(
+          (TimeFormatter formatter) => _onTimeFormatChanged(),
+        );
         final Duration? every = _refreshEvery;
         if (every != null) {
           _refreshTimer = Timer.periodic(
@@ -205,6 +210,12 @@ class ClockPlugin extends HomePlugin
         }
       },
     );
+  }
+
+  /// El horario de noche de Ajustes también lleva horas.
+  void _onTimeFormatChanged() {
+    _changes.add(null);
+    _scheduleChanges.add(null);
   }
 
   void _onLanguageChanged() {
@@ -307,6 +318,8 @@ class ClockPlugin extends HomePlugin
   Future<void> dispose() async {
     _refreshTimer?.cancel();
     _localization.languageCode.removeListener(_onLanguageChanged);
+    unawaited(_timeFormatSubscription?.cancel());
+    _timeFormatSubscription = null;
     // Sin esperar a la cancelación: con el reloj simulado de testWidgets no
     // termina.
     unawaited(_phaseSubscription?.cancel());

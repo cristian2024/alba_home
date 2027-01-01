@@ -5,14 +5,14 @@
     "date": "{weekday}, {day} de {month}",
     "weekdays": ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"],
     "months": ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"],
-    "timeSemantic": "Son las {time}, {date}. Mantén pulsada la hora para abrir ajustes.",
+    "timeSemantic": "{now}, {date}. Mantén pulsada la hora para abrir ajustes.",
     "settings": {
       "holding": "Sigue pulsando para abrir ajustes",
       "hint": "Mantén pulsada la hora para abrir ajustes"
     },
     "nightMode": {
       "status": "Modo noche",
-      "statusSemantic": "El modo noche empieza a las {time}"
+      "statusSemantic": "El modo noche empieza a {time}"
     },
     "nightSchedule": {
       "title": "Horario de noche",
@@ -23,9 +23,18 @@
       "startMinutes": "Minutos de inicio",
       "endHours": "Horas de fin",
       "endMinutes": "Minutos de fin",
+      "shortNote": "Se atenúa 30 min antes y vuelve en 15 min",
       "note": "La pantalla se funde a negro y ámbar en los 30 min anteriores y vuelve en 15 min al amanecer.",
       "sameTime": "La noche no puede empezar y terminar a la misma hora.",
       "summary": "De {start} a {end}"
+    },
+    "clockTime": {
+      "oneOClock": "la {time}",
+      "anyOther": "las {time}"
+    },
+    "now": {
+      "oneOClock": "Es la {time}",
+      "anyOther": "Son las {time}"
     }
   }
 }

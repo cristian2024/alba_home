@@ -8,6 +8,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
+import 'package:time_format/time_format.dart';
 
 import '../../i18n/strings.g.dart';
 import '../common/clock_format.dart';
@@ -184,8 +185,12 @@ class _ClockFace extends StatelessWidget {
       theme: theme,
     );
     final DateTime local = wallClock.toLocal(state.now);
-    final String time = ClockFormat.clock(local);
+    final TimeText time = ClockFormat.clock(local);
     final String date = ClockFormat.date(local);
+    final String dateLine = <String>[
+      date,
+      ?time.period,
+    ].join(ClockFormat.separator);
     final bool holding = holdProgress > 0;
     final Color dateColor = switch (tone) {
       AppTone.surface => theme.textSecondary,
@@ -227,7 +232,7 @@ class _ClockFace extends StatelessWidget {
                 top: ClockLayout.dateTop + shift,
                 child: ExcludeSemantics(
                   child: Text(
-                    date,
+                    dateLine,
                     textAlign: TextAlign.center,
                     style: AppTypography.subtitle.copyWith(color: dateColor),
                   ),
@@ -248,7 +253,10 @@ class _ClockFace extends StatelessWidget {
               height: ClockLayout.clockHeight,
               child: Semantics(
                 button: true,
-                label: clockTexts.timeSemantic(time: time, date: date),
+                label: clockTexts.timeSemantic(
+                  now: ClockFormat.now(local),
+                  date: date,
+                ),
                 onLongPress: onOpenSettings,
                 excludeSemantics: true,
                 child: Listener(
@@ -259,7 +267,7 @@ class _ClockFace extends StatelessWidget {
                   child: OverflowBox(
                     maxHeight: double.infinity,
                     alignment: Alignment.topCenter,
-                    child: AppClockTime(time, tone: tone),
+                    child: AppClockTime(time.digits, tone: tone),
                   ),
                 ),
               ),
@@ -446,9 +454,11 @@ class _StatusBlock extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final String? route = status.route;
+    final TimeText value = ClockFormat.blockValue(status.label);
     final Widget block = AppStatusBlock(
       icon: AppIcons.byCodepoint(status.icon.codePoint) ?? AppIcons.info,
-      value: status.label,
+      value: value.digits,
+      period: value.period,
       label: status.detail ?? '',
       maxLabelLines: ClockLayout.blockLabelLines,
       tone: tone,

@@ -13,13 +13,6 @@ class NightScheduleScreen extends StatelessWidget {
 
   final VoidCallback onBack;
 
-  static final List<String> _hours = <String>[
-    for (int h = 0; h < Duration.hoursPerDay; h++) ClockFormat.two(h),
-  ];
-  static final List<String> _minutes = <String>[
-    for (int m = 0; m < Duration.minutesPerHour; m++) ClockFormat.two(m),
-  ];
-
   @override
   Widget build(BuildContext context) {
     final ClockTranslations$clock$nightSchedule$es scheduleStrings =
@@ -33,6 +26,8 @@ class NightScheduleScreen extends StatelessWidget {
         child: BlocBuilder<NightScheduleCubit, NightScheduleState>(
           builder: (BuildContext context, NightScheduleState state) {
             final NightScheduleCubit cubit = context.read<NightScheduleCubit>();
+            // Con 12 horas, el selector ocupa el sitio de la nota.
+            final bool isNoteOnTop = ClockFormat.dayPeriods != null;
             return Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
@@ -57,6 +52,17 @@ class NightScheduleScreen extends StatelessWidget {
                           ),
                         ),
                       ),
+                      if (isNoteOnTop) ...<Widget>[
+                        const SizedBox(width: AppSpacing.s400),
+                        Expanded(
+                          child: _Note(
+                            sameTime: state.sameTime,
+                            text: scheduleStrings.shortNote,
+                            style: AppTypography.bodyLarge,
+                          ),
+                        ),
+                        const SizedBox(width: AppSpacing.s800),
+                      ],
                     ],
                   ),
                 ),
@@ -77,8 +83,6 @@ class NightScheduleScreen extends StatelessWidget {
                               _TimeWheels(
                                 label: scheduleStrings.starts,
                                 labelStyle: labelStyle,
-                                hours: _hours,
-                                minutes: _minutes,
                                 hour: state.start.hour,
                                 minute: state.start.minute,
                                 hoursLabel: scheduleStrings.startHours,
@@ -89,8 +93,6 @@ class NightScheduleScreen extends StatelessWidget {
                               _TimeWheels(
                                 label: scheduleStrings.ends,
                                 labelStyle: labelStyle,
-                                hours: _hours,
-                                minutes: _minutes,
                                 hour: state.end.hour,
                                 minute: state.end.minute,
                                 hoursLabel: scheduleStrings.endHours,
@@ -108,20 +110,14 @@ class NightScheduleScreen extends StatelessWidget {
                             AppSpacing.s800,
                             AppSpacing.s500,
                           ),
-                          child: Semantics(
-                            liveRegion: true,
-                            child: Text(
-                              state.sameTime
-                                  ? scheduleStrings.sameTime
-                                  : scheduleStrings.note,
-                              textAlign: TextAlign.center,
-                              style: AppTypography.body.copyWith(
-                                color: state.sameTime
-                                    ? theme.textDanger
-                                    : theme.textSecondary,
-                              ),
-                            ),
-                          ),
+                          child: isNoteOnTop
+                              ? null
+                              : _Note(
+                                  sameTime: state.sameTime,
+                                  text: scheduleStrings.note,
+                                  style: AppTypography.body,
+                                  textAlign: TextAlign.center,
+                                ),
                         ),
                       ],
                     ),
@@ -136,13 +132,41 @@ class NightScheduleScreen extends StatelessWidget {
   }
 }
 
+/// Cómo cambia la pantalla o, en rojo, que las dos horas son la misma.
+class _Note extends StatelessWidget {
+  const _Note({
+    required this.sameTime,
+    required this.text,
+    required this.style,
+    this.textAlign,
+  });
+
+  final bool sameTime;
+  final String text;
+  final TextStyle style;
+  final TextAlign? textAlign;
+
+  @override
+  Widget build(BuildContext context) {
+    final AppThemeColors theme = AppThemeColors.of(context);
+    return Semantics(
+      liveRegion: true,
+      child: Text(
+        sameTime ? clockStrings.clock.nightSchedule.sameTime : text,
+        textAlign: textAlign,
+        style: style.copyWith(
+          color: sameTime ? theme.textDanger : theme.textSecondary,
+        ),
+      ),
+    );
+  }
+}
+
 /// «Empieza» o «Termina» con sus ruedas de horas y minutos.
 class _TimeWheels extends StatelessWidget {
   const _TimeWheels({
     required this.label,
     required this.labelStyle,
-    required this.hours,
-    required this.minutes,
     required this.hour,
     required this.minute,
     required this.hoursLabel,
@@ -153,8 +177,6 @@ class _TimeWheels extends StatelessWidget {
 
   final String label;
   final TextStyle labelStyle;
-  final List<String> hours;
-  final List<String> minutes;
   final int hour;
   final int minute;
   final String hoursLabel;
@@ -163,44 +185,19 @@ class _TimeWheels extends StatelessWidget {
   final ValueChanged<int> onMinute;
 
   @override
-  Widget build(BuildContext context) {
-    final AppThemeColors theme = AppThemeColors.of(context);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: <Widget>[
-        Text(label, style: labelStyle),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: <Widget>[
-            AppWheelPicker(
-              values: hours,
-              selectedIndex: hour,
-              semanticLabel: hoursLabel,
-              loop: true,
-              onChanged: onHour,
-            ),
-            SizedBox(
-              width: AppSpacing.s800,
-              child: ExcludeSemantics(
-                child: Text(
-                  ':',
-                  textAlign: TextAlign.center,
-                  style: AppTypography.clockMedium.copyWith(
-                    color: theme.textPrimary,
-                  ),
-                ),
-              ),
-            ),
-            AppWheelPicker(
-              values: minutes,
-              selectedIndex: minute,
-              semanticLabel: minutesLabel,
-              loop: true,
-              onChanged: onMinute,
-            ),
-          ],
-        ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    children: <Widget>[
+      Text(label, style: labelStyle),
+      AppTimeWheels(
+        hour: hour,
+        minute: minute,
+        hourLabel: hoursLabel,
+        minuteLabel: minutesLabel,
+        periods: ClockFormat.dayPeriods,
+        onHourChanged: onHour,
+        onMinuteChanged: onMinute,
+      ),
+    ],
+  );
 }

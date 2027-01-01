@@ -6,6 +6,7 @@ import 'package:clock_contract/clock_contract.dart';
 import 'package:clock_contract/testing.dart';
 import 'package:clock_domain/clock_domain.dart';
 import 'package:clock_domain/testing.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:core_utils/core_utils.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -16,7 +17,8 @@ import 'package:plugin_clock/src/presentation/clock/photo_luminance.dart';
 import 'package:plugin_clock/src/presentation/clock_routes.dart';
 import 'package:plugin_clock/src/presentation/common/clock_ambient.dart';
 import 'package:plugin_clock/src/presentation/common/clock_format.dart';
-import 'package:core_contracts/core_contracts.dart';
+import 'package:time_format/testing.dart';
+import 'package:time_format/time_format.dart';
 
 import 'helpers/harness.dart';
 
@@ -276,11 +278,24 @@ void main() {
     test('hora del reloj, de bloque, fecha y horas sueltas', () {
       final DateTime morning = bogota.toLocal(local(7, 41));
 
-      expect(ClockFormat.clock(morning), '07:41');
+      expect(ClockFormat.clock(morning), const TimeText('07:41'));
       expect(ClockFormat.short(morning), '7:41');
       expect(ClockFormat.date(morning), 'miércoles, 18 de noviembre');
-      expect(ClockFormat.two(6), '06');
       expect(ClockFormat.localTime(LocalTime(22, 5)), '22:05');
+    });
+
+    test('con 12 horas, el periodo aparte y «la» para la una', () {
+      useHours12();
+      final DateTime lunch = bogota.toLocal(local(13, 30));
+
+      expect(ClockFormat.clock(lunch), const TimeText('1:30', 'p. m.'));
+      expect(ClockFormat.withArticle(lunch), 'la 1:30\u00A0p. m.');
+      expect(ClockFormat.now(lunch), 'Es la 1:30\u00A0p. m.');
+      expect(
+        ClockFormat.blockValue(ClockFormat.short(lunch)),
+        const TimeText('1:30', 'p. m.'),
+      );
+      expect(ClockFormat.blockValue('22 %'), const TimeText('22 %'));
     });
   });
 
