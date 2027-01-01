@@ -1,27 +1,38 @@
-import 'agenda_limits.dart';
 import 'package:agenda_domain/agenda_domain.dart';
 import 'package:core_utils/core_utils.dart';
+import 'package:design_system/design_system.dart';
+import 'package:time_format/time_format.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import '../../domain/agenda_board.dart';
 import '../../i18n/strings.g.dart';
+import 'agenda_limits.dart';
 
 /// Textos de la agenda: horas, días, repeticiones y avisos, ya traducidos.
 abstract final class AgendaFormat {
   static AgendaTranslations$agenda$es get _strings => agendaStrings.agenda;
 
-  /// «09:00», con cero delante, como en las filas y las ruedas.
-  static String padded(AgendaTime time) => time.toString();
+  static TimeFormatter get _formatter =>
+      TimeFormatCoordinator.instance.formatter;
+
+  /// «a. m.» y «p. m.» para las ruedas; `null` con 24 horas.
+  static AppDayPeriodLabels? get dayPeriods =>
+      _formatter.uses12Hours ? (am: _formatter.am, pm: _formatter.pm) : null;
+
+  /// «09:00», con cero delante, como en las filas y las ruedas. Con 12 horas,
+  /// sin cero y con el periodo aparte.
+  static TimeText digits(AgendaTime time) =>
+      _formatter.time(time.hour, time.minute, padded: true);
 
   /// «9:00», sin cero delante, para los textos.
   static String short(AgendaTime time) =>
-      '${time.hour}:${time.minute.toString().padLeft(2, '0')}';
+      _formatter.text(time.hour, time.minute);
 
   /// «las 9:00», «la 1:00».
   static String clock(AgendaTime time) {
     final AgendaTranslations$agenda$clockTime$es clockStrings =
         _strings.clockTime;
-    return time.hour == 1
+    return _formatter.isSingular(time.hour)
         ? clockStrings.oneOClock(time: short(time))
         : clockStrings.anyOther(time: short(time));
   }

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_agenda/plugin_agenda.dart';
 import 'package:settings_contract/settings_contract.dart';
+import 'package:time_format/testing.dart';
 
 import 'helpers/harness.dart';
 
@@ -468,5 +469,55 @@ void main() {
       await tester.pumpAndSettle();
     }
     expect(tester.takeException(), isNull);
+  });
+
+  group('con 12 horas', () {
+    testWidgets('la fila, las ruedas y «Borrar» junto al selector', (
+      WidgetTester tester,
+    ) async {
+      useHours12();
+      final Harness harness = Harness();
+      addTearDown(harness.dispose);
+      await harness.start(<AgendaEntry>[entry(reminder('Basura'))]);
+      await harness.pump(tester, AgendaRoutes.base);
+      expect(find.text('8:00'), findsOneWidget);
+      expect(find.text('p. m.'), findsOneWidget);
+
+      await tester.tap(find.text('Basura'));
+      await tester.pumpAndSettle();
+      expect(find.text('Borrar'), findsOneWidget);
+      expect(find.bySemanticsLabel('Borrar recordatorio'), findsOneWidget);
+      await tester.tap(find.text('a. m.'));
+      await tester.pumpAndSettle();
+      expect(tester.widget<AppTimeWheels>(find.byType(AppTimeWheels)).hour, 8);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets(
+      'nuevo: la nota va al lado del selector; el evento, sus horas',
+      (WidgetTester tester) async {
+        useHours12();
+        final Harness harness = Harness();
+        addTearDown(harness.dispose);
+        await harness.start();
+        await harness.pump(tester, AgendaRoutes.create);
+        expect(
+          tester.getTopLeft(find.textContaining('Avisará')).dx,
+          greaterThan(
+            tester.getTopRight(find.byType(AppSegmentedControl).last).dx,
+          ),
+        );
+
+        await tester.tap(find.text('Evento'));
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .widgetList<AppTimeField>(find.byType(AppTimeField))
+              .every((AppTimeField field) => field.period != null),
+          isTrue,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

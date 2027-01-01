@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 - 2027-01-01
+
+### Añadido
+
+- Las horas siguen el formato elegido (`time_format`): con 12 horas, «8:00 p. m.» en la lista, los avisos y la notificación. Al editar, selector «a. m. / p. m.» bajo la hora, con «Borrar» o la nota a su lado.
+
 ## 0.1.0 - 2026-12-31
 
 ### Añadido

@@ -2,7 +2,9 @@ import 'package:agenda_domain/agenda_domain.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 
-/// Ruedas de hora y minutos con los dos puntos en medio, de 352 de ancho.
+import 'agenda_format.dart';
+
+/// [AppTimeWheels] sobre un [AgendaTime], con el formato de hora elegido.
 class AgendaTimeWheels extends StatelessWidget {
   const AgendaTimeWheels({
     super.key,
@@ -10,6 +12,7 @@ class AgendaTimeWheels extends StatelessWidget {
     required this.hourLabel,
     required this.minuteLabel,
     required this.onChanged,
+    this.footer,
   });
 
   final AgendaTime time;
@@ -17,47 +20,18 @@ class AgendaTimeWheels extends StatelessWidget {
   final String minuteLabel;
   final ValueChanged<AgendaTime> onChanged;
 
-  static const double width = AppWheelPicker.width * 2 + _colonWidth;
-  static const double _colonWidth = 32;
-
-  static final List<String> _hours = <String>[
-    for (int h = 0; h < Duration.hoursPerDay; h++) h.toString().padLeft(2, '0'),
-  ];
-  static final List<String> _minutes = <String>[
-    for (int m = 0; m < Duration.minutesPerHour; m++)
-      m.toString().padLeft(2, '0'),
-  ];
+  /// Como en [AppTimeWheels.footer].
+  final Widget? footer;
 
   @override
-  Widget build(BuildContext context) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: <Widget>[
-      AppWheelPicker(
-        values: _hours,
-        selectedIndex: time.hour,
-        semanticLabel: hourLabel,
-        loop: true,
-        onChanged: (int hour) => onChanged(AgendaTime(hour, time.minute)),
-      ),
-      SizedBox(
-        width: _colonWidth,
-        child: ExcludeSemantics(
-          child: Text(
-            ':',
-            textAlign: TextAlign.center,
-            style: AppTypography.clockMedium.copyWith(
-              color: AppThemeColors.of(context).textPrimary,
-            ),
-          ),
-        ),
-      ),
-      AppWheelPicker(
-        values: _minutes,
-        selectedIndex: time.minute,
-        semanticLabel: minuteLabel,
-        loop: true,
-        onChanged: (int minute) => onChanged(AgendaTime(time.hour, minute)),
-      ),
-    ],
+  Widget build(BuildContext context) => AppTimeWheels(
+    hour: time.hour,
+    minute: time.minute,
+    hourLabel: hourLabel,
+    minuteLabel: minuteLabel,
+    periods: AgendaFormat.dayPeriods,
+    onHourChanged: (int hour) => onChanged(AgendaTime(hour, time.minute)),
+    onMinuteChanged: (int minute) => onChanged(AgendaTime(time.hour, minute)),
+    footer: footer,
   );
 }

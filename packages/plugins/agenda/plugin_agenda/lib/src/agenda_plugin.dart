@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:settings_contract/settings_contract.dart';
+import 'package:time_format/time_format.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import 'agenda_dependencies.dart';
@@ -70,6 +71,7 @@ class AgendaPlugin extends HomePlugin
   final Duration? _tickEvery;
   final StreamController<void> _languageChanges =
       StreamController<void>.broadcast();
+  StreamSubscription<TimeFormatter>? _timeFormatSubscription;
   StreamSubscription<bool>? _holdSubscription;
   Timer? _ticker;
 
@@ -88,7 +90,7 @@ class AgendaPlugin extends HomePlugin
   IconData get icon => AppIcons.calendar.iconData;
 
   @override
-  String get version => '0.1.0';
+  String get version => '0.1.1';
 
   @override
   String get entryRoute => AgendaRoutes.base;
@@ -171,6 +173,9 @@ class AgendaPlugin extends HomePlugin
             instanceName: AgendaRoutes.base,
           );
         _localization.languageCode.addListener(_onLanguageChanged);
+        _timeFormatSubscription = TimeFormatCoordinator.instance.changes.listen(
+          (TimeFormatter formatter) => _onLanguageChanged(),
+        );
         _holdSubscription = _holdAlerts?.listen(service.setHeld);
         final Duration? every = _tickEvery;
         if (every != null) {
@@ -312,6 +317,8 @@ class AgendaPlugin extends HomePlugin
     unawaited(_holdSubscription?.cancel());
     _holdSubscription = null;
     _localization.languageCode.removeListener(_onLanguageChanged);
+    unawaited(_timeFormatSubscription?.cancel());
+    _timeFormatSubscription = null;
     if (_locator.hasScope(pluginId)) {
       await _locator.dropScope(pluginId);
     }

@@ -4,6 +4,7 @@ import 'package:agenda_domain/agenda_domain.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:time_format/time_format.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import '../../domain/agenda_board.dart';
@@ -222,15 +223,16 @@ class _AgendaListRow extends StatelessWidget {
     final AgendaOccurrence occurrence = data.occurrence;
     final AgendaItem item = occurrence.item;
     final AgendaTime? time = item.time;
-    final String timeText = time == null
-        ? listStrings.allDay
-        : AgendaFormat.padded(time);
+    final TimeText timeText = time == null
+        ? TimeText(listStrings.allDay)
+        : AgendaFormat.digits(time);
     final RecentChange? change = data.change;
     if (change != null) {
       final bool isDone = change.kind == RecentKind.done;
       return AppAgendaRow(
         variant: AppAgendaRowVariant.done,
-        time: timeText,
+        time: timeText.digits,
+        period: timeText.period,
         isAllDay: item.isAllDay,
         icon: isDone ? AppIcons.check : AppIcons.trash,
         name: item.name,
@@ -254,7 +256,8 @@ class _AgendaListRow extends StatelessWidget {
       variant: isPending && snoozedUntil == null
           ? AppAgendaRowVariant.pending
           : AppAgendaRowVariant.normal,
-      time: timeText,
+      time: timeText.digits,
+      period: timeText.period,
       isAllDay: item.isAllDay,
       icon: item.isReminder ? AppIcons.bell : AppIcons.calendar,
       name: item.name,
