@@ -9,7 +9,8 @@ enum SettingsSection {
   agenda(AppIcons.calendar),
   night(AppIcons.moon),
   photos(AppIcons.images),
-  language(AppIcons.languages);
+  language(AppIcons.languages),
+  timeFormat(AppIcons.clock);
 
   const SettingsSection(this.icon);
 

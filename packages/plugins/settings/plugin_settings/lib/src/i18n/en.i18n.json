@@ -11,7 +11,8 @@
       "night": "Night hours",
       "battery": "Battery alerts",
       "photos": "Photos",
-      "language": "Language"
+      "language": "Language",
+      "timeFormat": "Time format"
     }
   }
 }

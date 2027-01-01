@@ -60,7 +60,7 @@ class SettingsPlugin extends HomePlugin implements HomePluginEntryRoute {
   IconData get icon => AppIcons.settings.iconData;
 
   @override
-  String get version => '0.2.1';
+  String get version => '0.2.2';
 
   @override
   String get entryRoute => SettingsRoutes.base;
