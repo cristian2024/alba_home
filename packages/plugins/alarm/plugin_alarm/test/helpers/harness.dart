@@ -32,11 +32,17 @@ class Harness {
   final ServiceLocator locator = ServiceLocator();
   final InMemoryAlarmRepository repository = InMemoryAlarmRepository();
   final FixedClock clock = FixedClock(t0);
-  late final InMemoryAlarmScheduler scheduler = InMemoryAlarmScheduler(clock: clock);
+  late final InMemoryAlarmScheduler scheduler = InMemoryAlarmScheduler(
+    clock: clock,
+  );
   final RecordingEventBus events = RecordingEventBus();
   final InMemoryAudioPlayback audio = InMemoryAudioPlayback();
   final LocalizationCoordinator localization = LocalizationCoordinator();
-  late final AlarmPlugin plugin = AlarmPlugin(locator: locator, localization: localization, refreshEvery: null);
+  late final AlarmPlugin plugin = AlarmPlugin(
+    locator: locator,
+    localization: localization,
+    refreshEvery: null,
+  );
 
   Future<void> start({List<Alarm> alarms = const <Alarm>[]}) async {
     for (final Alarm alarm in alarms) {
@@ -61,7 +67,11 @@ class Harness {
   }
 
   /// Monta las rutas del plugin a 891 × 411, empezando en [location].
-  Future<GoRouter> pump(WidgetTester tester, String location, {AppTone tone = AppTone.surface}) async {
+  Future<GoRouter> pump(
+    WidgetTester tester,
+    String location, {
+    AppTone tone = AppTone.surface,
+  }) async {
     tester.view
       ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight)
       ..devicePixelRatio = 1;
@@ -69,7 +79,11 @@ class Harness {
     final GoRouter router = GoRouter(
       initialLocation: location,
       routes: <RouteBase>[
-        GoRoute(path: '/', builder: (BuildContext context, GoRouterState state) => const Scaffold(body: Text('inicio'))),
+        GoRoute(
+          path: '/',
+          builder: (BuildContext context, GoRouterState state) =>
+              const Scaffold(body: Text('inicio')),
+        ),
         ...plugin.routes,
       ],
     );
@@ -88,5 +102,18 @@ class Harness {
   }
 }
 
-Alarm alarm(String id, int hour, int minute, {String label = '', Set<Weekday> repeat = const <Weekday>{}, bool enabled = true}) =>
-    Alarm(id: id, time: AlarmTime(hour, minute), label: label, soundId: 'sunrise', repeat: repeat, enabled: enabled);
+Alarm alarm(
+  String id,
+  int hour,
+  int minute, {
+  String label = '',
+  Set<Weekday> repeat = const <Weekday>{},
+  bool enabled = true,
+}) => Alarm(
+  id: id,
+  time: AlarmTime(hour, minute),
+  label: label,
+  soundId: 'sunrise',
+  repeat: repeat,
+  enabled: enabled,
+);

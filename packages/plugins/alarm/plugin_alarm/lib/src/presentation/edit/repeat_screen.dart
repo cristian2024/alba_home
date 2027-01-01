@@ -21,18 +21,20 @@ class RepeatScreen extends StatefulWidget {
 class _RepeatScreenState extends State<RepeatScreen> {
   late Set<Weekday> _days = <Weekday>{...widget.initial};
 
-  bool _is(Set<Weekday> preset) => _days.length == preset.length && _days.containsAll(preset);
+  bool _is(Set<Weekday> preset) =>
+      _days.length == preset.length && _days.containsAll(preset);
 
   void _toggle(Weekday day, bool selected) => setState(() {
-        _days = <Weekday>{..._days};
-        selected ? _days.add(day) : _days.remove(day);
-      });
+    _days = <Weekday>{..._days};
+    selected ? _days.add(day) : _days.remove(day);
+  });
 
   void _done() => Navigator.of(context).pop(_days);
 
   @override
   Widget build(BuildContext context) {
-    final AlarmTranslations$alarm$repeatScreen$es repeatScreenStrings = alarmStrings.alarm.repeatScreen;
+    final AlarmTranslations$alarm$repeatScreen$es repeatScreenStrings =
+        alarmStrings.alarm.repeatScreen;
     final AppThemeColors theme = AppThemeColors.of(context);
     return PopScope<Set<Weekday>>(
       canPop: false,
@@ -55,42 +57,60 @@ class _RepeatScreenState extends State<RepeatScreen> {
                 child: SingleChildScrollView(
                   child: Column(
                     children: <Widget>[
-              const SizedBox(height: AppSpacing.s400),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: AppSpacing.s600,
-                children: <Widget>[
-                  for (final Weekday day in Weekday.values)
-                    AppDayToggle(
-                      label: AlarmFormat.dayShort(day),
-                      semanticLabel: AlarmFormat.dayLong(day),
-                      selected: _days.contains(day),
-                      onChanged: (bool selected) => _toggle(day, selected),
-                    ),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.s1000),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                spacing: AppSpacing.s400,
-                children: <Widget>[
-                  for (final (String label, Set<Weekday> preset) in <(String, Set<Weekday>)>[
-                    (repeatScreenStrings.presetEveryDay, Weekday.everyDay),
-                    (repeatScreenStrings.presetWeekdays, Weekday.weekdays),
-                    (repeatScreenStrings.presetWeekend, Weekday.weekend),
-                  ])
-                    _PresetChip(label: label, selected: _is(preset), onTap: () => setState(() => _days = <Weekday>{...preset})),
-                ],
-              ),
-              const SizedBox(height: AppSpacing.s1000),
-              Text(
-                _days.isEmpty
-                    ? repeatScreenStrings.noDays
-                    : '${repeatScreenStrings.summary(days: AlarmFormat.repeatLong(_days), time: AlarmFormat.timeOf(widget.time))}\n${repeatScreenStrings.noDays}',
-                textAlign: TextAlign.center,
-                style: AppTypography.body.copyWith(color: theme.textSecondary),
-              ),
-              const SizedBox(height: AppSpacing.s600),
+                      const SizedBox(height: AppSpacing.s400),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: AppSpacing.s600,
+                        children: <Widget>[
+                          for (final Weekday day in Weekday.values)
+                            AppDayToggle(
+                              label: AlarmFormat.dayShort(day),
+                              semanticLabel: AlarmFormat.dayLong(day),
+                              selected: _days.contains(day),
+                              onChanged: (bool selected) =>
+                                  _toggle(day, selected),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.s1000),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        spacing: AppSpacing.s400,
+                        children: <Widget>[
+                          for (final (String label, Set<Weekday> preset)
+                              in <(String, Set<Weekday>)>[
+                                (
+                                  repeatScreenStrings.presetEveryDay,
+                                  Weekday.everyDay,
+                                ),
+                                (
+                                  repeatScreenStrings.presetWeekdays,
+                                  Weekday.weekdays,
+                                ),
+                                (
+                                  repeatScreenStrings.presetWeekend,
+                                  Weekday.weekend,
+                                ),
+                              ])
+                            _PresetChip(
+                              label: label,
+                              selected: _is(preset),
+                              onTap: () =>
+                                  setState(() => _days = <Weekday>{...preset}),
+                            ),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.s1000),
+                      Text(
+                        _days.isEmpty
+                            ? repeatScreenStrings.noDays
+                            : '${repeatScreenStrings.summary(days: AlarmFormat.repeatLong(_days), time: AlarmFormat.clockOf(widget.time))}\n${repeatScreenStrings.noDays}',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.body.copyWith(
+                          color: theme.textSecondary,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.s600),
                     ],
                   ),
                 ),
@@ -105,7 +125,11 @@ class _RepeatScreenState extends State<RepeatScreen> {
 
 /// Atajo de días: una ficha de 72 sin duración.
 class _PresetChip extends StatelessWidget {
-  const _PresetChip({required this.label, required this.selected, required this.onTap});
+  const _PresetChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -130,7 +154,9 @@ class _PresetChip extends StatelessWidget {
             widthFactor: 1,
             child: Text(
               label,
-              style: AppTypography.labelLarge.copyWith(color: selected ? theme.textOnBrandSubtle : theme.textPrimary),
+              style: AppTypography.labelLarge.copyWith(
+                color: selected ? theme.textOnBrandSubtle : theme.textPrimary,
+              ),
             ),
           ),
         ),

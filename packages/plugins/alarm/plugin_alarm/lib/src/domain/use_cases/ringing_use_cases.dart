@@ -38,7 +38,9 @@ class HandleAlarmRang {
         ? current.ringAgain()
         : AlarmSession(alarmId: alarm.id, startedAt: now);
     await _repository.saveSession(session);
-    _events.publish(AlarmRang(alarmId: alarm.id, label: alarm.label, rangAt: now));
+    _events.publish(
+      AlarmRang(alarmId: alarm.id, label: alarm.label, rangAt: now),
+    );
   }
 }
 
@@ -67,7 +69,13 @@ class SnoozeRingingAlarm {
     await _repository.saveSession(snoozed);
     // Programar el mismo id deja de sonar y la deja pendiente.
     await _sync();
-    _events.publish(AlarmSnoozed(alarmId: alarm.id, until: snoozed.snoozedUntil!, snoozedAt: now));
+    _events.publish(
+      AlarmSnoozed(
+        alarmId: alarm.id,
+        until: snoozed.snoozedUntil!,
+        snoozedAt: now,
+      ),
+    );
     return snoozed;
   }
 }
@@ -75,7 +83,13 @@ class SnoozeRingingAlarm {
 /// Apaga la alarma que suena o está pospuesta: cierra la sesión, desactiva
 /// las de una sola vez y programa la próxima de las que se repiten.
 class DismissAlarm {
-  DismissAlarm(this._repository, this._scheduler, this._sync, this._events, this._clock);
+  DismissAlarm(
+    this._repository,
+    this._scheduler,
+    this._sync,
+    this._events,
+    this._clock,
+  );
 
   final AlarmRepository _repository;
   final AlarmScheduler _scheduler;
@@ -98,7 +112,9 @@ class DismissAlarm {
       await _repository.saveAlarm(afterDismiss(alarm));
     }
     await _sync();
-    _events.publish(AlarmDismissed(alarmId: session.alarmId, dismissedAt: _clock.nowUtc()));
+    _events.publish(
+      AlarmDismissed(alarmId: session.alarmId, dismissedAt: _clock.nowUtc()),
+    );
   }
 }
 
@@ -113,7 +129,9 @@ class HandleRingStopped {
 
   Future<void> call(String scheduledId) async {
     final AlarmSession? session = await _repository.getSession();
-    if (session == null || session.alarmId != scheduledId || session.isSnoozed) {
+    if (session == null ||
+        session.alarmId != scheduledId ||
+        session.isSnoozed) {
       return;
     }
     await _dismiss();
@@ -126,13 +144,15 @@ class WatchRingingAlarm {
 
   final AlarmRepository _repository;
 
-  Stream<RingingAlarm?> call() => _repository.watchSession().asyncMap((AlarmSession? session) async {
-        if (session == null) {
-          return null;
-        }
-        final Alarm? alarm = await _repository.getAlarm(session.alarmId);
-        return alarm == null ? null : RingingAlarm(alarm: alarm, session: session);
-      });
+  Stream<RingingAlarm?> call() => _repository.watchSession().asyncMap((
+    AlarmSession? session,
+  ) async {
+    if (session == null) {
+      return null;
+    }
+    final Alarm? alarm = await _repository.getAlarm(session.alarmId);
+    return alarm == null ? null : RingingAlarm(alarm: alarm, session: session);
+  });
 }
 
 /// Escucha lo que Android hace sonar y lo pasa a [HandleAlarmRang], y lo que
@@ -149,8 +169,12 @@ class ListenToRinging {
     // Solo lo que se ha visto sonar en esta suscripción: tras reiniciar, una
     // sesión abierta sin nada sonando no se apaga sola.
     Set<String> previous = <String>{};
-    return _scheduler.watchRinging().asyncExpand((List<ScheduledAlarm> ringing) {
-      final Set<String> current = <String>{for (final ScheduledAlarm alarm in ringing) alarm.id};
+    return _scheduler.watchRinging().asyncExpand((
+      List<ScheduledAlarm> ringing,
+    ) {
+      final Set<String> current = <String>{
+        for (final ScheduledAlarm alarm in ringing) alarm.id,
+      };
       final Set<String> stopped = previous.difference(current);
       // Solo lo que empieza a sonar: `watchRinging` puede repetir lo que ya
       // sonaba (al reprogramar otra alarma), y tomarlo por un timbrazo nuevo

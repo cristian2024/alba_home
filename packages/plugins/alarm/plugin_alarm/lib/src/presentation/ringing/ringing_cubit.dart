@@ -14,15 +14,20 @@ class RingingState extends Equatable {
   final bool loaded;
 
   @override
-  List<Object?> get props => <Object?>[ringing?.alarm, ringing?.session, loaded];
+  List<Object?> get props => <Object?>[
+    ringing?.alarm,
+    ringing?.session,
+    loaded,
+  ];
 }
 
 /// Sigue la alarma que suena y la pospone o la apaga.
 class RingingCubit extends Cubit<RingingState> {
   RingingCubit(this._dependencies) : super(const RingingState()) {
     _subscription = _dependencies.watchRinging().listen(
-          (RingingAlarm? ringing) => emit(RingingState(ringing: ringing, loaded: true)),
-        );
+      (RingingAlarm? ringing) =>
+          emit(RingingState(ringing: ringing, loaded: true)),
+    );
   }
 
   final AlarmDependencies _dependencies;

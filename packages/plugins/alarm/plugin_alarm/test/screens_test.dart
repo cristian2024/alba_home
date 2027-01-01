@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:alarm_contract/alarm_contract.dart';
 import 'package:alarm_domain/alarm_domain.dart';
 import 'package:core_alarm_scheduler/core_alarm_scheduler.dart';
+import 'package:core_contracts/core_contracts.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -11,6 +12,7 @@ import 'package:go_router/go_router.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:settings_contract/settings_contract.dart';
 import 'package:settings_contract/testing.dart';
+import 'package:time_format/testing.dart';
 
 import 'helpers/harness.dart';
 
@@ -631,7 +633,7 @@ void main() {
       expect(harness.plugin.nameKey, 'alarm.name');
       expect(harness.plugin.descriptionKey, 'alarm.description');
       expect(harness.plugin.icon, AppIcons.alarm.iconData);
-      expect(harness.plugin.version, '0.2.2');
+      expect(harness.plugin.version, '0.2.3');
       expect(harness.plugin.entryRoute, AlarmRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(5));
@@ -795,6 +797,105 @@ void main() {
         'Alarm',
       );
       harness.localization.setLanguage('es');
+    });
+  });
+
+  group('«Deshacer» al eliminar', () {
+    Future<Harness> deleteFirst(WidgetTester tester) async {
+      final Harness harness = Harness();
+      addTearDown(harness.dispose);
+      await harness.start(
+        alarms: <Alarm>[
+          alarm('a', 6, 30, label: 'Trabajo'),
+          alarm('b', 8, 0, label: 'Siesta'),
+        ],
+      );
+      await harness.pump(tester, AlarmRoutes.base);
+      await tester.tap(find.text('Trabajo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Eliminar alarma'));
+      await tester.pumpAndSettle();
+      return harness;
+    }
+
+    testWidgets('la fila sigue en su sitio y el botón la devuelve', (
+      WidgetTester tester,
+    ) async {
+      final Harness harness = await deleteFirst(tester);
+      expect(await harness.repository.getAlarm('a'), isNull);
+      expect(find.text('Eliminada'), findsOneWidget);
+      expect(
+        tester.getTopLeft(find.text('Trabajo')).dy,
+        lessThan(tester.getTopLeft(find.text('Siesta')).dy),
+      );
+
+      await tester.tap(find.bySemanticsLabel('Deshacer, alarma de las 6:30'));
+      await tester.pumpAndSettle();
+      expect(await harness.repository.getAlarm('a'), isNotNull);
+      expect(find.text('Deshacer'), findsNothing);
+      expect(find.byType(AppSwitch), findsNWidgets(2));
+    });
+
+    testWidgets('a los cinco segundos desaparece', (WidgetTester tester) async {
+      final Harness harness = await deleteFirst(tester);
+      harness.clock.advance(const Duration(seconds: 5));
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Trabajo'), findsNothing);
+      expect(find.text('Siesta'), findsOneWidget);
+    });
+  });
+
+  group('con 12 horas', () {
+    testWidgets('lista, edición y selector «a. m. / p. m.»', (
+      WidgetTester tester,
+    ) async {
+      useHours12();
+      final Harness harness = Harness();
+      addTearDown(harness.dispose);
+      await harness.start(alarms: <Alarm>[alarm('a', 6, 30, label: 'Trabajo')]);
+      await harness.pump(tester, AlarmRoutes.base);
+      expect(find.text('6:30'), findsOneWidget);
+      expect(find.text('a. m.'), findsOneWidget);
+      expect(find.textContaining('6:30\u00A0a. m.'), findsOneWidget);
+
+      await tester.tap(find.text('Trabajo'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('p. m.'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Guardar'));
+      await tester.pumpAndSettle();
+      expect((await harness.repository.getAlarm('a'))?.time, AlarmTime(18, 30));
+      expect(tester.takeException(), isNull);
+    });
+
+    test(
+      'al cambiar, la notificación programada se escribe de nuevo',
+      () async {
+        final Harness harness = Harness();
+        addTearDown(harness.dispose);
+        await harness.start(alarms: <Alarm>[alarm('a', 6, 30)]);
+        expect((await harness.scheduler.scheduled()).single.body, '06:30');
+
+        useHours12();
+        await pumpEventQueue();
+        expect(
+          (await harness.scheduler.scheduled()).single.body,
+          '6:30\u00A0a. m.',
+        );
+      },
+    );
+
+    test('los bloques dicen «a la 1:30 p. m.»', () async {
+      useHours12();
+      final Harness harness = Harness();
+      addTearDown(harness.dispose);
+      await harness.start(alarms: <Alarm>[alarm('a', 13, 30)]);
+      final AmbientStatus status =
+          (await harness.plugin.watchStatuses().first).single;
+      expect(status.label, '1:30\u00A0p. m.');
+      expect(status.semanticLabel, 'Próxima alarma a la 1:30\u00A0p. m.');
     });
   });
 }

@@ -18,7 +18,12 @@ import 'repeat_screen.dart';
 /// Editar o crear una alarma (03.3): ruedas de hora y minutos a la izquierda,
 /// campos a la derecha. Salir con cambios pregunta antes (03.3b).
 class AlarmEditScreen extends StatelessWidget {
-  const AlarmEditScreen({super.key, required this.wallClock, required this.onDone, this.previewPlayer});
+  const AlarmEditScreen({
+    super.key,
+    required this.wallClock,
+    required this.onDone,
+    this.previewPlayer,
+  });
 
   final WallClock wallClock;
 
@@ -28,9 +33,6 @@ class AlarmEditScreen extends StatelessWidget {
   /// Al guardar, borrar o descartar.
   final VoidCallback onDone;
 
-  static final List<String> _hours = <String>[for (int h = 0; h < 24; h++) h.toString().padLeft(2, '0')];
-  static final List<String> _minutes = <String>[for (int m = 0; m < 60; m++) m.toString().padLeft(2, '0')];
-
   Future<void> _close(BuildContext context) async {
     final AlarmEditCubit cubit = context.read<AlarmEditCubit>();
     if (!cubit.state.isDirty || await _confirmDiscard(context, cubit.state)) {
@@ -38,8 +40,12 @@ class AlarmEditScreen extends StatelessWidget {
     }
   }
 
-  Future<bool> _confirmDiscard(BuildContext context, AlarmEditState state) async {
-    final AlarmTranslations$alarm$discard$es discardStrings = alarmStrings.alarm.discard;
+  Future<bool> _confirmDiscard(
+    BuildContext context,
+    AlarmEditState state,
+  ) async {
+    final AlarmTranslations$alarm$discard$es discardStrings =
+        alarmStrings.alarm.discard;
     final AlarmDraft original = state.original;
     final bool? discard = await Navigator.of(context).push<bool>(
       MaterialPageRoute<bool>(
@@ -85,7 +91,8 @@ class AlarmEditScreen extends StatelessWidget {
     final AlarmEditCubit cubit = context.read<AlarmEditCubit>();
     final Set<Weekday>? days = await Navigator.of(context).push<Set<Weekday>>(
       MaterialPageRoute<Set<Weekday>>(
-        builder: (BuildContext context) => RepeatScreen(initial: state.draft.repeat, time: state.draft.time),
+        builder: (BuildContext context) =>
+            RepeatScreen(initial: state.draft.repeat, time: state.draft.time),
       ),
     );
     if (days != null) {
@@ -97,7 +104,6 @@ class AlarmEditScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final AlarmTranslations$alarm$es strings = alarmStrings.alarm;
     final AlarmTranslations$alarm$edit$es editStrings = strings.edit;
-    final AppThemeColors theme = AppThemeColors.of(context);
     return BlocBuilder<AlarmEditCubit, AlarmEditState>(
       builder: (BuildContext context, AlarmEditState state) {
         final AlarmEditCubit cubit = context.read<AlarmEditCubit>();
@@ -116,8 +122,14 @@ class AlarmEditScreen extends StatelessWidget {
                   : Column(
                       children: <Widget>[
                         AlarmHeader(
-                          title: state.isNew ? editStrings.titleNew : editStrings.titleEdit,
-                          subtitle: editStrings.ringsIn(remaining: AlarmFormat.remaining(cubit.untilNextRing())),
+                          title: state.isNew
+                              ? editStrings.titleNew
+                              : editStrings.titleEdit,
+                          subtitle: editStrings.ringsIn(
+                            remaining: AlarmFormat.remaining(
+                              cubit.untilNextRing(),
+                            ),
+                          ),
                           leading: AppIcons.x,
                           leadingLabel: strings.discard.discard,
                           onLeading: () => _close(context),
@@ -131,97 +143,106 @@ class AlarmEditScreen extends StatelessWidget {
                         Expanded(
                           child: SingleChildScrollView(
                             child: Padding(
-                            padding: const EdgeInsets.fromLTRB(AppSpacing.s1000, 0, AppSpacing.s800, AppSpacing.s400),
-                            child: Row(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: <Widget>[
-                                Column(
-                                  children: <Widget>[
-                                    Row(
-                                      children: <Widget>[
-                                        AppWheelPicker(
-                                          values: _hours,
-                                          selectedIndex: draft.time.hour,
-                                          semanticLabel: editStrings.hours,
-                                          loop: true,
-                                          onChanged: cubit.setHour,
-                                        ),
-                                        SizedBox(
-                                          width: 32,
-                                          child: ExcludeSemantics(
-                                            child: Text(
-                                              ':',
-                                              textAlign: TextAlign.center,
-                                              style: AppTypography.clockMedium.copyWith(color: theme.textPrimary),
-                                            ),
+                              padding: const EdgeInsets.fromLTRB(
+                                AppSpacing.s1000,
+                                0,
+                                AppSpacing.s800,
+                                AppSpacing.s400,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: <Widget>[
+                                  AppTimeWheels(
+                                    hour: draft.time.hour,
+                                    minute: draft.time.minute,
+                                    hourLabel: editStrings.hours,
+                                    minuteLabel: editStrings.minutes,
+                                    periods: AlarmFormat.dayPeriods,
+                                    onHourChanged: cubit.setHour,
+                                    onMinuteChanged: cubit.setMinute,
+                                    footer: state.isNew
+                                        ? null
+                                        : _DeleteButton(
+                                            onPressed: () => _delete(context),
                                           ),
+                                  ),
+                                  const SizedBox(width: AppSpacing.s600),
+                                  Expanded(
+                                    child: Column(
+                                      spacing: AppSpacing.s200,
+                                      children: <Widget>[
+                                        AppSettingsField(
+                                          label: editStrings.name,
+                                          value: draft.label.isEmpty
+                                              ? editStrings.noName
+                                              : draft.label,
+                                          onTap: () async {
+                                            final String? label =
+                                                await showAlarmNameDialog(
+                                                  context,
+                                                  draft.label,
+                                                );
+                                            if (label != null) {
+                                              cubit.setLabel(label);
+                                            }
+                                          },
                                         ),
-                                        AppWheelPicker(
-                                          values: _minutes,
-                                          selectedIndex: draft.time.minute,
-                                          semanticLabel: editStrings.minutes,
-                                          loop: true,
-                                          onChanged: cubit.setMinute,
+                                        AppSettingsField(
+                                          label: editStrings.repeat,
+                                          value: AlarmFormat.repeatShort(
+                                            draft.repeat,
+                                            ringsToday: cubit.ringsToday(),
+                                          ),
+                                          onTap: () =>
+                                              _editRepeat(context, state),
+                                        ),
+                                        AppSettingsField(
+                                          label: editStrings.sound,
+                                          value:
+                                              '${AlarmFormat.soundName(draft.soundId)} · ${editStrings.soundDetail(minutes: draft.rise.inMinutes)}',
+                                          onTap: () async {
+                                            final AlarmSound? sound =
+                                                await showAlarmSoundDialog(
+                                                  context,
+                                                  draft.soundId,
+                                                  previewPlayer: previewPlayer,
+                                                );
+                                            if (sound != null) {
+                                              cubit.setSound(sound.id);
+                                            }
+                                          },
+                                        ),
+                                        AppSettingsField(
+                                          label: editStrings.snooze,
+                                          value:
+                                              '${editStrings.snoozeValue(minutes: draft.snooze.inMinutes)} · ${editStrings.snoozeDetail(count: draft.maxSnoozes)}',
+                                          onTap: () async {
+                                            final SnoozeChoice? choice =
+                                                await showAlarmSnoozeDialog(
+                                                  context,
+                                                  SnoozeChoice(
+                                                    minutes:
+                                                        draft.snooze.inMinutes,
+                                                    times: draft.maxSnoozes,
+                                                  ),
+                                                );
+                                            if (choice != null) {
+                                              cubit.setSnooze(
+                                                snooze: Duration(
+                                                  minutes: choice.minutes,
+                                                ),
+                                                maxSnoozes: choice.times,
+                                              );
+                                            }
+                                          },
                                         ),
                                       ],
                                     ),
-                                    if (!state.isNew) _DeleteButton(onPressed: () => _delete(context)),
-                                  ],
-                                ),
-                                const SizedBox(width: AppSpacing.s600),
-                                Expanded(
-                                  child: Column(
-                                    spacing: AppSpacing.s200,
-                                    children: <Widget>[
-                                      AppSettingsField(
-                                        label: editStrings.name,
-                                        value: draft.label.isEmpty ? editStrings.noName : draft.label,
-                                        onTap: () async {
-                                          final String? label = await showAlarmNameDialog(context, draft.label);
-                                          if (label != null) {
-                                            cubit.setLabel(label);
-                                          }
-                                        },
-                                      ),
-                                      AppSettingsField(
-                                        label: editStrings.repeat,
-                                        value: AlarmFormat.repeatShort(draft.repeat, ringsToday: cubit.ringsToday()),
-                                        onTap: () => _editRepeat(context, state),
-                                      ),
-                                      AppSettingsField(
-                                        label: editStrings.sound,
-                                        value:
-                                            '${AlarmFormat.soundName(draft.soundId)} · ${editStrings.soundDetail(minutes: draft.rise.inMinutes)}',
-                                        onTap: () async {
-                                          final AlarmSound? sound = await showAlarmSoundDialog(context, draft.soundId, previewPlayer: previewPlayer);
-                                          if (sound != null) {
-                                            cubit.setSound(sound.id);
-                                          }
-                                        },
-                                      ),
-                                      AppSettingsField(
-                                        label: editStrings.snooze,
-                                        value:
-                                            '${editStrings.snoozeValue(minutes: draft.snooze.inMinutes)} · ${editStrings.snoozeDetail(count: draft.maxSnoozes)}',
-                                        onTap: () async {
-                                          final SnoozeChoice? choice = await showAlarmSnoozeDialog(
-                                            context,
-                                            SnoozeChoice(minutes: draft.snooze.inMinutes, times: draft.maxSnoozes),
-                                          );
-                                          if (choice != null) {
-                                            cubit.setSnooze(
-                                              snooze: Duration(minutes: choice.minutes),
-                                              maxSnoozes: choice.times,
-                                            );
-                                          }
-                                        },
-                                      ),
-                                    ],
                                   ),
-                                ),
-                              ],
+                                ],
+                              ),
                             ),
-                          )),
+                          ),
                         ),
                       ],
                     ),
@@ -242,8 +263,10 @@ class _DeleteButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppThemeColors theme = AppThemeColors.of(context);
     final AlarmTranslations$alarm$edit$es editStrings = alarmStrings.alarm.edit;
+    final bool isBesidePeriod = AlarmFormat.dayPeriods != null;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.s400),
+      // Junto al selector «a. m. / p. m.» va a su altura.
+      padding: EdgeInsets.only(top: isBesidePeriod ? 0 : AppSpacing.s400),
       child: AppPressable(
         onTap: onPressed,
         pressedColor: theme.bgDangerSubtle,
@@ -257,8 +280,15 @@ class _DeleteButton extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               spacing: AppSpacing.s200,
               children: <Widget>[
-                AppIcon(AppIcons.trash, size: AppSizes.iconSmall, color: theme.textDanger),
-                Text(editStrings.delete, style: AppTypography.label.copyWith(color: theme.textDanger)),
+                AppIcon(
+                  AppIcons.trash,
+                  size: AppSizes.iconSmall,
+                  color: theme.textDanger,
+                ),
+                Text(
+                  isBesidePeriod ? editStrings.deleteShort : editStrings.delete,
+                  style: AppTypography.label.copyWith(color: theme.textDanger),
+                ),
               ],
             ),
           ),

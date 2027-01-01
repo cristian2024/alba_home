@@ -28,7 +28,12 @@ class AlarmHeader extends StatelessWidget {
     final Widget? trailing = action;
     return Padding(
       // 0 + 72 + 16: el contenido empieza en y = 88, como en Penpot.
-      padding: const EdgeInsets.fromLTRB(AppSpacing.s200, 0, AppSpacing.s800, AppSpacing.s400),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.s200,
+        0,
+        AppSpacing.s800,
+        AppSpacing.s400,
+      ),
       // 72 aunque no haya botón de volver ni acción grande.
       child: SizedBox(
         height: AppSizes.controlLarge,
@@ -46,7 +51,10 @@ class AlarmHeader extends StatelessWidget {
             const SizedBox(width: AppSpacing.s200),
             Semantics(
               header: true,
-              child: Text(title, style: AppTypography.title.copyWith(color: theme.textPrimary)),
+              child: Text(
+                title,
+                style: AppTypography.title.copyWith(color: theme.textPrimary),
+              ),
             ),
             const SizedBox(width: AppSpacing.s400),
             Expanded(

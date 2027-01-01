@@ -48,6 +48,9 @@
       "ringsIn": "rings in {remaining}",
       "disabled": "off",
       "blocked": "blocked by Android",
+      "deleted": "Deleted",
+      "undo": "Undo",
+      "undoSemantic": "Undo, {time} alarm",
       "rowSemantic": "Alarm at {time}, {label}, {detail}. Tap to edit.",
       "switchSemantic": "Alarm at {time}"
     },
@@ -61,6 +64,7 @@
       "titleEdit": "Edit alarm",
       "ringsIn": "Rings in {remaining}",
       "save": "Save",
+      "deleteShort": "Delete",
       "delete": "Delete alarm",
       "name": "Name",
       "noName": "No name",
@@ -136,6 +140,10 @@
       },
       "withNext": "{active} · next at {time}",
       "none": "None on"
+    },
+    "clockTime": {
+      "oneOClock": "{time}",
+      "anyOther": "{time}"
     }
   }
 }

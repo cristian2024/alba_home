@@ -6,7 +6,8 @@ import '../alarm_sound.dart';
 
 /// Textos de la notificación del sistema para [alarm] (título, cuerpo y botón
 /// que la apaga), ya traducidos. Los pone la capa de presentación.
-typedef AlarmNotificationTexts = ({String title, String? body, String? stop}) Function(Alarm alarm);
+typedef AlarmNotificationTexts =
+    ({String title, String? body, String? stop}) Function(Alarm alarm);
 
 /// Qué programado es de la alarma. El `AlarmScheduler` es de toda la app:
 /// otros plugins programan con su espacio de nombres delante del id
@@ -14,7 +15,8 @@ typedef AlarmNotificationTexts = ({String title, String? body, String? stop}) Fu
 abstract final class AlarmScheduleIds {
   static const String namespaceSeparator = ':';
 
-  static bool isOwn(String scheduledId) => !scheduledId.contains(namespaceSeparator);
+  static bool isOwn(String scheduledId) =>
+      !scheduledId.contains(namespaceSeparator);
 }
 
 /// Pone lo programado en Android de acuerdo con lo guardado: cada alarma
@@ -37,11 +39,11 @@ class SyncAlarmSchedule {
     required Clock clock,
     required WallClock wallClock,
     required AlarmNotificationTexts texts,
-  })  : _repository = repository,
-        _scheduler = scheduler,
-        _clock = clock,
-        _wallClock = wallClock,
-        _texts = texts;
+  }) : _repository = repository,
+       _scheduler = scheduler,
+       _clock = clock,
+       _wallClock = wallClock,
+       _texts = texts;
 
   final AlarmRepository _repository;
   final AlarmScheduler _scheduler;
@@ -53,9 +55,12 @@ class SyncAlarmSchedule {
     final DateTime now = _clock.nowUtc();
     final AlarmSession? session = await _repository.getSession();
     final List<Alarm> alarms = await _repository.getAlarms();
-    final Set<String> known = <String>{for (final Alarm alarm in alarms) alarm.id};
+    final Set<String> known = <String>{
+      for (final Alarm alarm in alarms) alarm.id,
+    };
     final Set<String> ringing = <String>{
-      for (final ScheduledAlarm alarm in await _scheduler.watchRinging().first) alarm.id,
+      for (final ScheduledAlarm alarm in await _scheduler.watchRinging().first)
+        alarm.id,
     };
 
     for (final Alarm alarm in alarms) {
@@ -70,7 +75,9 @@ class SyncAlarmSchedule {
         // Sonando en Android y aún sin sesión: la crea `HandleAlarmRang`.
         continue;
       }
-      final DateTime? onceAt = alarm.enabled && !alarm.isRepeating ? alarm.onceAt : null;
+      final DateTime? onceAt = alarm.enabled && !alarm.isRepeating
+          ? alarm.onceAt
+          : null;
       if (onceAt != null) {
         if (onceAt.isAfter(now)) {
           await _scheduleAt(alarm, onceAt, now);
@@ -94,7 +101,8 @@ class SyncAlarmSchedule {
     // Lo programado que ya no corresponde a ninguna alarma guardada; lo de
     // otros plugins se queda.
     for (final ScheduledAlarm scheduled in await _scheduler.scheduled()) {
-      if (AlarmScheduleIds.isOwn(scheduled.id) && !known.contains(scheduled.id)) {
+      if (AlarmScheduleIds.isOwn(scheduled.id) &&
+          !known.contains(scheduled.id)) {
         await _scheduler.cancel(scheduled.id);
       }
     }
@@ -102,7 +110,9 @@ class SyncAlarmSchedule {
 
   Future<void> _scheduleAt(Alarm alarm, DateTime at, DateTime now) async {
     // Una posposición que venció con la app cerrada suena ya.
-    final DateTime when = at.isAfter(now) ? at : now.add(const Duration(seconds: 1));
+    final DateTime when = at.isAfter(now)
+        ? at
+        : now.add(const Duration(seconds: 1));
     final ({String title, String? body, String? stop}) text = _texts(alarm);
     await _scheduler.schedule(
       ScheduledAlarm(

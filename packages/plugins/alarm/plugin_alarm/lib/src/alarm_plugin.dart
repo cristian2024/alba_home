@@ -14,6 +14,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:settings_contract/settings_contract.dart';
+import 'package:time_format/time_format.dart';
 
 import 'alarm_dependencies.dart';
 import 'domain/use_cases/alarm_use_cases.dart';
@@ -72,12 +73,14 @@ class AlarmPlugin extends HomePlugin
       StreamController<void>.broadcast();
   final List<StreamSubscription<Object?>> _subscriptions =
       <StreamSubscription<Object?>>[];
+  StreamSubscription<TimeFormatter>? _timeFormatSubscription;
   Timer? _refreshTimer;
 
   NextAlarm? _next;
   List<Alarm> _alarms = const <Alarm>[];
   bool _canRing = true;
   RingingAlarm? _ringing;
+  SyncAlarmSchedule? _sync;
 
   AlarmDependencies get _dependencies => _locator.get<AlarmDependencies>();
 
@@ -94,7 +97,7 @@ class AlarmPlugin extends HomePlugin
   IconData get icon => AppIcons.alarm.iconData;
 
   @override
-  String get version => '0.2.2';
+  String get version => '0.2.3';
 
   @override
   String get entryRoute => AlarmRoutes.base;
@@ -162,6 +165,7 @@ class AlarmPlugin extends HomePlugin
           events,
           clock,
         );
+        final DeletedAlarms deleted = DeletedAlarms();
         final DismissAlarm dismiss = DismissAlarm(
           repository,
           scheduler,
@@ -178,7 +182,9 @@ class AlarmPlugin extends HomePlugin
               wallClock: wallClock,
               createAlarm: CreateAlarm(repository, ids, sync),
               updateAlarm: UpdateAlarm(repository, sync),
-              deleteAlarm: DeleteAlarm(repository, sync),
+              deleteAlarm: DeleteAlarm(repository, sync, deleted, clock),
+              restoreAlarm: RestoreAlarm(repository, sync, deleted, clock),
+              deleted: deleted,
               setEnabled: SetAlarmEnabled(repository, sync),
               entries: GetAlarmEntries(wallClock),
               snooze: SnoozeRingingAlarm(repository, sync, events, clock),
@@ -200,6 +206,7 @@ class AlarmPlugin extends HomePlugin
           );
         await nextAlarm.start();
         await sync();
+        _sync = sync;
         // Lo actual ya, para que la primera emisión de cápsulas y avisos no
         // salga vacía.
         _next = nextAlarm.current;
@@ -243,6 +250,9 @@ class AlarmPlugin extends HomePlugin
             ),
           );
         _localization.languageCode.addListener(_onLanguageChanged);
+        _timeFormatSubscription = TimeFormatCoordinator.instance.changes.listen(
+          (TimeFormatter formatter) => _onTimeFormatChanged(),
+        );
         final Duration? every = _refreshEvery;
         if (every != null) {
           _refreshTimer = Timer.periodic(
@@ -262,6 +272,12 @@ class AlarmPlugin extends HomePlugin
   }
 
   void _onLanguageChanged() => _update(() {});
+
+  /// También vuelve a programar: la hora va en la notificación.
+  void _onTimeFormatChanged() {
+    _update(() {});
+    unawaited(_sync?.call());
+  }
 
   @override
   Stream<List<AmbientStatus>> watchStatuses() => _replayMapped(
@@ -412,6 +428,8 @@ class AlarmPlugin extends HomePlugin
   Future<void> dispose() async {
     _refreshTimer?.cancel();
     _localization.languageCode.removeListener(_onLanguageChanged);
+    unawaited(_timeFormatSubscription?.cancel());
+    _timeFormatSubscription = null;
     // Sin esperar a las cancelaciones: con el reloj simulado de testWidgets
     // no terminan.
     for (final StreamSubscription<Object?> subscription in _subscriptions) {
