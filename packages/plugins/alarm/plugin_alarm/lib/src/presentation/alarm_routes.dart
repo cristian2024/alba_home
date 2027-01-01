@@ -11,5 +11,6 @@ abstract final class AlarmRoutes {
   static const String ringing = '$base/ringing';
   static const String snoozed = '$base/snoozed';
 
-  static String edit(String alarmId) => '$base/${Uri.encodeComponent(alarmId)}/edit';
+  static String edit(String alarmId) =>
+      '$base/${Uri.encodeComponent(alarmId)}/edit';
 }

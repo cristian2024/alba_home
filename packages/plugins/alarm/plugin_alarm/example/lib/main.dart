@@ -26,7 +26,11 @@ Future<void> main() async {
 }
 
 class AlarmExampleApp extends StatefulWidget {
-  const AlarmExampleApp({super.key, required this.plugin, required this.scheduler});
+  const AlarmExampleApp({
+    super.key,
+    required this.plugin,
+    required this.scheduler,
+  });
 
   final AlarmPlugin plugin;
   final InMemoryAlarmScheduler scheduler;
@@ -88,7 +92,11 @@ class _AlarmExampleAppState extends State<AlarmExampleApp> {
 
 /// Inicio del ejemplo: ir a la lista, hacer sonar la próxima y modo noche.
 class _Controls extends StatelessWidget {
-  const _Controls({required this.night, required this.onNightChanged, required this.onRing});
+  const _Controls({
+    required this.night,
+    required this.onNightChanged,
+    required this.onRing,
+  });
 
   final bool night;
   final ValueChanged<bool> onNightChanged;
@@ -103,9 +111,22 @@ class _Controls extends StatelessWidget {
           runSpacing: AppSpacing.s400,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: <Widget>[
-            AppButton(label: 'Alarmas', icon: AppIcons.alarm, onPressed: () => context.push(AlarmRoutes.base)),
-            AppButton(label: 'Hacer sonar', icon: AppIcons.bellRing, variant: AppButtonVariant.secondary, onPressed: onRing),
-            AppSwitch(value: night, onChanged: onNightChanged, semanticLabel: 'Modo noche'),
+            AppButton(
+              label: 'Alarmas',
+              icon: AppIcons.alarm,
+              onPressed: () => context.push(AlarmRoutes.base),
+            ),
+            AppButton(
+              label: 'Hacer sonar',
+              icon: AppIcons.bellRing,
+              variant: AppButtonVariant.secondary,
+              onPressed: onRing,
+            ),
+            AppSwitch(
+              value: night,
+              onChanged: onNightChanged,
+              semanticLabel: 'Modo noche',
+            ),
           ],
         ),
       ),

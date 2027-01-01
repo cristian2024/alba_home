@@ -37,9 +37,12 @@ class HoldToDismissButton extends StatefulWidget {
   State<HoldToDismissButton> createState() => _HoldToDismissButtonState();
 }
 
-class _HoldToDismissButtonState extends State<HoldToDismissButton> with SingleTickerProviderStateMixin {
-  late final AnimationController _progress = AnimationController(vsync: this, duration: widget.holdDuration)
-    ..addStatusListener(_onStatus);
+class _HoldToDismissButtonState extends State<HoldToDismissButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _progress = AnimationController(
+    vsync: this,
+    duration: widget.holdDuration,
+  )..addStatusListener(_onStatus);
 
   void _onStatus(AnimationStatus status) {
     if (status == AnimationStatus.completed) {
@@ -96,12 +99,17 @@ class _HoldToDismissButtonState extends State<HoldToDismissButton> with SingleTi
                     borderRadius: BorderRadius.circular(AppRadii.full),
                     border: colors.border == null
                         ? null
-                        : Border.all(color: colors.border!, width: AppSizes.strokeThin),
+                        : Border.all(
+                            color: colors.border!,
+                            width: AppSizes.strokeThin,
+                          ),
                   ),
                   child: SizedBox(
                     height: AppSizes.controlLarge,
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s800),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.s800,
+                      ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         spacing: AppSpacing.s300,
@@ -109,7 +117,9 @@ class _HoldToDismissButtonState extends State<HoldToDismissButton> with SingleTi
                           AppIcon(widget.icon, color: colors.foreground),
                           Text(
                             holding ? widget.holdingLabel : widget.label,
-                            style: AppTypography.labelLarge.copyWith(color: colors.foreground),
+                            style: AppTypography.labelLarge.copyWith(
+                              color: colors.foreground,
+                            ),
                           ),
                         ],
                       ),
@@ -128,8 +138,12 @@ class _HoldToDismissButtonState extends State<HoldToDismissButton> with SingleTi
                     child: LinearProgressIndicator(
                       value: _progress.value,
                       minHeight: 8,
-                      backgroundColor: night ? AppNightColors.action : theme.borderDefault,
-                      color: night ? AppNightColors.textPrimary : theme.actionPrimaryDefault,
+                      backgroundColor: night
+                          ? AppNightColors.action
+                          : theme.borderDefault,
+                      color: night
+                          ? AppNightColors.textPrimary
+                          : theme.actionPrimaryDefault,
                     ),
                   ),
                 ),

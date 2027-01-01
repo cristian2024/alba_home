@@ -9,12 +9,26 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
   TestWidgetsFlutterBinding.ensureInitialized();
   const String fonts = '../../../../design_system/assets/fonts';
   final FontLoader inter = FontLoader('packages/design_system/Inter');
-  for (final String weight in <String>['Regular', 'Medium', 'SemiBold', 'Bold']) {
-    inter.addFont(Future<ByteData>.value(ByteData.view(File('$fonts/Inter-$weight.ttf').readAsBytesSync().buffer)));
+  for (final String weight in <String>[
+    'Regular',
+    'Medium',
+    'SemiBold',
+    'Bold',
+  ]) {
+    inter.addFont(
+      Future<ByteData>.value(
+        ByteData.view(
+          File('$fonts/Inter-$weight.ttf').readAsBytesSync().buffer,
+        ),
+      ),
+    );
   }
   await inter.load();
-  await (FontLoader('packages/design_system/AlbaIcons')
-        ..addFont(Future<ByteData>.value(ByteData.view(File('$fonts/AlbaIcons.ttf').readAsBytesSync().buffer))))
+  await (FontLoader('packages/design_system/AlbaIcons')..addFont(
+        Future<ByteData>.value(
+          ByteData.view(File('$fonts/AlbaIcons.ttf').readAsBytesSync().buffer),
+        ),
+      ))
       .load();
   await testMain();
 }

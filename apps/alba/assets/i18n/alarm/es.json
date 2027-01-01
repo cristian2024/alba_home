@@ -48,8 +48,11 @@
       "ringsIn": "suena en {remaining}",
       "disabled": "desactivada",
       "blocked": "bloqueada por Android",
-      "rowSemantic": "Alarma de las {time}, {label}, {detail}. Toca para editarla.",
-      "switchSemantic": "Alarma de las {time}"
+      "deleted": "Eliminada",
+      "undo": "Deshacer",
+      "undoSemantic": "Deshacer, alarma de {time}",
+      "rowSemantic": "Alarma de {time}, {label}, {detail}. Toca para editarla.",
+      "switchSemantic": "Alarma de {time}"
     },
     "empty": {
       "title": "No hay alarmas",
@@ -61,6 +64,7 @@
       "titleEdit": "Editar alarma",
       "ringsIn": "Sonará en {remaining}",
       "save": "Guardar",
+      "deleteShort": "Eliminar",
       "delete": "Eliminar alarma",
       "name": "Nombre",
       "noName": "Sin nombre",
@@ -84,7 +88,7 @@
     },
     "repeatScreen": {
       "title": "Repetir",
-      "summary": "Sonará {days} a las {time}.",
+      "summary": "Sonará {days} a {time}.",
       "noDays": "Sin días marcados, suena una sola vez.",
       "presetEveryDay": "Todos los días",
       "presetWeekdays": "Entre semana",
@@ -112,7 +116,7 @@
     },
     "snoozed": {
       "status": "Pospuesta",
-      "title": "Vuelve a sonar a las {time}",
+      "title": "Vuelve a sonar a {time}",
       "detail": "{label} · pospuesta {used} de {max} veces",
       "keepSleeping": "Seguir durmiendo",
       "turnOff": "Apagar alarma"
@@ -121,21 +125,25 @@
       "bannerTitle": "Las alarmas no sonarán",
       "bannerBody": "Android ha bloqueado las alarmas de Alba.",
       "activate": "Activar",
-      "clockTitle": "La alarma de las {time} no sonará",
+      "clockTitle": "La alarma de {time} no sonará",
       "capsule": "No sonará"
     },
     "status": {
       "capsule": "Alarma {time}",
       "block": "Alarma",
-      "blockSemantic": "Próxima alarma a las {time}"
+      "blockSemantic": "Próxima alarma a {time}"
     },
     "settings": {
       "active": {
         "one": "{n} activa",
         "other": "{n} activas"
       },
-      "withNext": "{active} · próxima a las {time}",
+      "withNext": "{active} · próxima a {time}",
       "none": "Ninguna activa"
+    },
+    "clockTime": {
+      "oneOClock": "la {time}",
+      "anyOther": "las {time}"
     }
   }
 }

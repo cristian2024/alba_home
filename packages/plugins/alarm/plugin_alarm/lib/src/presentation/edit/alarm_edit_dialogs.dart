@@ -11,7 +11,11 @@ import '../common/alarm_format.dart';
 /// Diálogos de los campos de 03.3. Penpot no los dibuja: están hechos con los
 /// componentes del sistema de diseño, en una tarjeta centrada.
 class _AlarmDialog extends StatelessWidget {
-  const _AlarmDialog({required this.title, required this.child, required this.onDone});
+  const _AlarmDialog({
+    required this.title,
+    required this.child,
+    required this.onDone,
+  });
 
   final String title;
   final Widget child;
@@ -28,7 +32,10 @@ class _AlarmDialog extends StatelessWidget {
         side: BorderSide(color: theme.borderDefault),
       ),
       // Poco margen arriba y abajo: con el teclado abierto queda poco alto.
-      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1000, vertical: AppSpacing.s300),
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s1000,
+        vertical: AppSpacing.s300,
+      ),
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 560),
         child: SingleChildScrollView(
@@ -40,8 +47,20 @@ class _AlarmDialog extends StatelessWidget {
             children: <Widget>[
               Row(
                 children: <Widget>[
-                  Expanded(child: Text(title, style: AppTypography.title.copyWith(color: theme.textPrimary))),
-                  AppButton(label: strings.repeatScreen.done, icon: AppIcons.check, size: AppButtonSize.standard, onPressed: onDone),
+                  Expanded(
+                    child: Text(
+                      title,
+                      style: AppTypography.title.copyWith(
+                        color: theme.textPrimary,
+                      ),
+                    ),
+                  ),
+                  AppButton(
+                    label: strings.repeatScreen.done,
+                    icon: AppIcons.check,
+                    size: AppButtonSize.standard,
+                    onPressed: onDone,
+                  ),
                 ],
               ),
               child,
@@ -55,7 +74,8 @@ class _AlarmDialog extends StatelessWidget {
 
 /// Nombre de la alarma con el teclado del sistema. Devuelve el texto o
 /// `null` si se cierra sin aceptar.
-Future<String?> showAlarmNameDialog(BuildContext context, String current) => showDialog<String>(
+Future<String?> showAlarmNameDialog(BuildContext context, String current) =>
+    showDialog<String>(
       context: context,
       builder: (BuildContext context) => _NameDialog(initial: current),
     );
@@ -70,7 +90,9 @@ class _NameDialog extends StatefulWidget {
 }
 
 class _NameDialogState extends State<_NameDialog> {
-  late final TextEditingController _controller = TextEditingController(text: widget.initial);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initial,
+  );
 
   @override
   void dispose() {
@@ -94,7 +116,10 @@ class _NameDialogState extends State<_NameDialog> {
     return Dialog(
       backgroundColor: theme.bgSurfaceRaised,
       alignment: Alignment.topCenter,
-      insetPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.s1000, vertical: AppSpacing.s300),
+      insetPadding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.s1000,
+        vertical: AppSpacing.s300,
+      ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadii.extraLarge),
         side: BorderSide(color: theme.borderDefault),
@@ -114,12 +139,18 @@ class _NameDialogState extends State<_NameDialog> {
                   textCapitalization: TextCapitalization.sentences,
                   textInputAction: TextInputAction.done,
                   onSubmitted: (String value) => _done(),
-                  style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
+                  style: AppTypography.bodyLarge.copyWith(
+                    color: theme.textPrimary,
+                  ),
                   decoration: InputDecoration(
                     labelText: editStrings.name,
-                    labelStyle: AppTypography.label.copyWith(color: theme.textSecondary),
+                    labelStyle: AppTypography.label.copyWith(
+                      color: theme.textSecondary,
+                    ),
                     hintText: editStrings.nameHint,
-                    hintStyle: AppTypography.bodyLarge.copyWith(color: theme.textTertiary),
+                    hintStyle: AppTypography.bodyLarge.copyWith(
+                      color: theme.textTertiary,
+                    ),
                     isDense: true,
                     filled: true,
                     fillColor: theme.bgSurface,
@@ -127,7 +158,10 @@ class _NameDialogState extends State<_NameDialog> {
                     border: border,
                     enabledBorder: border,
                     focusedBorder: border.copyWith(
-                      borderSide: BorderSide(color: theme.borderFocus, width: AppSizes.strokeThick),
+                      borderSide: BorderSide(
+                        color: theme.borderFocus,
+                        width: AppSizes.strokeThick,
+                      ),
                     ),
                   ),
                 ),
@@ -153,11 +187,11 @@ Future<AlarmSound?> showAlarmSoundDialog(
   BuildContext context,
   String currentId, {
   AudioPlayback Function()? previewPlayer,
-}) =>
-    showDialog<AlarmSound>(
-      context: context,
-      builder: (BuildContext context) => _SoundDialog(initialId: currentId, previewPlayer: previewPlayer),
-    );
+}) => showDialog<AlarmSound>(
+  context: context,
+  builder: (BuildContext context) =>
+      _SoundDialog(initialId: currentId, previewPlayer: previewPlayer),
+);
 
 class _SoundDialog extends StatefulWidget {
   const _SoundDialog({required this.initialId, this.previewPlayer});
@@ -178,7 +212,11 @@ class _SoundDialogState extends State<_SoundDialog> {
     final AudioPlayback? player = _player;
     if (player != null) {
       // Si no se puede reproducir, se elige igual: solo es la muestra.
-      unawaited(player.play(AudioTrack(id: sound.id, asset: sound.asset), loop: false).catchError((Object error) {}));
+      unawaited(
+        player
+            .play(AudioTrack(id: sound.id, asset: sound.asset), loop: false)
+            .catchError((Object error) {}),
+      );
     }
   }
 
@@ -225,10 +263,13 @@ class SnoozeChoice {
 
 /// Posponer: minutos (de 5 en 5, de 5 a 30) y veces (de 1 a 5). Devuelve la
 /// elección o `null`.
-Future<SnoozeChoice?> showAlarmSnoozeDialog(BuildContext context, SnoozeChoice current) => showDialog<SnoozeChoice>(
-      context: context,
-      builder: (BuildContext context) => _SnoozeDialog(initial: current),
-    );
+Future<SnoozeChoice?> showAlarmSnoozeDialog(
+  BuildContext context,
+  SnoozeChoice current,
+) => showDialog<SnoozeChoice>(
+  context: context,
+  builder: (BuildContext context) => _SnoozeDialog(initial: current),
+);
 
 class _SnoozeDialog extends StatefulWidget {
   const _SnoozeDialog({required this.initial});
@@ -254,7 +295,9 @@ class _SnoozeDialogState extends State<_SnoozeDialog> {
     final AlarmTranslations$alarm$edit$es editStrings = alarmStrings.alarm.edit;
     return _AlarmDialog(
       title: editStrings.snooze,
-      onDone: () => Navigator.of(context).pop(SnoozeChoice(minutes: _minutes, times: _times)),
+      onDone: () => Navigator.of(
+        context,
+      ).pop(SnoozeChoice(minutes: _minutes, times: _times)),
       child: Column(
         spacing: AppSpacing.s400,
         children: <Widget>[
@@ -262,15 +305,23 @@ class _SnoozeDialogState extends State<_SnoozeDialog> {
             value: editStrings.snoozeValue(minutes: _minutes),
             decrementLabel: '${editStrings.snooze} −',
             incrementLabel: '${editStrings.snooze} +',
-            onDecrement: _minutes > _minMinutes ? () => setState(() => _minutes -= _step) : null,
-            onIncrement: _minutes < _maxMinutes ? () => setState(() => _minutes += _step) : null,
+            onDecrement: _minutes > _minMinutes
+                ? () => setState(() => _minutes -= _step)
+                : null,
+            onIncrement: _minutes < _maxMinutes
+                ? () => setState(() => _minutes += _step)
+                : null,
           ),
           AppStepper(
             value: editStrings.snoozeDetail(count: _times),
             decrementLabel: '${editStrings.snoozeDetail(count: _times)} −',
             incrementLabel: '${editStrings.snoozeDetail(count: _times)} +',
-            onDecrement: _times > _minTimes ? () => setState(() => _times--) : null,
-            onIncrement: _times < _maxTimes ? () => setState(() => _times++) : null,
+            onDecrement: _times > _minTimes
+                ? () => setState(() => _times--)
+                : null,
+            onIncrement: _times < _maxTimes
+                ? () => setState(() => _times++)
+                : null,
           ),
         ],
       ),

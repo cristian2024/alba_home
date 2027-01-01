@@ -2,6 +2,7 @@ import 'package:alarm_domain/alarm_domain.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:time_format/time_format.dart';
 
 import '../../domain/use_cases/ringing_use_cases.dart';
 import '../../i18n/strings.g.dart';
@@ -24,7 +25,8 @@ class AlarmRingingScreen extends StatelessWidget {
     final bool night = AppToneScope.of(context) == AppTone.night;
     return BlocConsumer<RingingCubit, RingingState>(
       listenWhen: (RingingState previous, RingingState current) =>
-          current.loaded && (current.ringing == null || current.ringing!.session.isSnoozed),
+          current.loaded &&
+          (current.ringing == null || current.ringing!.session.isSnoozed),
       listener: (BuildContext context, RingingState state) => onFinished(),
       // Al acabar, se queda como estaba: si se vaciara, lo que se ve cerrarse
       // sería una pantalla en blanco.
@@ -63,7 +65,8 @@ class _RingingBodyState extends State<_RingingBody> {
 
   @override
   Widget build(BuildContext context) {
-    final AlarmTranslations$alarm$ringing$es ringingStrings = alarmStrings.alarm.ringing;
+    final AlarmTranslations$alarm$ringing$es ringingStrings =
+        alarmStrings.alarm.ringing;
     final AppThemeColors theme = AppThemeColors.of(context);
     final RingingCubit cubit = context.read<RingingCubit>();
     final Alarm alarm = ringing.alarm;
@@ -71,7 +74,14 @@ class _RingingBodyState extends State<_RingingBody> {
     final bool canSnooze = session.canSnooze(alarm);
     final int minutes = alarm.snooze.inMinutes;
     final String label = AlarmFormat.label(alarm);
-    final Color secondaryText = night ? AppNightColors.textSecondary : theme.textSecondary;
+    final TimeText time = AlarmFormat.digitsOf(alarm.time);
+    final String reason = <String>[
+      label,
+      ?time.period,
+    ].join(AlarmFormat.separator);
+    final Color secondaryText = night
+        ? AppNightColors.textSecondary
+        : theme.textSecondary;
     final String hint = canSnooze
         ? ringingStrings.snoozesLeft(n: session.snoozesLeft(alarm))
         : ringingStrings.noSnoozesLeft;
@@ -83,13 +93,23 @@ class _RingingBodyState extends State<_RingingBody> {
             mainAxisAlignment: MainAxisAlignment.center,
             spacing: AppSpacing.s300,
             children: <Widget>[
-              AppIcon(AppIcons.bellRing, size: 28, color: night ? AppNightColors.textPrimary : theme.textBrand),
-              Text(label, style: AppTypography.subtitle.copyWith(color: secondaryText)),
+              AppIcon(
+                AppIcons.bellRing,
+                size: 28,
+                color: night ? AppNightColors.textPrimary : theme.textBrand,
+              ),
+              Text(
+                reason,
+                style: AppTypography.subtitle.copyWith(color: secondaryText),
+              ),
             ],
           ),
           Expanded(
             child: Center(
-              child: AppClockTime(AlarmFormat.paddedOf(alarm.time), tone: night ? AppTone.night : AppTone.surface),
+              child: AppClockTime(
+                time.digits,
+                tone: night ? AppTone.night : AppTone.surface,
+              ),
             ),
           ),
           Row(
@@ -101,16 +121,23 @@ class _RingingBodyState extends State<_RingingBody> {
                 label: ringingStrings.holdToDismiss,
                 holdingLabel: ringingStrings.holding,
                 semanticLabel: ringingStrings.dismissSemantic(label: label),
-                variant: night ? AppButtonVariant.night : AppButtonVariant.secondary,
+                variant: night
+                    ? AppButtonVariant.night
+                    : AppButtonVariant.secondary,
                 onDismiss: cubit.dismiss,
-                onHoldingChanged: (bool holding) => setState(() => _holding = holding),
+                onHoldingChanged: (bool holding) =>
+                    setState(() => _holding = holding),
               ),
               if (canSnooze)
                 AppButton(
                   label: ringingStrings.snooze(minutes: minutes),
                   icon: AppIcons.timer,
-                  variant: night ? AppButtonVariant.nightPrimary : AppButtonVariant.primary,
-                  semanticLabel: ringingStrings.snoozeSemantic(minutes: minutes),
+                  variant: night
+                      ? AppButtonVariant.nightPrimary
+                      : AppButtonVariant.primary,
+                  semanticLabel: ringingStrings.snoozeSemantic(
+                    minutes: minutes,
+                  ),
                   onPressed: cubit.snooze,
                 ),
             ],
@@ -122,7 +149,10 @@ class _RingingBodyState extends State<_RingingBody> {
               maintainSize: true,
               maintainAnimation: true,
               maintainState: true,
-              child: Text(hint, style: AppTypography.label.copyWith(color: secondaryText)),
+              child: Text(
+                hint,
+                style: AppTypography.label.copyWith(color: secondaryText),
+              ),
             ),
           ),
         ],

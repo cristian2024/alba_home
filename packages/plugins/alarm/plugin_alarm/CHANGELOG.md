@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.3 - 2027-01-01
+
+### Añadido
+
+- Las horas siguen el formato elegido (`time_format`): con 12 horas, «6:30 a. m.» en la lista, al sonar, en los bloques y en la notificación, que se vuelve a programar al cambiarlo. Al editar, selector «a. m. / p. m.» bajo la hora.
+- Al eliminar una alarma, su fila queda 5 segundos con «Deshacer», que la devuelve tal como estaba, también si estaba pospuesta. Antes se borraba sin vuelta atrás.
+
+### Corregido
+
+- «a la 1:30» en lugar de «a las 1:30».
+
 ## 0.2.2 - 2026-12-31
 
 ### Cambiado

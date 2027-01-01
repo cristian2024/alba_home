@@ -56,7 +56,7 @@ abstract final class AlarmAmbient {
           ? count
           : strings.withNext(
               active: count,
-              time: AlarmFormat.localTime(next.ringsAt, wallClock),
+              time: AlarmFormat.localClock(next.ringsAt, wallClock),
             ),
     );
   }
@@ -72,6 +72,7 @@ abstract final class AlarmAmbient {
       return const <AmbientStatus>[];
     }
     final String time = AlarmFormat.localTime(next.ringsAt, wallClock);
+    final String clock = AlarmFormat.localClock(next.ringsAt, wallClock);
     if (!canRing) {
       return <AmbientStatus>[
         AmbientStatus(
@@ -80,7 +81,7 @@ abstract final class AlarmAmbient {
           icon: AppIcons.alarmOff.iconData,
           label: time,
           detail: _strings.permission.capsule,
-          semanticLabel: _strings.permission.clockTitle(time: time),
+          semanticLabel: _strings.permission.clockTitle(time: clock),
           priority: AlarmPriorities.blocked,
           urgency: AmbientUrgency.urgent,
           route: AlarmRoutes.base,
@@ -99,8 +100,8 @@ abstract final class AlarmAmbient {
             ? _strings.snoozed.status
             : _strings.status.block,
         semanticLabel: next.isSnoozed
-            ? _strings.snoozed.title(time: time)
-            : _strings.status.blockSemantic(time: time),
+            ? _strings.snoozed.title(time: clock)
+            : _strings.status.blockSemantic(time: clock),
         priority: AlarmPriorities.next,
         route: next.isSnoozed ? AlarmRoutes.snoozed : AlarmRoutes.base,
       ),
@@ -154,7 +155,7 @@ abstract final class AlarmAmbient {
           urgency: AmbientUrgency.urgent,
           icon: AppIcons.alarmOff.iconData,
           title: _strings.permission.clockTitle(
-            time: AlarmFormat.localTime(next.ringsAt, wallClock),
+            time: AlarmFormat.localClock(next.ringsAt, wallClock),
           ),
           message: _strings.permission.bannerBody,
           actions: <AmbientAlertAction>[

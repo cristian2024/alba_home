@@ -17,18 +17,20 @@ class NextAlarmService implements NextAlarmQuery {
     required AlarmScheduler scheduler,
     required Clock clock,
     required WallClock wallClock,
-  })  : _repository = repository,
-        _scheduler = scheduler,
-        _clock = clock,
-        _wallClock = wallClock;
+  }) : _repository = repository,
+       _scheduler = scheduler,
+       _clock = clock,
+       _wallClock = wallClock;
 
   final AlarmRepository _repository;
   final AlarmScheduler _scheduler;
   final Clock _clock;
   final WallClock _wallClock;
-  final StreamController<NextAlarm?> _next = StreamController<NextAlarm?>.broadcast();
+  final StreamController<NextAlarm?> _next =
+      StreamController<NextAlarm?>.broadcast();
   final StreamController<bool> _canRing = StreamController<bool>.broadcast();
-  final List<StreamSubscription<Object?>> _subscriptions = <StreamSubscription<Object?>>[];
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
 
   List<Alarm> _alarms = const <Alarm>[];
   AlarmSession? _session;
@@ -40,14 +42,18 @@ class NextAlarmService implements NextAlarmQuery {
     _alarms = await _repository.getAlarms();
     _session = await _repository.getSession();
     _subscriptions
-      ..add(_repository.watchAlarms().listen((List<Alarm> alarms) {
-        _alarms = alarms;
-        _recompute();
-      }))
-      ..add(_repository.watchSession().listen((AlarmSession? session) {
-        _session = session;
-        _recompute();
-      }));
+      ..add(
+        _repository.watchAlarms().listen((List<Alarm> alarms) {
+          _alarms = alarms;
+          _recompute();
+        }),
+      )
+      ..add(
+        _repository.watchSession().listen((AlarmSession? session) {
+          _session = session;
+          _recompute();
+        }),
+      );
     await refresh();
   }
 
@@ -73,9 +79,16 @@ class NextAlarmService implements NextAlarmQuery {
   NextAlarm? _compute() {
     final AlarmSession? session = _session;
     if (session != null && session.isSnoozed) {
-      final Alarm? snoozed = _alarms.where((Alarm alarm) => alarm.id == session.alarmId).firstOrNull;
+      final Alarm? snoozed = _alarms
+          .where((Alarm alarm) => alarm.id == session.alarmId)
+          .firstOrNull;
       if (snoozed != null) {
-        return NextAlarm(alarmId: snoozed.id, ringsAt: session.snoozedUntil!, label: snoozed.label, isSnoozed: true);
+        return NextAlarm(
+          alarmId: snoozed.id,
+          ringsAt: session.snoozedUntil!,
+          label: snoozed.label,
+          isSnoozed: true,
+        );
       }
     }
     final (Alarm, DateTime)? soonest = NextRing.soonest(
@@ -83,7 +96,13 @@ class NextAlarmService implements NextAlarmQuery {
       _clock.nowUtc(),
       _wallClock,
     );
-    return soonest == null ? null : NextAlarm(alarmId: soonest.$1.id, ringsAt: soonest.$2, label: soonest.$1.label);
+    return soonest == null
+        ? null
+        : NextAlarm(
+            alarmId: soonest.$1.id,
+            ringsAt: soonest.$2,
+            label: soonest.$1.label,
+          );
   }
 
   /// La próxima alarma ahora mismo.
@@ -93,10 +112,12 @@ class NextAlarmService implements NextAlarmQuery {
   bool get canRing => _currentCanRing;
 
   @override
-  Stream<NextAlarm?> watchNextAlarm() => _replay(() => _currentNext, _next.stream);
+  Stream<NextAlarm?> watchNextAlarm() =>
+      _replay(() => _currentNext, _next.stream);
 
   @override
-  Stream<bool> watchCanRing() => _replay(() => _currentCanRing, _canRing.stream);
+  Stream<bool> watchCanRing() =>
+      _replay(() => _currentCanRing, _canRing.stream);
 
   Future<void> dispose() async {
     // Sin esperar a las cancelaciones: con el reloj simulado de testWidgets

@@ -20,17 +20,28 @@ abstract final class AlarmSounds {
   static const String _base = 'packages/plugin_alarm/assets/sounds';
 
   /// «Amanecer suave»: el de por defecto.
-  static const AlarmSound sunrise = AlarmSound(id: 'sunrise', asset: '$_base/sunrise.wav');
+  static const AlarmSound sunrise = AlarmSound(
+    id: 'sunrise',
+    asset: '$_base/sunrise.wav',
+  );
 
   /// «Campana».
-  static const AlarmSound bell = AlarmSound(id: 'bell', asset: '$_base/bell.wav');
+  static const AlarmSound bell = AlarmSound(
+    id: 'bell',
+    asset: '$_base/bell.wav',
+  );
 
   /// «Pulso»: más insistente.
-  static const AlarmSound pulse = AlarmSound(id: 'pulse', asset: '$_base/pulse.wav');
+  static const AlarmSound pulse = AlarmSound(
+    id: 'pulse',
+    asset: '$_base/pulse.wav',
+  );
 
   static const List<AlarmSound> all = <AlarmSound>[sunrise, bell, pulse];
 
   /// El sonido [id]; el de por defecto si ya no existe.
-  static AlarmSound byId(String id) =>
-      all.firstWhere((AlarmSound sound) => sound.id == id, orElse: () => sunrise);
+  static AlarmSound byId(String id) => all.firstWhere(
+    (AlarmSound sound) => sound.id == id,
+    orElse: () => sunrise,
+  );
 }
