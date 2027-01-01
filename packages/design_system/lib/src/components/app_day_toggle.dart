@@ -33,7 +33,9 @@ class AppDayToggle extends StatelessWidget {
     return AppPressable(
       onTap: changed == null ? null : () => changed(!selected),
       color: selected ? theme.actionPrimaryDefault : theme.bgSurfaceRaised,
-      pressedColor: selected ? theme.actionPrimaryPressed : theme.bgSurfacePressed,
+      pressedColor: selected
+          ? theme.actionPrimaryPressed
+          : theme.bgSurfacePressed,
       borderColor: selected ? null : theme.borderDefault,
       borderRadius: BorderRadius.circular(AppRadii.full),
       semanticLabel: semanticLabel ?? label,
@@ -44,7 +46,9 @@ class AppDayToggle extends StatelessWidget {
           child: Text(
             label,
             maxLines: 1,
-            style: AppTypography.labelLarge.copyWith(color: selected ? theme.textOnBrand : theme.textSecondary),
+            style: AppTypography.labelLarge.copyWith(
+              color: selected ? theme.textOnBrand : theme.textSecondary,
+            ),
           ),
         ),
       ),

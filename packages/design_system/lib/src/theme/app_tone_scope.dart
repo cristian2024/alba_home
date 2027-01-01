@@ -12,7 +12,8 @@ class AppToneScope extends InheritedWidget {
 
   /// El tono más cercano; [AppTone.surface] si no hay ninguno.
   static AppTone of(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<AppToneScope>()?.tone ?? AppTone.surface;
+      context.dependOnInheritedWidgetOfExactType<AppToneScope>()?.tone ??
+      AppTone.surface;
 
   @override
   bool updateShouldNotify(AppToneScope oldWidget) => oldWidget.tone != tone;

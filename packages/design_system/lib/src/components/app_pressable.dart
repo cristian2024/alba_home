@@ -71,16 +71,21 @@ class _AppPressableState extends State<AppPressable> {
   @override
   Widget build(BuildContext context) {
     final bool enabled = _onTap != null;
-    final Color? background = _pressed && enabled ? (widget.pressedColor ?? widget.color) : widget.color;
+    final Color? background = _pressed && enabled
+        ? (widget.pressedColor ?? widget.color)
+        : widget.color;
     final Color? border = widget.borderColor;
-    final Color focus = widget.focusColor ?? AppThemeColors.of(context).borderFocus;
+    final Color focus =
+        widget.focusColor ?? AppThemeColors.of(context).borderFocus;
     final Color? splash = widget.splashColor;
     final bool withSplash = splash != null && enabled;
     final Widget surface = DecoratedBox(
       decoration: BoxDecoration(
         color: background,
         borderRadius: widget.borderRadius,
-        border: border == null ? null : Border.all(color: border, width: AppSizes.strokeThin),
+        border: border == null
+            ? null
+            : Border.all(color: border, width: AppSizes.strokeThin),
       ),
       child: withSplash
           ? Material(
@@ -94,7 +99,9 @@ class _AppPressableState extends State<AppPressable> {
                 highlightColor: Colors.transparent,
                 hoverColor: Colors.transparent,
                 splashFactory: AppQuickRipple.splashFactory,
-                customBorder: RoundedRectangleBorder(borderRadius: widget.borderRadius),
+                customBorder: RoundedRectangleBorder(
+                  borderRadius: widget.borderRadius,
+                ),
                 child: widget.child,
               ),
             )
@@ -109,16 +116,23 @@ class _AppPressableState extends State<AppPressable> {
       excludeSemantics: widget.semanticLabel != null,
       child: FocusableActionDetector(
         enabled: enabled,
-        onShowFocusHighlight: (bool focused) => setState(() => _focused = focused),
+        onShowFocusHighlight: (bool focused) =>
+            setState(() => _focused = focused),
         actions: <Type, Action<Intent>>{
-          ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (ActivateIntent intent) => _onTap?.call()),
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (ActivateIntent intent) => _onTap?.call(),
+          ),
         },
         child: GestureDetector(
           behavior: HitTestBehavior.opaque,
           // Con onda, los toques los recibe el InkWell.
           onTap: withSplash ? null : _onTap,
-          onTapDown: enabled && !withSplash ? (TapDownDetails details) => _setPressed(true) : null,
-          onTapUp: enabled && !withSplash ? (TapUpDetails details) => _setPressed(false) : null,
+          onTapDown: enabled && !withSplash
+              ? (TapDownDetails details) => _setPressed(true)
+              : null,
+          onTapUp: enabled && !withSplash
+              ? (TapUpDetails details) => _setPressed(false)
+              : null,
           onTapCancel: enabled && !withSplash ? () => _setPressed(false) : null,
           child: Opacity(
             opacity: enabled ? 1 : AppOpacity.disabled,

@@ -56,7 +56,9 @@ class AppStepper extends StatelessWidget {
                 value,
                 maxLines: 1,
                 textAlign: TextAlign.center,
-                style: AppTypography.labelLarge.copyWith(color: theme.textPrimary),
+                style: AppTypography.labelLarge.copyWith(
+                  color: theme.textPrimary,
+                ),
               ),
             ),
           ),

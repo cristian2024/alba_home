@@ -18,24 +18,29 @@ class AppTimeField extends StatelessWidget {
     required this.label,
     required this.time,
     required this.onTap,
+    this.period,
   });
 
   final String label;
 
   /// Hora ya formateada («15:00»).
   final String time;
+
+  /// «a. m.» o «p. m.», más pequeño, si la hora es de 12 horas.
+  final String? period;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final AppThemeColors theme = AppThemeColors.of(context);
+    final String? periodText = period;
     return AppPressable(
       onTap: onTap,
       color: theme.bgSurfaceRaised,
       pressedColor: theme.bgSurfacePressed,
       borderColor: theme.borderDefault,
       borderRadius: BorderRadius.circular(AppRadii.large),
-      semanticLabel: '$label, $time',
+      semanticLabel: <String>['$label, $time', ?periodText].join(' '),
       child: SizedBox(
         height: AppSizes.controlLarge,
         child: Padding(
@@ -55,10 +60,28 @@ class AppTimeField extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(
-                time,
-                maxLines: 1,
-                style: AppTypography.display.copyWith(color: theme.textPrimary),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                spacing: AppSpacing.s150,
+                children: <Widget>[
+                  Text(
+                    time,
+                    maxLines: 1,
+                    style: AppTypography.display.copyWith(
+                      color: theme.textPrimary,
+                    ),
+                  ),
+                  if (periodText != null)
+                    Text(
+                      periodText,
+                      maxLines: 1,
+                      style: AppTypography.label.copyWith(
+                        color: theme.textSecondary,
+                      ),
+                    ),
+                ],
               ),
               const SizedBox(width: AppSpacing.s300),
               AppIcon(AppIcons.chevronRight, color: theme.textTertiary),

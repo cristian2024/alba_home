@@ -49,20 +49,22 @@ class AppClockTime extends StatelessWidget {
   final String? semanticLabel;
 
   static TextStyle styleFor(AppClockSize size) => switch (size) {
-        AppClockSize.hero => AppTypography.clockHero,
-        AppClockSize.large => AppTypography.clockLarge,
-        AppClockSize.medium => AppTypography.clockMedium,
-        AppClockSize.small => AppTypography.clockSmall,
-      };
+    AppClockSize.hero => AppTypography.clockHero,
+    AppClockSize.large => AppTypography.clockLarge,
+    AppClockSize.medium => AppTypography.clockMedium,
+    AppClockSize.small => AppTypography.clockSmall,
+  };
 
   @override
   Widget build(BuildContext context) {
     final AppThemeColors theme = AppThemeColors.of(context);
-    final Color resolved = color ??
+    final Color resolved =
+        color ??
         switch (tone) {
           AppTone.surface => dimmed ? theme.textTertiary : theme.textPrimary,
           AppTone.photo => theme.textOnPhoto,
-          AppTone.night => dimmed ? AppNightColors.textSecondary : AppNightColors.textPrimary,
+          AppTone.night =>
+            dimmed ? AppNightColors.textSecondary : AppNightColors.textPrimary,
         };
     return Semantics(
       label: semanticLabel,

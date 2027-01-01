@@ -24,7 +24,10 @@ class _GalleryAppState extends State<GalleryApp> {
       title: 'design_system',
       debugShowCheckedModeBanner: false,
       theme: _dark ? AppTheme.dark : AppTheme.light,
-      home: GalleryPage(dark: _dark, onDarkChanged: (bool dark) => setState(() => _dark = dark)),
+      home: GalleryPage(
+        dark: _dark,
+        onDarkChanged: (bool dark) => setState(() => _dark = dark),
+      ),
     );
   }
 }

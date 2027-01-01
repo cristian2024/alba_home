@@ -6,8 +6,8 @@ import '../tokens/app_spacing.dart';
 import '../tokens/app_theme_colors.dart';
 import '../tokens/app_typography.dart';
 import 'app_button.dart';
-import 'app_icon.dart';
 import 'app_full_screen_alert.dart';
+import 'app_icon.dart';
 
 /// Estado vacío (`Empty/State`), de 600 de ancho: icono de 48 en círculo de
 /// 96, título, explicación y una acción opcional, de 48 ([actionSize]) o de
@@ -42,9 +42,16 @@ class AppEmptyState extends StatelessWidget {
           Container(
             width: 96,
             height: 96,
-            decoration: BoxDecoration(color: theme.bgSurfaceSunken, shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: theme.bgSurfaceSunken,
+              shape: BoxShape.circle,
+            ),
             alignment: Alignment.center,
-            child: AppIcon(icon, size: AppSizes.iconXLarge, color: theme.textTertiary),
+            child: AppIcon(
+              icon,
+              size: AppSizes.iconXLarge,
+              color: theme.textTertiary,
+            ),
           ),
           const SizedBox(height: AppSpacing.s500),
           Text(

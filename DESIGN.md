@@ -377,11 +377,18 @@ Francos y táctiles: píldoras grandes, planas, que se reconocen por color y bor
 ### Agenda (pantallas 10.x)
 - **Recordatorio:** algo que hay que hacer, a una hora. «Hecho» o «Posponer» (10 min, 1 h o mañana a la misma hora, sin límite y sin mover la serie). Si nadie responde, suena una vez más a los 10 minutos y queda pendiente en silencio hasta marcarlo.
 - **Evento:** algo que ocurre, con principio y fin o de día entero. Avisa al empezar, 10 min, 30 min, 1 h (por defecto) o 1 día antes, o no avisa. «Entendido» o «Recordar al empezar». El de día entero avisa a las 9:00. Puede acabar pasada la medianoche; no hay eventos de varios días.
-- **Repetir:** nunca, cada día, ciertos días, cada mes o cada año, sin fecha de fin. El día 31 pasa al último día en los meses cortos y el 29 de febrero al 28. Cambiar o borrar pregunta «Solo el miércoles 18» (con su fecha) o «Toda la serie». Borrar algo que no se repite no pregunta: la fila queda unos segundos con «Deshacer».
+- **Repetir:** nunca, cada día, ciertos días, cada mes o cada año, sin fecha de fin. El día 31 pasa al último día en los meses cortos y el 29 de febrero al 28. Cambiar o borrar pregunta «Solo el miércoles 18» (con su fecha) o «Toda la serie». Borrar algo que no se repite no pregunta: la fila queda unos segundos con «Deshacer». Eliminar una alarma hace lo mismo.
 - **Aviso:** pantalla completa con sonido suave, 1 minuto como máximo. Si coincide con la alarma, un temporizador terminado o la batería crítica, espera sin sonar y sale al cerrarlo.
 - **De noche:** negro y ámbar, sin sonido, y sigue pendiente por la mañana. Al crear algo dentro del horario de noche aparece «Sonar también de noche», apagado.
 - **En el reloj:** lo próximo de hoy, después de los temporizadores, el sonido y la próxima alarma; los de día entero, solo si no queda nada con hora. Un pendiente pasa delante de todos, con la campana en ocre; si hay varios, «2 · Pendientes». De noche solo sale lo de esa noche.
 - **Lista:** una sola para recordatorios y eventos, por días y con lo pendiente arriba. Lo hecho desaparece tras unos segundos con «Deshacer»; no hay historial.
+
+### Formato de hora (pantallas 11.x)
+- **Ajuste:** «24 horas» (por defecto) o «12 horas», en dos fichas (`Time/Format`) que enseñan la misma hora escrita de cada manera. Cambia al momento en toda la app. Cambiar de idioma no lo cambia, y las horas guardadas tampoco cambian.
+- **Cómo se escribe:** en 12 horas no hay cero delante (6:30); la medianoche es 12:00 a. m. y el mediodía, 12:00 p. m. En inglés, AM y PM. En singular, «a la 1:30 p. m.». Los temporizadores y las duraciones no cambian.
+- **Dónde va «a. m. / p. m.»:** siempre más pequeño que las cifras. Con la hora grande, al final de la fecha (o del motivo, si suena una alarma); en los bloques del reloj, junto al icono, para que sigan midiendo 140; en la lista de alarmas, al lado; en la de la agenda, debajo.
+- **Al elegir una hora:** la rueda va de 1 a 12 y debajo está el selector `Time/Period`, de 160 × 48. Cambiarlo no mueve las ruedas; pasar de 11 a 12 en la rueda cambia también «a. m.» o «p. m.».
+- **Accesibilidad:** TalkBack lee la hora completa con su «a. m.» o «p. m.», y el selector como dos opciones con su estado. Si el texto se agranda, el selector crece en alto y nunca se corta.
 
 ## Do's and Don'ts
 

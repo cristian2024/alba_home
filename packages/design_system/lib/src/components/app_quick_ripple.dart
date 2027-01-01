@@ -16,22 +16,25 @@ class AppQuickRipple extends InteractiveInkFeature {
     BorderRadius? borderRadius,
     RectCallback? rectCallback,
     super.onRemoved,
-  })  : _position = position,
-        // Sin rectángulo de recorte, paintInkCircle no aplica la forma del
-        // botón y la onda llena su caja: un cuadrado en un botón redondo.
-        _clipCallback = rectCallback ?? (() => Offset.zero & referenceBox.size),
-        _borderRadius = borderRadius ?? BorderRadius.zero,
-        _textDirection = textDirection,
-        _targetRadius = _farthestCorner(referenceBox.size, position) {
-    _fadeInController = AnimationController(duration: fadeInDuration, vsync: controller.vsync)
-      ..addListener(controller.markNeedsPaint)
-      ..forward();
-    _radiusController = AnimationController(duration: radiusDuration, vsync: controller.vsync)
-      ..addListener(controller.markNeedsPaint)
-      ..forward();
-    _fadeOutController = AnimationController(duration: fadeOutDuration, vsync: controller.vsync)
-      ..addListener(controller.markNeedsPaint)
-      ..addStatusListener(_handleFadeOutStatus);
+  }) : _position = position,
+       // Sin rectángulo de recorte, paintInkCircle no aplica la forma del
+       // botón y la onda llena su caja: un cuadrado en un botón redondo.
+       _clipCallback = rectCallback ?? (() => Offset.zero & referenceBox.size),
+       _borderRadius = borderRadius ?? BorderRadius.zero,
+       _textDirection = textDirection,
+       _targetRadius = _farthestCorner(referenceBox.size, position) {
+    _fadeInController =
+        AnimationController(duration: fadeInDuration, vsync: controller.vsync)
+          ..addListener(controller.markNeedsPaint)
+          ..forward();
+    _radiusController =
+        AnimationController(duration: radiusDuration, vsync: controller.vsync)
+          ..addListener(controller.markNeedsPaint)
+          ..forward();
+    _fadeOutController =
+        AnimationController(duration: fadeOutDuration, vsync: controller.vsync)
+          ..addListener(controller.markNeedsPaint)
+          ..addStatusListener(_handleFadeOutStatus);
     controller.addInkFeature(this);
   }
 
@@ -40,7 +43,8 @@ class AppQuickRipple extends InteractiveInkFeature {
   static const Duration fadeOutDuration = Duration(milliseconds: 120);
 
   /// Para `InkWell.splashFactory`.
-  static const InteractiveInkFeatureFactory splashFactory = _AppQuickRippleFactory();
+  static const InteractiveInkFeatureFactory splashFactory =
+      _AppQuickRippleFactory();
 
   final Offset _position;
   final RectCallback _clipCallback;
@@ -59,7 +63,9 @@ class AppQuickRipple extends InteractiveInkFeature {
       Offset(0, size.height),
       Offset(size.width, size.height),
     ];
-    return corners.map((Offset corner) => (corner - position).distance).reduce(math.max);
+    return corners
+        .map((Offset corner) => (corner - position).distance)
+        .reduce(math.max);
   }
 
   @override
@@ -91,8 +97,10 @@ class AppQuickRipple extends InteractiveInkFeature {
 
   @override
   void paintFeature(Canvas canvas, Matrix4 transform) {
-    final double opacity = _fadeInController.value * (1 - _fadeOutController.value);
-    final double radius = _targetRadius * Curves.easeOut.transform(_radiusController.value);
+    final double opacity =
+        _fadeInController.value * (1 - _fadeOutController.value);
+    final double radius =
+        _targetRadius * Curves.easeOut.transform(_radiusController.value);
     paintInkCircle(
       canvas: canvas,
       transform: transform,
@@ -123,16 +131,15 @@ class _AppQuickRippleFactory extends InteractiveInkFeatureFactory {
     ShapeBorder? customBorder,
     double? radius,
     VoidCallback? onRemoved,
-  }) =>
-      AppQuickRipple(
-        controller: controller,
-        referenceBox: referenceBox,
-        position: position,
-        color: color,
-        textDirection: textDirection,
-        customBorder: customBorder,
-        borderRadius: borderRadius,
-        rectCallback: rectCallback,
-        onRemoved: onRemoved,
-      );
+  }) => AppQuickRipple(
+    controller: controller,
+    referenceBox: referenceBox,
+    position: position,
+    color: color,
+    textDirection: textDirection,
+    customBorder: customBorder,
+    borderRadius: borderRadius,
+    rectCallback: rectCallback,
+    onRemoved: onRemoved,
+  );
 }

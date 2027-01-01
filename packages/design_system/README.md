@@ -19,7 +19,7 @@ Esos archivos no se editan a mano. Un test falla si no coinciden con el JSON, as
 - `AppNightColors`: ámbar sobre negro, iguales en los dos temas.
 - `AppSpacing`, `AppRadii` (`2xLarge` → `x2xLarge`), `AppSizes`, `AppLayout` (lienzo de 891 × 411) y `AppOpacity`.
 - `AppTypography`: los 13 estilos de Penpot (`clockHero` de 205 a `caption` de 14), con Inter del paquete y cifras tabulares en todos. Un `TextStyle` propio debe indicar `package: AppTypography.fontPackage`.
-- `AppIcons`: los 60 iconos de Penpot (Lucide con el trazo convertido en relleno), dibujados con `AppIcon`. Cada uno lleva además su glifo en la fuente `AlbaIcons` (`iconData`) para los contratos que piden un `IconData` (`HomePlugin.icon`, cápsulas y avisos); `AppIcons.byCodepoint` vuelve del glifo al icono. La fuente la genera `python3 tool/generate_icon_font.py` (con fontTools) desde los mismos trazados.
+- `AppIcons`: los 61 iconos de Penpot (Lucide con el trazo convertido en relleno), dibujados con `AppIcon`. Cada uno lleva además su glifo en la fuente `AlbaIcons` (`iconData`) para los contratos que piden un `IconData` (`HomePlugin.icon`, cápsulas y avisos); `AppIcons.byCodepoint` vuelve del glifo al icono. La fuente la genera `python3 tool/generate_icon_font.py` (con fontTools) desde los mismos trazados.
 
 ## Temas
 
@@ -54,8 +54,10 @@ Los estados y avisos reciben además `AppUrgency`: `normal`, `warning` (ocre) o 
 | `AppAgendaRow` | `Agenda/Row/*` | Fila de 72 con hora, icono, nombre y detalle. Variantes normal, pendiente y hecha; con `action`, un botón de 48 separado para TalkBack. |
 | `AppCalendarDay` | `Agenda/Day/*` | Día del calendario, de 48: normal, hoy, elegido y pasado (sin `onTap`). |
 | `AppSegmentedControl` | `Agenda/Kind/*` | Una entre pocas opciones, en tramos de 160 × 48. |
+| `AppTimeWheels` | `Wheel/Picker`, `Time/Period/*` | Ruedas de hora y minutos. Con `periods`, de 1 a 12 y con el selector «a. m. / p. m.» debajo. |
+| `AppTimeFormatCard` | `Time/Format/*` | Ficha de 152 con una hora de muestra y el nombre del formato. |
 | `AppTimeField`, `AppSwitchField` | `Agenda/Field/*` | Campos de 72 con una hora en Display o un interruptor con detalle opcional. |
-| `AppAlarmRow` | `Alarm/Row/*` | Fila de 96 con hora, nombre, días e interruptor. La fila y el interruptor son controles separados para TalkBack. Con `blocked`, detalle en rojo y escudo (03.7). |
+| `AppAlarmRow` | `Alarm/Row/*` | Fila de 96 con hora, nombre, días e interruptor. La fila y el interruptor son controles separados para TalkBack. Con `blocked`, detalle en rojo y escudo (03.7); con `undo`, hundida y con «Deshacer». |
 | `AppSwitch` | `Settings/Switch/*` | Interruptor de 72 × 48. |
 | `AppDayToggle` | `Day/Toggle/*` | Día de la semana, círculo de 64. |
 | `AppSettingsRow`, `AppSettingsField` | `Settings/Row/*` | Fila de 80 con *chevron*, valor, interruptor o control propio (`trailing`); `attention` en ocre; campo de 72. |

@@ -7,7 +7,13 @@ import 'svg_path_parser.dart';
 /// Dibuja un icono de `AppIcons` a [size] con [color] (por defecto, el del
 /// `IconTheme`). Sin [semanticLabel] es decorativo y el lector lo salta.
 class AppIcon extends StatelessWidget {
-  const AppIcon(this.icon, {super.key, this.size = AppSizes.iconMedium, this.color, this.semanticLabel});
+  const AppIcon(
+    this.icon, {
+    super.key,
+    this.size = AppSizes.iconMedium,
+    this.color,
+    this.semanticLabel,
+  });
 
   final AppIconData icon;
   final double size;
@@ -16,16 +22,26 @@ class AppIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color paintColor = color ?? IconTheme.of(context).color ?? const Color(0xFF000000);
+    final Color paintColor =
+        color ?? IconTheme.of(context).color ?? const Color(0xFF000000);
     final Widget painted = SizedBox.square(
       dimension: size,
-      child: CustomPaint(painter: _IconPainter(SvgPathParser.parseCached(icon.pathData), paintColor)),
+      child: CustomPaint(
+        painter: _IconPainter(
+          SvgPathParser.parseCached(icon.pathData),
+          paintColor,
+        ),
+      ),
     );
     final String? label = semanticLabel;
     if (label == null) {
       return ExcludeSemantics(child: painted);
     }
-    return Semantics(label: label, image: true, child: ExcludeSemantics(child: painted));
+    return Semantics(
+      label: label,
+      image: true,
+      child: ExcludeSemantics(child: painted),
+    );
   }
 }
 
@@ -46,5 +62,6 @@ class _IconPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_IconPainter oldDelegate) => oldDelegate.path != path || oldDelegate.color != color;
+  bool shouldRepaint(_IconPainter oldDelegate) =>
+      oldDelegate.path != path || oldDelegate.color != color;
 }

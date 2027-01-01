@@ -18,7 +18,9 @@ class AppPhotoScrim extends StatelessWidget {
   Widget build(BuildContext context) {
     final AppThemeColors theme = AppThemeColors.of(context);
     final double? alpha = opacity;
-    final Color scrimEnd = alpha == null ? theme.photoScrimEnd : theme.photoScrimEnd.withValues(alpha: alpha);
+    final Color scrimEnd = alpha == null
+        ? theme.photoScrimEnd
+        : theme.photoScrimEnd.withValues(alpha: alpha);
     return Align(
       alignment: Alignment.bottomCenter,
       child: IgnorePointer(

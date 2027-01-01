@@ -42,7 +42,8 @@ class AppWheelPicker extends StatefulWidget {
 }
 
 class _AppWheelPickerState extends State<AppWheelPicker> {
-  late final FixedExtentScrollController _controller = FixedExtentScrollController(initialItem: widget.selectedIndex);
+  late final FixedExtentScrollController _controller =
+      FixedExtentScrollController(initialItem: widget.selectedIndex);
 
   List<String> get _values => widget.values;
 
@@ -56,7 +57,9 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
   void didUpdateWidget(AppWheelPicker oldWidget) {
     super.didUpdateWidget(oldWidget);
     WidgetsBinding.instance.addPostFrameCallback((Duration timestamp) {
-      if (!mounted || !_controller.hasClients || _selected == _controller.selectedItem % _values.length) {
+      if (!mounted ||
+          !_controller.hasClients ||
+          _selected == _controller.selectedItem % _values.length) {
         return;
       }
       _syncing = true;
@@ -79,7 +82,9 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
 
   void _step(int delta) {
     final int count = _values.length;
-    final int next = widget.loop ? (_selected + delta) % count : (_selected + delta).clamp(0, count - 1);
+    final int next = widget.loop
+        ? (_selected + delta) % count
+        : (_selected + delta).clamp(0, count - 1);
     if (next != _selected) {
       widget.onChanged(next);
     }
@@ -90,8 +95,12 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
     final AppThemeColors theme = AppThemeColors.of(context);
     final bool night = widget.tone == AppTone.night;
     final Color band = night ? AppNightColors.action : theme.bgSurfaceSunken;
-    final Color selectedColor = night ? AppNightColors.textPrimary : theme.textPrimary;
-    final Color otherColor = night ? AppNightColors.textSecondary : theme.textTertiary;
+    final Color selectedColor = night
+        ? AppNightColors.textPrimary
+        : theme.textPrimary;
+    final Color otherColor = night
+        ? AppNightColors.textSecondary
+        : theme.textTertiary;
     final int count = _values.length;
     final bool canDecrease = widget.loop || _selected > 0;
     final bool canIncrease = widget.loop || _selected < count - 1;
@@ -99,7 +108,9 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
       label: widget.semanticLabel,
       value: _values[_selected],
       increasedValue: canIncrease ? _values[(_selected + 1) % count] : null,
-      decreasedValue: canDecrease ? _values[(_selected - 1 + count) % count] : null,
+      decreasedValue: canDecrease
+          ? _values[(_selected - 1 + count) % count]
+          : null,
       onIncrease: canIncrease ? () => _step(1) : null,
       onDecrease: canDecrease ? () => _step(-1) : null,
       child: ExcludeSemantics(
@@ -111,7 +122,10 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
             children: <Widget>[
               Container(
                 height: 96,
-                decoration: BoxDecoration(color: band, borderRadius: BorderRadius.circular(AppRadii.large)),
+                decoration: BoxDecoration(
+                  color: band,
+                  borderRadius: BorderRadius.circular(AppRadii.large),
+                ),
               ),
               ListWheelScrollView.useDelegate(
                 controller: _controller,
@@ -140,10 +154,13 @@ class _AppWheelPickerState extends State<AppWheelPicker> {
   /// Un valor de la rueda. Tamaño y color pasan poco a poco de los de los
   /// vecinos a los del elegido según lo cerca que esté del centro, para que
   /// girar no dé saltos.
-  Widget _item(int index, int count, Color selectedColor, Color otherColor) => AnimatedBuilder(
+  Widget _item(int index, int count, Color selectedColor, Color otherColor) =>
+      AnimatedBuilder(
         animation: _controller,
         builder: (BuildContext context, Widget? child) {
-          final double center = _controller.hasClients && _controller.position.hasContentDimensions
+          final double center =
+              _controller.hasClients &&
+                  _controller.position.hasContentDimensions
               ? _controller.offset / AppWheelPicker.itemExtent
               : _selected.toDouble();
           final double closeness = (1 - (index - center).abs()).clamp(0.0, 1.0);

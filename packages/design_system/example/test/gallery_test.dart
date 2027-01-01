@@ -19,13 +19,17 @@ void main() {
   for (final bool dark in <bool>[false, true]) {
     final String theme = dark ? 'oscuro' : 'claro';
 
-    testWidgets('la galería se monta sin errores en tema $theme', (WidgetTester tester) async {
+    testWidgets('la galería se monta sin errores en tema $theme', (
+      WidgetTester tester,
+    ) async {
       tester.view
         ..physicalSize = const Size(_sheetWidth, 8000)
         ..devicePixelRatio = 1;
       addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(RepaintBoundary(child: GalleryApp(initialDark: dark)));
+      await tester.pumpWidget(
+        RepaintBoundary(child: GalleryApp(initialDark: dark)),
+      );
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
@@ -39,24 +43,38 @@ void main() {
   }
 
   for (final (String name, Size size) in <(String, Size)>[
-    ('el aparato en horizontal', const Size(AppLayout.screenWidth, AppLayout.screenHeight)),
-    ('un teléfono en vertical', const Size(AppLayout.screenHeight, AppLayout.screenWidth)),
+    (
+      'el aparato en horizontal',
+      const Size(AppLayout.screenWidth, AppLayout.screenHeight),
+    ),
+    (
+      'un teléfono en vertical',
+      const Size(AppLayout.screenHeight, AppLayout.screenWidth),
+    ),
   ]) {
-    testWidgets('la galería no desborda en $name: las secciones anchas se desplazan en horizontal', (WidgetTester tester) async {
-      tester.view
-        ..physicalSize = size
-        ..devicePixelRatio = 1;
-      addTearDown(tester.view.reset);
+    testWidgets(
+      'la galería no desborda en $name: las secciones anchas se desplazan en horizontal',
+      (WidgetTester tester) async {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
 
-      await tester.pumpWidget(const GalleryApp());
-      await tester.pumpAndSettle();
+        await tester.pumpWidget(const GalleryApp());
+        await tester.pumpAndSettle();
 
-      expect(tester.takeException(), isNull);
-      final Iterable<SingleChildScrollView> horizontal = tester
-          .widgetList<SingleChildScrollView>(find.byType(SingleChildScrollView))
-          .where((SingleChildScrollView view) => view.scrollDirection == Axis.horizontal);
-      expect(horizontal, isNotEmpty);
-    });
+        expect(tester.takeException(), isNull);
+        final Iterable<SingleChildScrollView> horizontal = tester
+            .widgetList<SingleChildScrollView>(
+              find.byType(SingleChildScrollView),
+            )
+            .where(
+              (SingleChildScrollView view) =>
+                  view.scrollDirection == Axis.horizontal,
+            );
+        expect(horizontal, isNotEmpty);
+      },
+    );
   }
 
   testWidgets('el interruptor cambia de tema', (WidgetTester tester) async {
@@ -69,17 +87,21 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Tema oscuro'));
     await tester.pumpAndSettle();
 
-    final BuildContext context = tester.element(find.byType(AppTimerCard).first);
+    final BuildContext context = tester.element(
+      find.byType(AppTimerCard).first,
+    );
     expect(AppThemeColors.of(context), AppThemeColors.dark);
   });
 }
 
 Future<void> _capture(WidgetTester tester, String path) async {
-  final RenderRepaintBoundary boundary =
-      tester.renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first);
+  final RenderRepaintBoundary boundary = tester
+      .renderObject<RenderRepaintBoundary>(find.byType(RepaintBoundary).first);
   await tester.runAsync(() async {
     final ui.Image image = await boundary.toImage();
-    final ByteData? bytes = await image.toByteData(format: ui.ImageByteFormat.png);
+    final ByteData? bytes = await image.toByteData(
+      format: ui.ImageByteFormat.png,
+    );
     File(path)
       ..createSync(recursive: true)
       ..writeAsBytesSync(bytes!.buffer.asUint8List());

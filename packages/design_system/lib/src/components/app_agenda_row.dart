@@ -40,10 +40,14 @@ class AppAgendaRow extends StatelessWidget {
     this.isAllDay = false,
     this.action,
     this.semanticLabel,
+    this.period,
   });
 
   /// Hora ya formateada («09:00») o, con [isAllDay], «Todo el día».
   final String time;
+
+  /// «a. m.» o «p. m.», debajo de la hora, si es de 12 horas.
+  final String? period;
   final bool isAllDay;
   final AppIconData icon;
   final String name;
@@ -99,7 +103,14 @@ class AppAgendaRow extends StatelessWidget {
     final BorderRadius radius = BorderRadius.circular(AppRadii.large);
     final VoidCallback? tap = onTap;
     final AppAlertAction? button = action;
-    final String label = semanticLabel ?? '$time, $name, $detail';
+    final String? periodText = period;
+    final String label =
+        semanticLabel ??
+        <String>[
+          <String>[time, ?periodText].join(' '),
+          name,
+          detail,
+        ].join(', ');
     final Widget content = SizedBox(
       height: height,
       child: Padding(
@@ -108,12 +119,25 @@ class AppAgendaRow extends StatelessWidget {
           children: <Widget>[
             SizedBox(
               width: _timeWidth,
-              child: Text(
-                time,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: (isAllDay ? AppTypography.label : AppTypography.title)
-                    .copyWith(color: timeColor),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: <Widget>[
+                  Text(
+                    time,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        (isAllDay ? AppTypography.label : AppTypography.title)
+                            .copyWith(color: timeColor),
+                  ),
+                  if (periodText != null)
+                    Text(
+                      periodText,
+                      maxLines: 1,
+                      style: AppTypography.label.copyWith(color: detailColor),
+                    ),
+                ],
               ),
             ),
             const SizedBox(width: AppSpacing.s300),

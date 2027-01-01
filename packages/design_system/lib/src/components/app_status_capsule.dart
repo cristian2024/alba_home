@@ -40,13 +40,20 @@ class AppStatusCapsule extends StatelessWidget {
     final Widget content = SizedBox(
       height: height,
       child: Padding(
-        padding: const EdgeInsets.only(left: AppSpacing.s500, right: AppSpacing.s500),
+        padding: const EdgeInsets.only(
+          left: AppSpacing.s500,
+          right: AppSpacing.s500,
+        ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 10,
           children: <Widget>[
             AppIcon(icon, size: 28, color: colors.icon),
-            Text(label, maxLines: 1, style: AppTypography.title.copyWith(color: colors.text)),
+            Text(
+              label,
+              maxLines: 1,
+              style: AppTypography.title.copyWith(color: colors.text),
+            ),
           ],
         ),
       ),
@@ -61,7 +68,9 @@ class AppStatusCapsule extends StatelessWidget {
           decoration: BoxDecoration(
             color: colors.capsuleBackground,
             borderRadius: radius,
-            border: border == null ? null : Border.all(color: border, width: AppSizes.strokeThin),
+            border: border == null
+                ? null
+                : Border.all(color: border, width: AppSizes.strokeThin),
           ),
           child: content,
         ),
