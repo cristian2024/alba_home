@@ -50,6 +50,10 @@
       "lower": "Lower the {name} warning",
       "raise": "Raise the {name} warning",
       "summary": "Low at {low}, high at {high}"
+    },
+    "clockTime": {
+      "oneOClock": "{time}",
+      "anyOther": "{time}"
     }
   }
 }

@@ -9,11 +9,13 @@ import 'package:core_utils/core_utils.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
-import 'package:settings_contract/settings_contract.dart';
-import 'package:settings_contract/testing.dart';
 import 'package:plugin_battery_guard/src/domain/battery_guard_service.dart';
 import 'package:plugin_battery_guard/src/domain/battery_threshold_steps.dart';
 import 'package:plugin_battery_guard/src/presentation/common/battery_ambient.dart';
+import 'package:plugin_battery_guard/src/presentation/common/battery_format.dart';
+import 'package:settings_contract/settings_contract.dart';
+import 'package:settings_contract/testing.dart';
+import 'package:time_format/testing.dart';
 
 import 'helpers/harness.dart';
 
@@ -322,7 +324,7 @@ void main() {
         expect(harness.plugin.nameKey, 'battery.name');
         expect(harness.plugin.descriptionKey, 'battery.description');
         expect(harness.plugin.icon, AppIcons.battery.iconData);
-        expect(harness.plugin.version, '0.1.4');
+        expect(harness.plugin.version, '0.1.5');
         expect(await harness.plugin.isAvailable(), isTrue);
         final (List<AmbientStatus> statuses, List<AmbientAlert> alerts) =
             await ambient();
@@ -588,5 +590,12 @@ void main() {
       await alerts.cancel();
       harness.localization.setLanguage('es');
     });
+  });
+
+  test('con 12 horas, las frases dicen «la 1:30 p. m.»', () {
+    final DateTime lunch = bogota.localToUtc(2026, 11, 18, 13, 30);
+    expect(BatteryFormat.clock(lunch, bogota), 'las 13:30');
+    useHours12();
+    expect(BatteryFormat.clock(lunch, bogota), 'la 1:30\u00A0p. m.');
   });
 }

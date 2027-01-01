@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:settings_contract/settings_contract.dart';
+import 'package:time_format/time_format.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import 'battery_guard_dependencies.dart';
@@ -57,6 +58,7 @@ class BatteryGuardPlugin extends HomePlugin
   final Duration? _refreshEvery;
   final StreamController<void> _languageChanges =
       StreamController<void>.broadcast();
+  StreamSubscription<TimeFormatter>? _timeFormatSubscription;
   Timer? _refreshTimer;
 
   BatteryGuardDependencies get _dependencies =>
@@ -75,7 +77,7 @@ class BatteryGuardPlugin extends HomePlugin
   IconData get icon => AppIcons.battery.iconData;
 
   @override
-  String get version => '0.1.4';
+  String get version => '0.1.5';
 
   @override
   Future<bool> isAvailable() async => true;
@@ -130,6 +132,9 @@ class BatteryGuardPlugin extends HomePlugin
           instanceName: BatteryGuardRoutes.settings,
         );
         _localization.languageCode.addListener(_onLanguageChanged);
+        _timeFormatSubscription = TimeFormatCoordinator.instance.changes.listen(
+          (TimeFormatter formatter) => _onLanguageChanged(),
+        );
         final Duration? every = _refreshEvery;
         if (every != null) {
           _refreshTimer = Timer.periodic(
@@ -247,6 +252,8 @@ class BatteryGuardPlugin extends HomePlugin
     _refreshTimer?.cancel();
     _refreshTimer = null;
     _localization.languageCode.removeListener(_onLanguageChanged);
+    unawaited(_timeFormatSubscription?.cancel());
+    _timeFormatSubscription = null;
     if (_locator.hasScope(pluginId)) {
       await _locator.dropScope(pluginId);
     }

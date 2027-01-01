@@ -17,11 +17,16 @@ class BatteryGuardCubit extends Cubit<BatteryGuardSnapshot> {
   late final StreamSubscription<BatteryGuardSnapshot> _subscription;
 
   /// «Entendido» en la batería crítica.
-  void acknowledgeCritical() => _service.acknowledge(BatteryWarningKind.critical);
+  void acknowledgeCritical() =>
+      _service.acknowledge(BatteryWarningKind.critical);
 
   /// Sube o baja un umbral un paso; en el límite no hace nada.
   Future<void> step(BatteryThresholdKind kind, {required bool up}) async {
-    final BatteryThresholds? next = BatteryThresholdSteps.step(state.thresholds, kind, up: up);
+    final BatteryThresholds? next = BatteryThresholdSteps.step(
+      state.thresholds,
+      kind,
+      up: up,
+    );
     if (next != null) {
       await _service.saveThresholds(next);
     }

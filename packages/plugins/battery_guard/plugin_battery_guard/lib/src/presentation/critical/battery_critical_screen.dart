@@ -35,7 +35,9 @@ class _BatteryCriticalScreenState extends State<BatteryCriticalScreen> {
   bool _closing = false;
 
   static BatteryWarning? _pending(BatteryGuardSnapshot snapshot) {
-    final BatteryWarning? critical = snapshot.warning(BatteryWarningKind.critical);
+    final BatteryWarning? critical = snapshot.warning(
+      BatteryWarningKind.critical,
+    );
     return critical == null || critical.acknowledged ? null : critical;
   }
 
@@ -55,7 +57,8 @@ class _BatteryCriticalScreenState extends State<BatteryCriticalScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final BatteryTranslations$battery$critical$es criticalStrings = batteryStrings.battery.critical;
+    final BatteryTranslations$battery$critical$es criticalStrings =
+        batteryStrings.battery.critical;
     final bool night = AppToneScope.of(context) == AppTone.night;
     return BlocBuilder<BatteryGuardCubit, BatteryGuardSnapshot>(
       builder: (BuildContext context, BatteryGuardSnapshot snapshot) {
@@ -68,13 +71,23 @@ class _BatteryCriticalScreenState extends State<BatteryCriticalScreen> {
         return Scaffold(
           body: AppFullScreenAlert(
             icon: AppIcons.batteryAlert,
-            title: criticalStrings.title(level: BatteryFormat.percent(critical.level)),
+            title: criticalStrings.title(
+              level: BatteryFormat.percent(critical.level),
+            ),
             subtitle: BatteryFormat.criticalMessage(
               level: critical.level,
-              alarmTime: alarmAt == null ? null : BatteryFormat.time(alarmAt, widget.wallClock),
+              alarmTime: alarmAt == null
+                  ? null
+                  : BatteryFormat.clock(alarmAt, widget.wallClock),
             ),
-            variant: night ? AppFullScreenVariant.night : AppFullScreenVariant.danger,
-            secondary: AppAlertAction(label: criticalStrings.settings, icon: AppIcons.settings, onPressed: widget.onOpenSettings),
+            variant: night
+                ? AppFullScreenVariant.night
+                : AppFullScreenVariant.danger,
+            secondary: AppAlertAction(
+              label: criticalStrings.settings,
+              icon: AppIcons.settings,
+              onPressed: widget.onOpenSettings,
+            ),
             primary: AppAlertAction(
               label: batteryStrings.battery.understood,
               icon: AppIcons.check,

@@ -48,20 +48,22 @@ class BatteryGuardService {
     required Clock clock,
     NextAlarmQuery? nextAlarm,
     BatteryGuard? guard,
-  })  : _reader = reader,
-        _repository = repository,
-        _clock = clock,
-        _nextAlarm = nextAlarm,
-        _guard = guard ?? BatteryGuard(),
-        _current = BatteryGuardSnapshot(thresholds: BatteryThresholds());
+  }) : _reader = reader,
+       _repository = repository,
+       _clock = clock,
+       _nextAlarm = nextAlarm,
+       _guard = guard ?? BatteryGuard(),
+       _current = BatteryGuardSnapshot(thresholds: BatteryThresholds());
 
   final BatteryReader _reader;
   final BatteryThresholdsRepository _repository;
   final Clock _clock;
   final NextAlarmQuery? _nextAlarm;
   final BatteryGuard _guard;
-  final StreamController<BatteryGuardSnapshot> _changes = StreamController<BatteryGuardSnapshot>.broadcast();
-  final List<StreamSubscription<Object?>> _subscriptions = <StreamSubscription<Object?>>[];
+  final StreamController<BatteryGuardSnapshot> _changes =
+      StreamController<BatteryGuardSnapshot>.broadcast();
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
   BatteryGuardSnapshot _current;
 
   BatteryGuardSnapshot get current => _current;
@@ -76,11 +78,23 @@ class BatteryGuardService {
     final BatteryThresholds thresholds = await _repository.get();
     _evaluate(status: status, thresholds: thresholds);
     _subscriptions
-      ..add(_reader.watchStatus().listen((BatteryStatus status) => _evaluate(status: status)))
-      ..add(_repository.watch().listen((BatteryThresholds thresholds) => _evaluate(thresholds: thresholds)));
+      ..add(
+        _reader.watchStatus().listen(
+          (BatteryStatus status) => _evaluate(status: status),
+        ),
+      )
+      ..add(
+        _repository.watch().listen(
+          (BatteryThresholds thresholds) => _evaluate(thresholds: thresholds),
+        ),
+      );
     final NextAlarmQuery? nextAlarm = _nextAlarm;
     if (nextAlarm != null) {
-      _subscriptions.add(nextAlarm.watchNextAlarm().listen((NextAlarm? next) => _evaluate(nextAlarm: () => next)));
+      _subscriptions.add(
+        nextAlarm.watchNextAlarm().listen(
+          (NextAlarm? next) => _evaluate(nextAlarm: () => next),
+        ),
+      );
     }
   }
 
@@ -95,12 +109,19 @@ class BatteryGuardService {
   }
 
   /// Guarda otros umbrales; los avisos se recalculan al llegar de vuelta.
-  Future<void> saveThresholds(BatteryThresholds thresholds) => _repository.save(thresholds);
+  Future<void> saveThresholds(BatteryThresholds thresholds) =>
+      _repository.save(thresholds);
 
-  void _evaluate({BatteryStatus? status, BatteryThresholds? thresholds, NextAlarm? Function()? nextAlarm}) {
+  void _evaluate({
+    BatteryStatus? status,
+    BatteryThresholds? thresholds,
+    NextAlarm? Function()? nextAlarm,
+  }) {
     final BatteryStatus? newStatus = status ?? _current.status;
     final BatteryThresholds newThresholds = thresholds ?? _current.thresholds;
-    final NextAlarm? newNext = nextAlarm == null ? _current.nextAlarm : nextAlarm();
+    final NextAlarm? newNext = nextAlarm == null
+        ? _current.nextAlarm
+        : nextAlarm();
     final BatteryGuardSnapshot next = BatteryGuardSnapshot(
       status: newStatus,
       thresholds: newThresholds,
