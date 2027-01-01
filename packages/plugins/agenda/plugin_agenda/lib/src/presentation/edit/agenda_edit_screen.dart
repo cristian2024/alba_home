@@ -5,6 +5,7 @@ import 'package:clock_contract/clock_contract.dart';
 import 'package:design_system/design_system.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:time_format/time_format.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import '../../domain/agenda_draft.dart';
@@ -222,6 +223,34 @@ class _AgendaEditScreenState extends State<AgendaEditScreen> {
         final Widget? nightField = state.alertsAtNight
             ? _NightField(state: state)
             : null;
+        // Con 12 horas, al lado del selector «a. m. / p. m.» de las ruedas.
+        final bool isBesidePeriod =
+            isReminder && AgendaFormat.dayPeriods != null;
+        final Widget? footer = !isNew
+            ? _DeleteButton(
+                label: isReminder
+                    ? editStrings.deleteReminder
+                    : editStrings.deleteEvent,
+                shortLabel: isBesidePeriod ? editStrings.delete : null,
+                onPressed: () => unawaited(_delete()),
+              )
+            : isReminder || nightField == null
+            ? _Note(
+                // En el hueco estrecho, una línea por cada parte: «Avisará
+                // hoy,» y «en 6 h 26 min».
+                isBesidePeriod
+                    ? _forecastText(
+                        state,
+                        state.forecast,
+                      ).replaceFirst(', ', ',\n')
+                    : _forecastText(state, state.forecast),
+                top: isBesidePeriod
+                    ? 0
+                    : isReminder
+                    ? AppSpacing.s600
+                    : AppSpacing.s800,
+              )
+            : null;
         return PopScope<Object?>(
           canPop: false,
           onPopInvokedWithResult: (bool didPop, Object? result) {
@@ -289,28 +318,17 @@ class _AgendaEditScreenState extends State<AgendaEditScreen> {
                                     hourLabel: editStrings.hours,
                                     minuteLabel: editStrings.minutes,
                                     onChanged: _cubit.setTime,
+                                    footer: footer,
                                   )
-                                else
+                                else ...<Widget>[
                                   _EventFields(
                                     draft: draft,
                                     onEditHours: () => unawaited(_editHours()),
                                     onAllDayChanged: _cubit.setAllDay,
                                     nightField: nightField,
                                   ),
-                                if (!isNew)
-                                  _DeleteButton(
-                                    label: isReminder
-                                        ? editStrings.deleteReminder
-                                        : editStrings.deleteEvent,
-                                    onPressed: () => unawaited(_delete()),
-                                  )
-                                else if (isReminder || nightField == null)
-                                  _Note(
-                                    _forecastText(state, state.forecast),
-                                    top: isReminder
-                                        ? AppSpacing.s600
-                                        : AppSpacing.s800,
-                                  ),
+                                  ?footer,
+                                ],
                               ],
                             ),
                           ),
@@ -391,18 +409,22 @@ class _EventFields extends StatelessWidget {
   Widget build(BuildContext context) {
     final AgendaTranslations$agenda$edit$es editStrings =
         agendaStrings.agenda.edit;
+    final TimeText start = AgendaFormat.digits(draft.time);
+    final TimeText end = AgendaFormat.digits(draft.endTime);
     return Column(
       spacing: AppSpacing.s200,
       children: <Widget>[
         if (!draft.isAllDay) ...<Widget>[
           AppTimeField(
             label: editStrings.starts,
-            time: AgendaFormat.padded(draft.time),
+            time: start.digits,
+            period: start.period,
             onTap: onEditHours,
           ),
           AppTimeField(
             label: editStrings.ends,
-            time: AgendaFormat.padded(draft.endTime),
+            time: end.digits,
+            period: end.period,
             onTap: onEditHours,
           ),
         ],
@@ -469,9 +491,17 @@ class _Note extends StatelessWidget {
 }
 
 class _DeleteButton extends StatelessWidget {
-  const _DeleteButton({required this.label, required this.onPressed});
+  const _DeleteButton({
+    required this.label,
+    required this.onPressed,
+    this.shortLabel,
+  });
 
+  /// «Borrar recordatorio»: lo que lee el lector.
   final String label;
+
+  /// «Borrar», cuando va al lado del selector «a. m. / p. m.» y a su altura.
+  final String? shortLabel;
   final VoidCallback onPressed;
 
   @override
@@ -479,7 +509,7 @@ class _DeleteButton extends StatelessWidget {
     final AppThemeColors theme = AppThemeColors.of(context);
     final Color dangerColor = theme.textDanger;
     return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.s400),
+      padding: EdgeInsets.only(top: shortLabel == null ? AppSpacing.s400 : 0),
       child: AppPressable(
         onTap: onPressed,
         pressedColor: theme.bgDangerSubtle,
@@ -499,7 +529,7 @@ class _DeleteButton extends StatelessWidget {
                   color: dangerColor,
                 ),
                 Text(
-                  label,
+                  shortLabel ?? label,
                   style: AppTypography.label.copyWith(color: dangerColor),
                 ),
               ],

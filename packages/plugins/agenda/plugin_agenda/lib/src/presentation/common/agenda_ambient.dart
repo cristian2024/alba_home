@@ -1,4 +1,3 @@
-import 'agenda_limits.dart';
 import 'package:agenda_domain/agenda_domain.dart';
 import 'package:clock_contract/clock_contract.dart';
 import 'package:core_contracts/core_contracts.dart';
@@ -9,6 +8,7 @@ import '../../domain/agenda_board.dart';
 import '../../i18n/strings.g.dart';
 import '../agenda_routes.dart';
 import 'agenda_format.dart';
+import 'agenda_limits.dart';
 
 /// Prioridades de la agenda: menor número, más prioridad.
 abstract final class AgendaPriorities {
