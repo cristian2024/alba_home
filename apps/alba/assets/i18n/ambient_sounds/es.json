@@ -12,9 +12,9 @@
     "volumeSemantic": "Volumen al {percent} %",
     "volumeDown": "Bajar el volumen",
     "volumeUp": "Subir el volumen",
-    "offAt": "Apagar a las {time}",
+    "offAt": "Apagar a {time}",
     "stays": "No se apaga",
-    "offAtSemantic": "Apagado automático: a las {time}. Cambiar",
+    "offAtSemantic": "Apagado automático: a {time}. Cambiar",
     "staysSemantic": "Apagado automático: no se apaga. Cambiar",
     "pause": "Pausa",
     "resume": "Seguir",
@@ -35,7 +35,7 @@
       "hour1": "1 hora",
       "hours2": "2 horas",
       "never": "No apagar",
-      "endsAt": "Se apagará a las {time}.",
+      "endsAt": "Se apagará a {time}.",
       "fade": "El último minuto baja poco a poco para no despertarte.",
       "forever": "Sonará hasta que lo pares."
     },
@@ -56,6 +56,10 @@
       "fireplace": { "name": "Chimenea", "detail": "Leña que cruje" },
       "storm": { "name": "Tormenta", "detail": "Truenos lejanos" },
       "crickets": { "name": "Grillos", "detail": "Noche de verano" }
+    },
+    "clockTime": {
+      "oneOClock": "la {time}",
+      "anyOther": "las {time}"
     }
   }
 }

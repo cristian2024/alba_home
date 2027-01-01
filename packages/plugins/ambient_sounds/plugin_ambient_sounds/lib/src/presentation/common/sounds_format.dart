@@ -1,21 +1,37 @@
 import 'package:ambient_sounds_domain/ambient_sounds_domain.dart';
+import 'package:time_format/time_format.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import '../../i18n/strings.g.dart';
 
 /// Horas y duraciones de los sonidos.
 abstract final class SoundsFormat {
-  /// «23:45» o «6:30»: la hora local de [utc].
-  static String time(DateTime utc, WallClock wallClock) {
+  static TimeFormatter get _formatter =>
+      TimeFormatCoordinator.instance.formatter;
+
+  /// La hora local de [utc] con su artículo: «las 23:45», «la 1:30 p. m.».
+  static String clock(DateTime utc, WallClock wallClock) {
     final DateTime local = wallClock.toLocal(utc);
-    return '${local.hour}:${local.minute.toString().padLeft(2, '0')}';
+    return _clock(local.hour, local.minute);
+  }
+
+  /// Con su artículo, para las frases: «las 6:30», «la 1:30 p. m.».
+  static String _clock(int hour, int minute) {
+    final SoundsTranslations$sounds$clockTime$es clockStrings =
+        soundsStrings.sounds.clockTime;
+    final String time = _formatter.text(hour, minute);
+    return _formatter.isSingular(hour)
+        ? clockStrings.oneOClock(time: time)
+        : clockStrings.anyOther(time: time);
   }
 
   /// Lo que falta, redondeado al minuto hacia arriba: «28 min», «1 h 15» o
   /// «2 h».
   static String left(Duration remaining) {
     final SoundsTranslations$sounds$block$es block = soundsStrings.sounds.block;
-    final int minutes = (remaining.inSeconds + Duration.secondsPerMinute - 1) ~/ Duration.secondsPerMinute;
+    final int minutes =
+        (remaining.inSeconds + Duration.secondsPerMinute - 1) ~/
+        Duration.secondsPerMinute;
     if (minutes < Duration.minutesPerHour) {
       return block.minutes(minutes: minutes);
     }
@@ -23,7 +39,10 @@ abstract final class SoundsFormat {
     final int rest = minutes % Duration.minutesPerHour;
     return rest == 0
         ? block.hours(hours: hours)
-        : block.hoursMinutes(hours: hours, minutes: rest.toString().padLeft(2, '0'));
+        : block.hoursMinutes(
+            hours: hours,
+            minutes: rest.toString().padLeft(2, '0'),
+          );
   }
 
   /// La etiqueta de una opción de 04.3.

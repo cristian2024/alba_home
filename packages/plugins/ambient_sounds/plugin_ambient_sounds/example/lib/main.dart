@@ -26,15 +26,21 @@ Future<void> main() async {
 /// Todo lo que el ejemplo pone en el `ServiceLocator`.
 class ExampleWorld {
   /// [playback]: el reproductor; sin él, el de `just_audio`.
-  ExampleWorld({AudioPlayback? playback, Duration? tickEvery = const Duration(seconds: 5)})
-      : _playback = playback,
-        _tickEvery = tickEvery;
+  ExampleWorld({
+    AudioPlayback? playback,
+    Duration? tickEvery = const Duration(seconds: 5),
+  }) : _playback = playback,
+       _tickEvery = tickEvery;
 
   final AudioPlayback? _playback;
   final Duration? _tickEvery;
   final ServiceLocator locator = ServiceLocator.instance;
-  final InMemorySoundPreferencesRepository repository = InMemorySoundPreferencesRepository();
-  late final AmbientSoundsPlugin plugin = AmbientSoundsPlugin(locator: locator, tickEvery: _tickEvery);
+  final InMemorySoundPreferencesRepository repository =
+      InMemorySoundPreferencesRepository();
+  late final AmbientSoundsPlugin plugin = AmbientSoundsPlugin(
+    locator: locator,
+    tickEvery: _tickEvery,
+  );
 
   Future<void> start() async {
     final AudioPlayback? playback = _playback;
@@ -54,7 +60,8 @@ class AmbientSoundsExampleApp extends StatefulWidget {
   final ExampleWorld world;
 
   @override
-  State<AmbientSoundsExampleApp> createState() => _AmbientSoundsExampleAppState();
+  State<AmbientSoundsExampleApp> createState() =>
+      _AmbientSoundsExampleAppState();
 }
 
 class _AmbientSoundsExampleAppState extends State<AmbientSoundsExampleApp> {
@@ -73,33 +80,37 @@ class _AmbientSoundsExampleAppState extends State<AmbientSoundsExampleApp> {
 
   @override
   Widget build(BuildContext context) => AppToneScope(
-        tone: _night ? AppTone.night : AppTone.surface,
-        child: MaterialApp.router(
-          title: 'Sonidos',
-          debugShowCheckedModeBanner: false,
-          theme: _night ? AppTheme.night : AppTheme.light,
-          localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
-          supportedLocales: LocalizationCoordinator.supportedLocales,
-          routerConfig: _router,
-          builder: (BuildContext context, Widget? child) => AppViewport(
-            child: Column(
-              children: <Widget>[
-                Expanded(child: child ?? const SizedBox.shrink()),
-                _ExampleBar(
-                  plugin: widget.world.plugin,
-                  night: _night,
-                  onNight: (bool night) => setState(() => _night = night),
-                ),
-              ],
+    tone: _night ? AppTone.night : AppTone.surface,
+    child: MaterialApp.router(
+      title: 'Sonidos',
+      debugShowCheckedModeBanner: false,
+      theme: _night ? AppTheme.night : AppTheme.light,
+      localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
+      supportedLocales: LocalizationCoordinator.supportedLocales,
+      routerConfig: _router,
+      builder: (BuildContext context, Widget? child) => AppViewport(
+        child: Column(
+          children: <Widget>[
+            Expanded(child: child ?? const SizedBox.shrink()),
+            _ExampleBar(
+              plugin: widget.world.plugin,
+              night: _night,
+              onNight: (bool night) => setState(() => _night = night),
             ),
-          ),
+          ],
         ),
-      );
+      ),
+    ),
+  );
 }
 
 /// Abajo: día o noche y el bloque del reloj (04.4n).
 class _ExampleBar extends StatefulWidget {
-  const _ExampleBar({required this.plugin, required this.night, required this.onNight});
+  const _ExampleBar({
+    required this.plugin,
+    required this.night,
+    required this.onNight,
+  });
 
   final AmbientSoundsPlugin plugin;
   final bool night;
@@ -117,8 +128,8 @@ class _ExampleBarState extends State<_ExampleBar> {
   void initState() {
     super.initState();
     _subscription = widget.plugin.watchStatuses().listen(
-          (List<AmbientStatus> statuses) => setState(() => _statuses = statuses),
-        );
+      (List<AmbientStatus> statuses) => setState(() => _statuses = statuses),
+    );
   }
 
   @override
@@ -132,16 +143,23 @@ class _ExampleBarState extends State<_ExampleBar> {
     final AmbientStatus? status = _statuses.firstOrNull;
     final AppTone tone = widget.night ? AppTone.night : AppTone.surface;
     return ColoredBox(
-      color: widget.night ? AppNightColors.bg : AppThemeColors.of(context).bgSurfaceSunken,
+      color: widget.night
+          ? AppNightColors.bg
+          : AppThemeColors.of(context).bgSurfaceSunken,
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s800, vertical: AppSpacing.s200),
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.s800,
+          vertical: AppSpacing.s200,
+        ),
         child: Row(
           spacing: AppSpacing.s400,
           children: <Widget>[
             AppButton(
               label: widget.night ? 'Día' : 'Noche',
               icon: widget.night ? AppIcons.sun : AppIcons.moon,
-              variant: widget.night ? AppButtonVariant.night : AppButtonVariant.secondary,
+              variant: widget.night
+                  ? AppButtonVariant.night
+                  : AppButtonVariant.secondary,
               size: AppButtonSize.standard,
               onPressed: () => widget.onNight(!widget.night),
             ),
@@ -149,7 +167,9 @@ class _ExampleBarState extends State<_ExampleBar> {
               SizedBox(
                 width: 140,
                 child: AppStatusBlock(
-                  icon: AppIcons.byCodepoint(status.icon.codePoint) ?? AppIcons.volume,
+                  icon:
+                      AppIcons.byCodepoint(status.icon.codePoint) ??
+                      AppIcons.volume,
                   value: status.label,
                   label: status.detail ?? '',
                   tone: tone,

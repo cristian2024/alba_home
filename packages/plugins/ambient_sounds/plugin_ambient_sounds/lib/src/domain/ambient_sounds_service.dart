@@ -12,7 +12,11 @@ import 'ambient_sound.dart';
 /// Lo que ven las pantallas y el reloj: la sesión, las preferencias y la hora
 /// a la que se calculó (para lo que falta al apagado).
 class AmbientSoundsSnapshot extends Equatable {
-  const AmbientSoundsSnapshot({required this.session, required this.preferences, required this.now});
+  const AmbientSoundsSnapshot({
+    required this.session,
+    required this.preferences,
+    required this.now,
+  });
 
   final SoundSession session;
   final SoundPreferences preferences;
@@ -37,11 +41,11 @@ class AmbientSoundsService {
     required Clock clock,
     List<AmbientSound> catalog = AmbientSoundCatalog.standard,
     EventBus? events,
-  })  : _playback = playback,
-        _repository = repository,
-        _clock = clock,
-        _catalog = catalog,
-        _events = events;
+  }) : _playback = playback,
+       _repository = repository,
+       _clock = clock,
+       _catalog = catalog,
+       _events = events;
 
   /// Al empezar o seguir, sube en este tiempo.
   static const Duration fadeIn = Duration(seconds: 2);
@@ -54,7 +58,8 @@ class AmbientSoundsService {
   final Clock _clock;
   final List<AmbientSound> _catalog;
   final EventBus? _events;
-  final StreamController<AmbientSoundsSnapshot> _changes = StreamController<AmbientSoundsSnapshot>.broadcast();
+  final StreamController<AmbientSoundsSnapshot> _changes =
+      StreamController<AmbientSoundsSnapshot>.broadcast();
   StreamSubscription<AlarmRang>? _alarms;
 
   SoundSession _session = const SoundSession.stopped();
@@ -65,8 +70,11 @@ class AmbientSoundsService {
 
   List<AmbientSound> get catalog => _catalog;
 
-  AmbientSoundsSnapshot get current =>
-      AmbientSoundsSnapshot(session: _session, preferences: _preferences, now: _clock.nowUtc());
+  AmbientSoundsSnapshot get current => AmbientSoundsSnapshot(
+    session: _session,
+    preferences: _preferences,
+    now: _clock.nowUtc(),
+  );
 
   /// Cada cambio, con la hora en que ocurre.
   Stream<AmbientSoundsSnapshot> get changes => _changes.stream;
@@ -84,7 +92,9 @@ class AmbientSoundsService {
   /// Lee las preferencias y empieza a escuchar las alarmas.
   Future<void> start() async {
     _preferences = await _repository.get();
-    _alarms = _events?.on<AlarmRang>().listen((AlarmRang event) => unawaited(stop()));
+    _alarms = _events?.on<AlarmRang>().listen(
+      (AlarmRang event) => unawaited(stop()),
+    );
     _emit();
   }
 
@@ -134,7 +144,9 @@ class AmbientSoundsService {
 
   /// Sube o baja un paso el volumen y lo guarda.
   Future<void> changeVolume({required bool up}) async {
-    final SoundVolume volume = up ? _preferences.volume.increased() : _preferences.volume.decreased();
+    final SoundVolume volume = up
+        ? _preferences.volume.increased()
+        : _preferences.volume.decreased();
     if (volume == _preferences.volume) {
       return;
     }
@@ -164,7 +176,10 @@ class AmbientSoundsService {
   Future<void> tick() async {
     final DateTime now = _clock.nowUtc();
     final Duration? left = _session.remainingAt(now);
-    if (_session.isPlaying && left != null && left <= SleepTimer.fadeOut && !_fading) {
+    if (_session.isPlaying &&
+        left != null &&
+        left <= SleepTimer.fadeOut &&
+        !_fading) {
       _fading = true;
       final SoundSession fading = _session;
       _emit();
@@ -184,7 +199,11 @@ class AmbientSoundsService {
       if (sound == null) {
         throw AudioPlaybackException(AudioTrack(id: soundId, asset: ''));
       }
-      await _playback.play(sound.track, volume: _preferences.volume.level, fadeIn: fadeIn);
+      await _playback.play(
+        sound.track,
+        volume: _preferences.volume.level,
+        fadeIn: fadeIn,
+      );
     } on AudioPlaybackException {
       _session = _session.fail(soundId);
       _emit();

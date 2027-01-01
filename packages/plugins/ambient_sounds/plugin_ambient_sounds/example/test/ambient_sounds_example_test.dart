@@ -5,12 +5,20 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  testWidgets('poner un sonido muestra el bloque y de noche la vista sobria', (WidgetTester tester) async {
+  testWidgets('poner un sonido muestra el bloque y de noche la vista sobria', (
+    WidgetTester tester,
+  ) async {
     tester.view
-      ..physicalSize = const Size(AppLayout.screenWidth, AppLayout.screenHeight + 80)
+      ..physicalSize = const Size(
+        AppLayout.screenWidth,
+        AppLayout.screenHeight + 80,
+      )
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    final ExampleWorld world = ExampleWorld(playback: InMemoryAudioPlayback(), tickEvery: null);
+    final ExampleWorld world = ExampleWorld(
+      playback: InMemoryAudioPlayback(),
+      tickEvery: null,
+    );
     await world.start();
 
     await tester.pumpWidget(AmbientSoundsExampleApp(world: world));

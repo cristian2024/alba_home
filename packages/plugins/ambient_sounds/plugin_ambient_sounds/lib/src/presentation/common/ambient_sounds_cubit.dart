@@ -26,7 +26,8 @@ class AmbientSoundsCubit extends Cubit<AmbientSoundsSnapshot> {
 
   void retry() => unawaited(_service.retry());
 
-  void changeVolume({required bool up}) => unawaited(_service.changeVolume(up: up));
+  void changeVolume({required bool up}) =>
+      unawaited(_service.changeVolume(up: up));
 
   void setTimer(SleepTimerOption timer) => unawaited(_service.setTimer(timer));
 

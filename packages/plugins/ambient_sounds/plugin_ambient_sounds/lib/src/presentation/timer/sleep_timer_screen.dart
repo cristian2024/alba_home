@@ -22,22 +22,30 @@ abstract final class SleepTimerLayout {
 /// Apagar el sonido (04.3): seis opciones y cuándo se apagará. Cada opción se
 /// guarda al momento.
 class SleepTimerScreen extends StatelessWidget {
-  const SleepTimerScreen({super.key, required this.wallClock, required this.onBack});
+  const SleepTimerScreen({
+    super.key,
+    required this.wallClock,
+    required this.onBack,
+  });
 
   final WallClock wallClock;
   final VoidCallback onBack;
 
   @override
   Widget build(BuildContext context) {
-    final SoundsTranslations$sounds$timer$es timerStrings = soundsStrings.sounds.timer;
+    final SoundsTranslations$sounds$timer$es timerStrings =
+        soundsStrings.sounds.timer;
     final AppThemeColors theme = AppThemeColors.of(context);
-    final TextStyle bodyStyle = AppTypography.body.copyWith(color: theme.textSecondary);
+    final TextStyle bodyStyle = AppTypography.body.copyWith(
+      color: theme.textSecondary,
+    );
     return Scaffold(
       body: SafeArea(
         child: BlocBuilder<AmbientSoundsCubit, AmbientSoundsSnapshot>(
           builder: (BuildContext context, AmbientSoundsSnapshot snapshot) {
             final SleepTimerOption selected = snapshot.preferences.timer;
-            final String? soundId = snapshot.session.soundId ?? snapshot.preferences.lastSoundId;
+            final String? soundId =
+                snapshot.session.soundId ?? snapshot.preferences.lastSoundId;
             final AmbientSoundsCubit cubit = context.read<AmbientSoundsCubit>();
             const List<SleepTimerOption> options = SleepTimerOption.values;
             return Column(
@@ -65,7 +73,9 @@ class SleepTimerScreen extends StatelessWidget {
                               header: true,
                               child: Text(
                                 timerStrings.title,
-                                style: AppTypography.title.copyWith(color: theme.textPrimary),
+                                style: AppTypography.title.copyWith(
+                                  color: theme.textPrimary,
+                                ),
                               ),
                             ),
                             if (soundId != null)
@@ -85,15 +95,27 @@ class SleepTimerScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(AppLayout.margin, AppSpacing.s800, AppLayout.margin, AppSpacing.s800),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppLayout.margin,
+                      AppSpacing.s800,
+                      AppLayout.margin,
+                      AppSpacing.s800,
+                    ),
                     child: Column(
                       spacing: AppSpacing.s400,
                       children: <Widget>[
-                        for (int start = 0; start < options.length; start += SleepTimerLayout.perRow)
+                        for (
+                          int start = 0;
+                          start < options.length;
+                          start += SleepTimerLayout.perRow
+                        )
                           Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: <Widget>[
-                              for (final SleepTimerOption option in options.skip(start).take(SleepTimerLayout.perRow))
+                              for (final SleepTimerOption option
+                                  in options
+                                      .skip(start)
+                                      .take(SleepTimerLayout.perRow))
                                 SizedBox(
                                   width: SleepTimerLayout.columnWidth,
                                   child: Center(
@@ -101,7 +123,9 @@ class SleepTimerScreen extends StatelessWidget {
                                       label: SoundsFormat.option(option),
                                       duration: '',
                                       selected: option == selected,
-                                      semanticLabel: SoundsFormat.option(option),
+                                      semanticLabel: SoundsFormat.option(
+                                        option,
+                                      ),
                                       onTap: () => cubit.setTimer(option),
                                     ),
                                   ),
@@ -113,7 +137,9 @@ class SleepTimerScreen extends StatelessWidget {
                         _TimerSummary(
                           snapshot: snapshot,
                           wallClock: wallClock,
-                          style: AppTypography.bodyLarge.copyWith(color: theme.textSecondary),
+                          style: AppTypography.bodyLarge.copyWith(
+                            color: theme.textSecondary,
+                          ),
                         ),
                       ],
                     ),
@@ -131,7 +157,11 @@ class SleepTimerScreen extends StatelessWidget {
 /// «Se apagará a las 23:45.» y la bajada del último minuto, o «Sonará hasta
 /// que lo pares.».
 class _TimerSummary extends StatelessWidget {
-  const _TimerSummary({required this.snapshot, required this.wallClock, required this.style});
+  const _TimerSummary({
+    required this.snapshot,
+    required this.wallClock,
+    required this.style,
+  });
 
   final AmbientSoundsSnapshot snapshot;
   final WallClock wallClock;
@@ -139,14 +169,16 @@ class _TimerSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final SoundsTranslations$sounds$timer$es timerStrings = soundsStrings.sounds.timer;
+    final SoundsTranslations$sounds$timer$es timerStrings =
+        soundsStrings.sounds.timer;
     final SoundSession session = snapshot.session;
-    final DateTime? endsAt =
-        session.isPlaying ? session.endsAt : SleepTimer.endsAt(snapshot.preferences.timer, snapshot.now);
+    final DateTime? endsAt = session.isPlaying
+        ? session.endsAt
+        : SleepTimer.endsAt(snapshot.preferences.timer, snapshot.now);
     return Text(
       endsAt == null
           ? timerStrings.forever
-          : '${timerStrings.endsAt(time: SoundsFormat.time(endsAt, wallClock))}\n${timerStrings.fade}',
+          : '${timerStrings.endsAt(time: SoundsFormat.clock(endsAt, wallClock))}\n${timerStrings.fade}',
       textAlign: TextAlign.center,
       style: style,
     );
