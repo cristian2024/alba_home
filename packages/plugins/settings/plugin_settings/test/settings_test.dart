@@ -232,7 +232,7 @@ void main() {
     await plugin.initialize();
 
     expect(plugin.id, 'settings');
-    expect(plugin.version, '0.2.1');
+    expect(plugin.version, '0.2.2');
     expect(plugin.entryRoute, '/settings');
     expect(plugin.nameKey, 'settings.name');
     expect(plugin.descriptionKey, 'settings.description');

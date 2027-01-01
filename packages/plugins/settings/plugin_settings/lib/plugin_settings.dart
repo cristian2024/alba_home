@@ -2,6 +2,6 @@
 /// la app enlaza a la pantalla de cada plugin.
 library;
 
+export 'src/presentation/settings_routes.dart';
 export 'src/settings_link.dart';
 export 'src/settings_plugin.dart';
-export 'src/presentation/settings_routes.dart';

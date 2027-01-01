@@ -146,6 +146,7 @@ class _Column extends StatelessWidget {
       SettingsSection.battery => sections.battery,
       SettingsSection.photos => sections.photos,
       SettingsSection.language => sections.language,
+      SettingsSection.timeFormat => sections.timeFormat,
     };
   }
 }

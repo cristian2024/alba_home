@@ -5,7 +5,7 @@ import 'package:plugin_settings/plugin_settings.dart';
 import 'package:settings_example/main.dart';
 
 void main() {
-  testWidgets('las siete secciones abren su pantalla de muestra y se vuelve', (
+  testWidgets('las ocho secciones abren su pantalla de muestra y se vuelve', (
     WidgetTester tester,
   ) async {
     tester.view
@@ -22,7 +22,10 @@ void main() {
 
     await tester.pumpWidget(SettingsExampleApp(plugin: plugin));
     await tester.pumpAndSettle();
-    expect(find.byType(AppSettingsRow), findsNWidgets(7));
+    expect(
+      find.byType(AppSettingsRow),
+      findsNWidgets(SettingsSection.values.length),
+    );
 
     await tester.tap(find.text('Fotos'));
     await tester.pumpAndSettle();

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.2 - 2027-01-01
+
+### Añadido
+
+- Sección «Formato de hora» (`SettingsSection.timeFormat`).
+
 ## 0.2.1 - 2026-12-31
 
 ### Añadido

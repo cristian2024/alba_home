@@ -4,7 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_settings/plugin_settings.dart';
 
-/// Ejemplo del plugin de ajustes: el índice con las siete secciones de Penpot
+/// Ejemplo del plugin de ajustes: el índice con las ocho secciones de Penpot
 /// y, detrás de cada fila, una pantalla de muestra.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

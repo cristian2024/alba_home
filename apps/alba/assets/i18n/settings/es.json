@@ -11,7 +11,8 @@
       "night": "Horario de noche",
       "battery": "Avisos de batería",
       "photos": "Fotos",
-      "language": "Idioma"
+      "language": "Idioma",
+      "timeFormat": "Formato de hora"
     }
   }
 }
