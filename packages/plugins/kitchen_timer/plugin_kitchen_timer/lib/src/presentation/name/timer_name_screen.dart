@@ -10,7 +10,11 @@ import '../common/kitchen_header.dart';
 /// tapa casi toda la pantalla, así que mientras está abierto el campo sube a
 /// la cabecera, en lugar del título, y las sugerencias se ocultan.
 class TimerNameScreen extends StatefulWidget {
-  const TimerNameScreen({super.key, required this.initialName, required this.onDone});
+  const TimerNameScreen({
+    super.key,
+    required this.initialName,
+    required this.onDone,
+  });
 
   final String initialName;
 
@@ -25,8 +29,9 @@ class TimerNameScreen extends StatefulWidget {
 }
 
 class _TimerNameScreenState extends State<TimerNameScreen> {
-  late final TextEditingController _controller = TextEditingController(text: widget.initialName)
-    ..selection = TextSelection.collapsed(offset: widget.initialName.length);
+  late final TextEditingController _controller = TextEditingController(
+    text: widget.initialName,
+  )..selection = TextSelection.collapsed(offset: widget.initialName.length);
 
   /// El mismo campo pasa de debajo de la cabecera a la cabecera sin perder
   /// el foco ni el teclado.
@@ -39,15 +44,16 @@ class _TimerNameScreenState extends State<TimerNameScreen> {
   }
 
   void _suggest(String name) => _controller.value = TextEditingValue(
-        text: name,
-        selection: TextSelection.collapsed(offset: name.length),
-      );
+    text: name,
+    selection: TextSelection.collapsed(offset: name.length),
+  );
 
   void _done() => widget.onDone(_controller.text.trim());
 
   @override
   Widget build(BuildContext context) {
-    final KitchenTranslations$kitchen$nameScreen$es screenStrings = kitchenStrings.kitchen.nameScreen;
+    final KitchenTranslations$kitchen$nameScreen$es screenStrings =
+        kitchenStrings.kitchen.nameScreen;
     final bool keyboardOpen = MediaQuery.viewInsetsOf(context).bottom > 0;
     final Widget field = _NameField(
       key: _fieldKey,
@@ -67,22 +73,40 @@ class _TimerNameScreenState extends State<TimerNameScreen> {
               title: screenStrings.title,
               closeLabel: screenStrings.close,
               onClose: () => widget.onDone(null),
-              action: AppButton(label: screenStrings.done, icon: AppIcons.check, onPressed: _done),
+              action: AppButton(
+                label: screenStrings.done,
+                icon: AppIcons.check,
+                onPressed: _done,
+              ),
               content: keyboardOpen ? field : null,
             ),
             if (!keyboardOpen) ...<Widget>[
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s300, AppSpacing.s800, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s800,
+                  AppSpacing.s300,
+                  AppSpacing.s800,
+                  0,
+                ),
                 child: field,
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s200, AppSpacing.s800, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.s800,
+                  AppSpacing.s200,
+                  AppSpacing.s800,
+                  0,
+                ),
                 child: Wrap(
                   spacing: AppSpacing.s300,
                   runSpacing: AppSpacing.s300,
                   children: <Widget>[
                     for (final String name in KitchenFormat.nameSuggestions)
-                      AppSavedChip(label: name, duration: '', onTap: () => _suggest(name)),
+                      AppSavedChip(
+                        label: name,
+                        duration: '',
+                        onTap: () => _suggest(name),
+                      ),
                   ],
                 ),
               ),
@@ -96,7 +120,12 @@ class _TimerNameScreenState extends State<TimerNameScreen> {
 
 /// El campo del nombre: superficie con borde ámbar y cursor ámbar.
 class _NameField extends StatelessWidget {
-  const _NameField({super.key, required this.controller, required this.semanticLabel, required this.onSubmitted});
+  const _NameField({
+    super.key,
+    required this.controller,
+    required this.semanticLabel,
+    required this.onSubmitted,
+  });
 
   final TextEditingController controller;
   final String semanticLabel;
@@ -115,7 +144,10 @@ class _NameField extends StatelessWidget {
       decoration: BoxDecoration(
         color: theme.bgSurfaceRaised,
         borderRadius: BorderRadius.circular(AppRadii.large),
-        border: Border.all(color: theme.borderFocus, width: AppSizes.strokeThin),
+        border: Border.all(
+          color: theme.borderFocus,
+          width: AppSizes.strokeThin,
+        ),
       ),
       child: Semantics(
         label: semanticLabel,
@@ -129,7 +161,9 @@ class _NameField extends StatelessWidget {
           onSubmitted: (String _) => onSubmitted(),
           cursorColor: theme.borderFocus,
           style: AppTypography.bodyLarge.copyWith(color: theme.textPrimary),
-          decoration: const InputDecoration.collapsed(hintText: '').copyWith(counterText: ''),
+          decoration: const InputDecoration.collapsed(
+            hintText: '',
+          ).copyWith(counterText: ''),
         ),
       ),
     );

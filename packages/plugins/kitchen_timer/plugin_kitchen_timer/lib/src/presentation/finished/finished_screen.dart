@@ -16,7 +16,11 @@ import '../kitchen/kitchen_cubit.dart';
 /// Solo se cierra cuando está delante, como la batería crítica: cerrarse con
 /// otra pantalla encima quitaría la de encima.
 class FinishedScreen extends StatefulWidget {
-  const FinishedScreen({super.key, required this.wallClock, required this.onClose});
+  const FinishedScreen({
+    super.key,
+    required this.wallClock,
+    required this.onClose,
+  });
 
   final WallClock wallClock;
   final VoidCallback onClose;
@@ -43,13 +47,18 @@ class _FinishedScreenState extends State<FinishedScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<KitchenCubit, KitchenViewState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<KitchenCubit, KitchenViewState>(
         builder: (BuildContext context, KitchenViewState state) {
           if (state.snapshot.finished.isEmpty) {
             _closeWhenInFront(context);
             return const Scaffold(body: SizedBox.shrink());
           }
-          return Scaffold(body: SafeArea(child: FinishedView(state: state, wallClock: widget.wallClock)));
+          return Scaffold(
+            body: SafeArea(
+              child: FinishedView(state: state, wallClock: widget.wallClock),
+            ),
+          );
         },
       );
 }
@@ -65,7 +74,8 @@ class FinishedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final KitchenTranslations$kitchen$finished$es finishedStrings = kitchenStrings.kitchen.finished;
+    final KitchenTranslations$kitchen$finished$es finishedStrings =
+        kitchenStrings.kitchen.finished;
     final KitchenCubit cubit = context.read<KitchenCubit>();
     final List<KitchenTimer> finished = state.snapshot.finished;
     if (finished.length == 1) {
@@ -75,7 +85,9 @@ class FinishedView extends StatelessWidget {
         icon: AppIcons.timer,
         title: KitchenFormat.readyTitle(timer.name),
         subtitle: KitchenFormat.finishedMessage(timer, wallClock),
-        variant: AppToneScope.of(context) == AppTone.night ? AppFullScreenVariant.night : AppFullScreenVariant.normal,
+        variant: AppToneScope.of(context) == AppTone.night
+            ? AppFullScreenVariant.night
+            : AppFullScreenVariant.normal,
         secondary: AppAlertAction(
           label: finishedStrings.addMinute,
           icon: AppIcons.plus,
@@ -107,12 +119,17 @@ class _ManyFinished extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final KitchenTranslations$kitchen$finished$es finishedStrings = kitchenStrings.kitchen.finished;
+    final KitchenTranslations$kitchen$finished$es finishedStrings =
+        kitchenStrings.kitchen.finished;
     final KitchenCubit cubit = context.read<KitchenCubit>();
     final bool two = finished.length == 2;
     final List<Widget> cards = <Widget>[
       for (final KitchenTimer timer in finished)
-        KitchenTimerCard(key: ValueKey<String>(timer.id), timer: timer, state: state),
+        KitchenTimerCard(
+          key: ValueKey<String>(timer.id),
+          timer: timer,
+          state: state,
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -124,29 +141,50 @@ class _ManyFinished extends StatelessWidget {
           icon: AppIcons.bellRing,
           action: two
               ? null
-              : AppButton(label: finishedStrings.stopAll, icon: AppIcons.x, onPressed: cubit.dismissAll),
+              : AppButton(
+                  label: finishedStrings.stopAll,
+                  icon: AppIcons.x,
+                  onPressed: cubit.dismissAll,
+                ),
         ),
         const SizedBox(height: AppSpacing.s500),
         SizedBox(
           height: AppTimerCard.height,
           child: two
               ? Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s800),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s800,
+                  ),
                   child: Row(
                     children: <Widget>[
-                      ...cards.expand((Widget card) => <Widget>[card, const SizedBox(width: AppSpacing.s400)]).take(3),
+                      ...cards
+                          .expand(
+                            (Widget card) => <Widget>[
+                              card,
+                              const SizedBox(width: AppSpacing.s400),
+                            ],
+                          )
+                          .take(3),
                       // En una pantalla más estrecha que la de Penpot, se recorta.
                       const Flexible(child: SizedBox(width: buttonGap)),
-                      AppButton(label: finishedStrings.stopTwo, icon: AppIcons.x, onPressed: cubit.dismissAll),
+                      AppButton(
+                        label: finishedStrings.stopTwo,
+                        icon: AppIcons.x,
+                        onPressed: cubit.dismissAll,
+                      ),
                     ],
                   ),
                 )
               : ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s800),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s800,
+                  ),
                   itemCount: cards.length,
-                  separatorBuilder: (BuildContext context, int index) => const SizedBox(width: AppSpacing.s400),
-                  itemBuilder: (BuildContext context, int index) => cards[index],
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const SizedBox(width: AppSpacing.s400),
+                  itemBuilder: (BuildContext context, int index) =>
+                      cards[index],
                 ),
         ),
       ],

@@ -46,13 +46,16 @@ class KitchenDurationWheels extends StatelessWidget {
   ];
 
   static final List<String> _minutes = <String>[
-    for (int value = 0; value <= maxMinutes; value++) value < 10 ? '0$value' : '$value',
+    for (int value = 0; value <= maxMinutes; value++)
+      value < 10 ? '0$value' : '$value',
   ];
 
   @override
   Widget build(BuildContext context) {
     final AppThemeColors theme = AppThemeColors.of(context);
-    final TextStyle unitStyle = AppTypography.label.copyWith(color: theme.textSecondary);
+    final TextStyle unitStyle = AppTypography.label.copyWith(
+      color: theme.textSecondary,
+    );
     final AppTone tone = AppToneScope.of(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -78,7 +81,9 @@ class KitchenDurationWheels extends StatelessWidget {
               child: Text(
                 ':',
                 textAlign: TextAlign.center,
-                style: AppTypography.clockMedium.copyWith(color: theme.textPrimary),
+                style: AppTypography.clockMedium.copyWith(
+                  color: theme.textPrimary,
+                ),
               ),
             ),
           ),
@@ -102,7 +107,11 @@ class KitchenDurationWheels extends StatelessWidget {
 
 /// Una rueda con su unidad encima («min», «seg»).
 class _Wheel extends StatelessWidget {
-  const _Wheel({required this.unit, required this.unitStyle, required this.child});
+  const _Wheel({
+    required this.unit,
+    required this.unitStyle,
+    required this.child,
+  });
 
   final String unit;
   final TextStyle unitStyle;
@@ -110,13 +119,18 @@ class _Wheel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SizedBox(
-        width: AppWheelPicker.width,
-        child: Column(
-          children: <Widget>[
-            ExcludeSemantics(child: SizedBox(height: AppSpacing.s500, child: Text(unit, style: unitStyle))),
-            const SizedBox(height: AppSpacing.s200),
-            child,
-          ],
+    width: AppWheelPicker.width,
+    child: Column(
+      children: <Widget>[
+        ExcludeSemantics(
+          child: SizedBox(
+            height: AppSpacing.s500,
+            child: Text(unit, style: unitStyle),
+          ),
         ),
-      );
+        const SizedBox(height: AppSpacing.s200),
+        child,
+      ],
+    ),
+  );
 }

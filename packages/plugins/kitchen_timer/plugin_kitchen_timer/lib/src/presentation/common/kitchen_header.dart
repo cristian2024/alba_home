@@ -44,17 +44,31 @@ class KitchenHeader extends StatelessWidget {
     final Widget? trailing = action;
     final Widget? middle = content;
     return Padding(
-      padding: EdgeInsets.fromLTRB(close == null ? AppSpacing.s800 : AppSpacing.s200, AppSpacing.s100, AppSpacing.s800, 0),
+      padding: EdgeInsets.fromLTRB(
+        close == null ? AppSpacing.s800 : AppSpacing.s200,
+        AppSpacing.s100,
+        AppSpacing.s800,
+        0,
+      ),
       child: SizedBox(
         height: AppSizes.controlLarge,
         child: Row(
           children: <Widget>[
             if (close != null) ...<Widget>[
-              AppIconButton(icon: AppIcons.x, semanticLabel: closeLabel, variant: AppButtonVariant.ghost, onPressed: close),
+              AppIconButton(
+                icon: AppIcons.x,
+                semanticLabel: closeLabel,
+                variant: AppButtonVariant.ghost,
+                onPressed: close,
+              ),
               const SizedBox(width: AppSpacing.s200),
             ],
             if (brandIcon != null) ...<Widget>[
-              AppIcon(brandIcon, size: AppSizes.iconLarge, color: theme.textBrand),
+              AppIcon(
+                brandIcon,
+                size: AppSizes.iconLarge,
+                color: theme.textBrand,
+              ),
               const SizedBox(width: AppSpacing.s300),
             ],
             if (middle != null) ...<Widget>[
@@ -63,7 +77,12 @@ class KitchenHeader extends StatelessWidget {
             ] else ...<Widget>[
               Semantics(
                 header: true,
-                child: Text(title, style: AppTypography.title.copyWith(color: brand ? theme.textBrand : theme.textPrimary)),
+                child: Text(
+                  title,
+                  style: AppTypography.title.copyWith(
+                    color: brand ? theme.textBrand : theme.textPrimary,
+                  ),
+                ),
               ),
               const SizedBox(width: AppSpacing.s400),
               Expanded(
@@ -71,7 +90,9 @@ class KitchenHeader extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body.copyWith(color: theme.textSecondary),
+                  style: AppTypography.body.copyWith(
+                    color: theme.textSecondary,
+                  ),
                 ),
               ),
             ],

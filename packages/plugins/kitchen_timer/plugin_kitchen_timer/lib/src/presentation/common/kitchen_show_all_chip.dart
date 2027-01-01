@@ -36,11 +36,18 @@ class KitchenShowAllChip extends StatelessWidget {
         child: Padding(
           // La flecha ya trae aire a su derecha: con menos margen queda centrada
           // y en el Huawei cabe junto a «Huevo pasado» en 05.3.
-          padding: const EdgeInsets.only(left: AppSpacing.s500, right: AppSpacing.s300),
+          padding: const EdgeInsets.only(
+            left: AppSpacing.s500,
+            right: AppSpacing.s300,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: <Widget>[
-              Text(label, maxLines: 1, style: AppTypography.labelLarge.copyWith(color: brandColor)),
+              Text(
+                label,
+                maxLines: 1,
+                style: AppTypography.labelLarge.copyWith(color: brandColor),
+              ),
               const SizedBox(width: AppSpacing.s100),
               AppIcon(AppIcons.chevronRight, color: brandColor),
             ],

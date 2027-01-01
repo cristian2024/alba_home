@@ -68,18 +68,34 @@ class SavedTimesScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: <Widget>[
-                KitchenHeader(title: allStrings.title, closeLabel: allStrings.close, onClose: onClose),
+                KitchenHeader(
+                  title: allStrings.title,
+                  closeLabel: allStrings.close,
+                  onClose: onClose,
+                ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s200, AppSpacing.s800, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s800,
+                    AppSpacing.s200,
+                    AppSpacing.s800,
+                    0,
+                  ),
                   child: Text(
                     starts ? allStrings.hintStart : allStrings.hintChoose,
                     textAlign: TextAlign.center,
-                    style: AppTypography.bodyLarge.copyWith(color: theme.textSecondary),
+                    style: AppTypography.bodyLarge.copyWith(
+                      color: theme.textSecondary,
+                    ),
                   ),
                 ),
                 Expanded(
                   child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.s800, AppSpacing.s500, AppSpacing.s800, AppSpacing.s800),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.s800,
+                      AppSpacing.s500,
+                      AppSpacing.s800,
+                      AppSpacing.s800,
+                    ),
                     child: Wrap(
                       alignment: WrapAlignment.center,
                       spacing: AppSpacing.s400,
@@ -91,10 +107,17 @@ class SavedTimesScreen extends StatelessWidget {
                             duration: KitchenFormat.duration(time.duration),
                             selected: time.id == selectedId,
                             semanticLabel: starts
-                                ? strings.savedSemantic(name: time.name, duration: KitchenFormat.duration(time.duration))
+                                ? strings.savedSemantic(
+                                    name: time.name,
+                                    duration: KitchenFormat.duration(
+                                      time.duration,
+                                    ),
+                                  )
                                 : strings.newScreen.savedSemantic(
                                     name: time.name,
-                                    duration: KitchenFormat.duration(time.duration),
+                                    duration: KitchenFormat.duration(
+                                      time.duration,
+                                    ),
                                   ),
                             onTap: () => onChoose(time.id),
                             onLongPress: () => onEditSaved(time.id),

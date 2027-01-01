@@ -22,7 +22,10 @@ class StoppedTimer extends Equatable {
 
 /// Lo que ven las pantallas de la cocina.
 class KitchenViewState extends Equatable {
-  const KitchenViewState({required this.snapshot, this.stopped = const <StoppedTimer>[]});
+  const KitchenViewState({
+    required this.snapshot,
+    this.stopped = const <StoppedTimer>[],
+  });
 
   final KitchenSnapshot snapshot;
 
@@ -33,13 +36,14 @@ class KitchenViewState extends Equatable {
 
   /// Las tarjetas: los temporizadores en marcha o en pausa y los detenidos
   /// (que siguen en su sitio mientras se pueden deshacer), por creación.
-  List<KitchenTimer> get cards => <KitchenTimer>[
+  List<KitchenTimer> get cards =>
+      <KitchenTimer>[
         ...snapshot.active,
         for (final StoppedTimer stopped in stopped) stopped.timer,
       ]..sort((KitchenTimer a, KitchenTimer b) {
-          final int byCreation = a.createdAt.compareTo(b.createdAt);
-          return byCreation != 0 ? byCreation : a.id.compareTo(b.id);
-        });
+        final int byCreation = a.createdAt.compareTo(b.createdAt);
+        return byCreation != 0 ? byCreation : a.id.compareTo(b.id);
+      });
 
   StoppedTimer? stoppedOf(String timerId) {
     for (final StoppedTimer entry in stopped) {
@@ -57,7 +61,8 @@ class KitchenViewState extends Equatable {
 /// La cocina: los temporizadores con su cuenta atrás y lo que se hace con
 /// ellos.
 class KitchenCubit extends Cubit<KitchenViewState> {
-  KitchenCubit(this._dependencies) : super(KitchenViewState(snapshot: _dependencies.service.current)) {
+  KitchenCubit(this._dependencies)
+    : super(KitchenViewState(snapshot: _dependencies.service.current)) {
     _subscription = _dependencies.service.changes.listen(_onSnapshot);
   }
 
@@ -68,14 +73,14 @@ class KitchenCubit extends Cubit<KitchenViewState> {
   late final StreamSubscription<KitchenSnapshot> _subscription;
 
   void _onSnapshot(KitchenSnapshot snapshot) => emit(
-        KitchenViewState(
-          snapshot: snapshot,
-          stopped: <StoppedTimer>[
-            for (final StoppedTimer entry in state.stopped)
-              if (snapshot.now.difference(entry.stoppedAt) < undoWindow) entry,
-          ],
-        ),
-      );
+    KitchenViewState(
+      snapshot: snapshot,
+      stopped: <StoppedTimer>[
+        for (final StoppedTimer entry in state.stopped)
+          if (snapshot.now.difference(entry.stoppedAt) < undoWindow) entry,
+      ],
+    ),
+  );
 
   /// Segundos que quedan para deshacer [entry] («5»).
   int undoSecondsLeft(StoppedTimer entry) {
@@ -100,7 +105,10 @@ class KitchenCubit extends Cubit<KitchenViewState> {
     emit(
       KitchenViewState(
         snapshot: state.snapshot,
-        stopped: <StoppedTimer>[...state.stopped, StoppedTimer(timer: removed, stoppedAt: state.now)],
+        stopped: <StoppedTimer>[
+          ...state.stopped,
+          StoppedTimer(timer: removed, stoppedAt: state.now),
+        ],
       ),
     );
   }

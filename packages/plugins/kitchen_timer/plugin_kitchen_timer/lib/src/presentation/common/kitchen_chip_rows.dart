@@ -24,8 +24,8 @@ class KitchenChipRows extends MultiChildRenderObjectWidget {
     required this.runSpacing,
     required List<Widget> children,
     Widget? more,
-  })  : hasMore = more != null,
-        super(children: <Widget>[...children, ?more]);
+  }) : hasMore = more != null,
+       super(children: <Widget>[...children, ?more]);
 
   final int perRow;
 
@@ -40,7 +40,8 @@ class KitchenChipRows extends MultiChildRenderObjectWidget {
   final bool hasMore;
 
   @override
-  RenderKitchenChipRows createRenderObject(BuildContext context) => RenderKitchenChipRows(
+  RenderKitchenChipRows createRenderObject(BuildContext context) =>
+      RenderKitchenChipRows(
         perRow: perRow,
         maxRows: maxRows,
         spacing: spacing,
@@ -49,7 +50,10 @@ class KitchenChipRows extends MultiChildRenderObjectWidget {
       );
 
   @override
-  void updateRenderObject(BuildContext context, RenderKitchenChipRows renderObject) => renderObject
+  void updateRenderObject(
+    BuildContext context,
+    RenderKitchenChipRows renderObject,
+  ) => renderObject
     ..perRow = perRow
     ..maxRows = maxRows
     ..spacing = spacing
@@ -69,11 +73,11 @@ class RenderKitchenChipRows extends RenderBox
     required double spacing,
     required double runSpacing,
     bool hasMore = false,
-  })  : _perRow = perRow,
-        _maxRows = maxRows,
-        _spacing = spacing,
-        _runSpacing = runSpacing,
-        _hasMore = hasMore;
+  }) : _perRow = perRow,
+       _maxRows = maxRows,
+       _spacing = spacing,
+       _runSpacing = runSpacing,
+       _hasMore = hasMore;
 
   bool _hasMore;
   bool get hasMore => _hasMore;
@@ -140,9 +144,15 @@ class RenderKitchenChipRows extends RenderBox
       chips.add(child);
       child = childAfter(child);
     }
-    final RenderBox? more = hasMore && chips.isNotEmpty ? chips.removeLast() : null;
+    final RenderBox? more = hasMore && chips.isNotEmpty
+        ? chips.removeLast()
+        : null;
     int count = chips.length;
-    ({List<List<int>> rows, List<double> widths}) packed = _pack(chips, count, maxWidth);
+    ({List<List<int>> rows, List<double> widths}) packed = _pack(
+      chips,
+      count,
+      maxWidth,
+    );
     while (packed.rows.length > maxRows && count > 0) {
       count--;
       packed = _pack(chips, count, maxWidth);
@@ -181,11 +191,15 @@ class RenderKitchenChipRows extends RenderBox
     for (final List<int> row in rows) {
       row.sort();
     }
-    final List<int> order = <int>[for (int row = 0; row < rows.length; row++) row]
-      ..sort((int a, int b) => rows[a].first.compareTo(rows[b].first));
+    final List<int> order = <int>[
+      for (int row = 0; row < rows.length; row++) row,
+    ]..sort((int a, int b) => rows[a].first.compareTo(rows[b].first));
     final double width = constraints.hasBoundedWidth
         ? maxWidth
-        : widths.fold(0, (double widest, double rowWidth) => math.max(widest, rowWidth));
+        : widths.fold(
+            0,
+            (double widest, double rowWidth) => math.max(widest, rowWidth),
+          );
     double y = 0;
     for (final int row in order) {
       if (y > 0) {
@@ -206,7 +220,11 @@ class RenderKitchenChipRows extends RenderBox
 
   /// La fila (en el orden de [_pack]) donde cabe [more] al final: la que se
   /// ve la última o, si no cabe, una nueva. `null` si tampoco hay sitio.
-  int? _rowForMore(RenderBox more, ({List<List<int>> rows, List<double> widths}) packed, double maxWidth) {
+  int? _rowForMore(
+    RenderBox more,
+    ({List<List<int>> rows, List<double> widths}) packed,
+    double maxWidth,
+  ) {
     final List<List<int>> rows = packed.rows;
     if (rows.isNotEmpty) {
       int last = 0;
@@ -219,24 +237,35 @@ class RenderKitchenChipRows extends RenderBox
         return last;
       }
     }
-    return rows.length < maxRows && more.size.width <= maxWidth ? rows.length : null;
+    return rows.length < maxRows && more.size.width <= maxWidth
+        ? rows.length
+        : null;
   }
 
   /// De la más ancha a la más estrecha, cada una de las [count] primeras en
   /// la primera fila donde cabe: así las anchas se emparejan con las
   /// estrechas y salen menos filas.
-  ({List<List<int>> rows, List<double> widths}) _pack(List<RenderBox> chips, int count, double maxWidth) {
-    final List<int> byWidth = <int>[for (int index = 0; index < count; index++) index]
-      ..sort((int a, int b) {
-        final int byWidest = chips[b].size.width.compareTo(chips[a].size.width);
-        return byWidest != 0 ? byWidest : a.compareTo(b);
-      });
+  ({List<List<int>> rows, List<double> widths}) _pack(
+    List<RenderBox> chips,
+    int count,
+    double maxWidth,
+  ) {
+    final List<int> byWidth =
+        <int>[for (int index = 0; index < count; index++) index]
+          ..sort((int a, int b) {
+            final int byWidest = chips[b].size.width.compareTo(
+              chips[a].size.width,
+            );
+            return byWidest != 0 ? byWidest : a.compareTo(b);
+          });
     final List<List<int>> rows = <List<int>>[];
     final List<double> widths = <double>[];
     for (final int index in byWidth) {
       final double width = chips[index].size.width;
       int row = 0;
-      while (row < rows.length && (rows[row].length >= perRow || widths[row] + spacing + width > maxWidth)) {
+      while (row < rows.length &&
+          (rows[row].length >= perRow ||
+              widths[row] + spacing + width > maxWidth)) {
         row++;
       }
       if (row == rows.length) {
@@ -263,7 +292,8 @@ class RenderKitchenChipRows extends RenderBox
       final bool hit = result.addWithPaintOffset(
         offset: (chip.parentData! as KitchenChipRowsParentData).offset,
         position: position,
-        hitTest: (BoxHitTestResult result, Offset transformed) => chip.hitTest(result, position: transformed),
+        hitTest: (BoxHitTestResult result, Offset transformed) =>
+            chip.hitTest(result, position: transformed),
       );
       if (hit) {
         return true;
@@ -275,7 +305,10 @@ class RenderKitchenChipRows extends RenderBox
   @override
   void paint(PaintingContext context, Offset offset) {
     for (final RenderBox chip in _shown) {
-      context.paintChild(chip, (chip.parentData! as KitchenChipRowsParentData).offset + offset);
+      context.paintChild(
+        chip,
+        (chip.parentData! as KitchenChipRowsParentData).offset + offset,
+      );
     }
   }
 }

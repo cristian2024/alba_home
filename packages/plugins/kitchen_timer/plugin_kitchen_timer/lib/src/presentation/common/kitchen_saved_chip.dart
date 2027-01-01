@@ -29,17 +29,17 @@ class KitchenSavedChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-        onLongPress: onLongPress,
-        onLongPressHint: longPressHint,
-        child: GestureDetector(
-          onLongPress: onLongPress,
-          child: AppSavedChip(
-            label: label,
-            duration: duration,
-            selected: selected,
-            semanticLabel: semanticLabel,
-            onTap: onTap,
-          ),
-        ),
-      );
+    onLongPress: onLongPress,
+    onLongPressHint: longPressHint,
+    child: GestureDetector(
+      onLongPress: onLongPress,
+      child: AppSavedChip(
+        label: label,
+        duration: duration,
+        selected: selected,
+        semanticLabel: semanticLabel,
+        onTap: onTap,
+      ),
+    ),
+  );
 }

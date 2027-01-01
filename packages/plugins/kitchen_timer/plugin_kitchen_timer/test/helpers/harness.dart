@@ -19,8 +19,9 @@ import 'package:wall_clock/wall_clock.dart';
 const WallClock bogota = FixedOffsetWallClock(Duration(hours: -5));
 
 /// Hora local de Bogotá del 18 de noviembre de 2026.
-DateTime local(int hour, int minute, [int second = 0]) =>
-    bogota.localToUtc(2026, 11, 18, hour, minute).add(Duration(seconds: second));
+DateTime local(int hour, int minute, [int second = 0]) => bogota
+    .localToUtc(2026, 11, 18, hour, minute)
+    .add(Duration(seconds: second));
 
 /// Ids previsibles: «id-1», «id-2»…
 class SequentialIds implements IdGenerator {
@@ -32,25 +33,34 @@ class SequentialIds implements IdGenerator {
 
 /// El plugin con dobles en memoria, como lo compondría una app.
 class Harness {
-  Harness({DateTime? now, AlarmPermissions permissions = AlarmPermissions.granted})
-      : clock = FixedClock(now ?? local(13, 32)) {
+  Harness({
+    DateTime? now,
+    AlarmPermissions permissions = AlarmPermissions.granted,
+  }) : clock = FixedClock(now ?? local(13, 32)) {
     scheduler = InMemoryAlarmScheduler(clock: clock, permissions: permissions);
   }
 
   final ServiceLocator locator = ServiceLocator();
   final FixedClock clock;
   late final InMemoryAlarmScheduler scheduler;
-  final InMemoryKitchenTimerRepository repository = InMemoryKitchenTimerRepository();
+  final InMemoryKitchenTimerRepository repository =
+      InMemoryKitchenTimerRepository();
   final InMemoryAudioPlayback player = InMemoryAudioPlayback();
   final EventBus events = EventBus();
   final SequentialIds ids = SequentialIds();
   final LocalizationCoordinator localization = LocalizationCoordinator();
-  late final KitchenTimerPlugin plugin =
-      KitchenTimerPlugin(locator: locator, localization: localization, tickEvery: null);
+  late final KitchenTimerPlugin plugin = KitchenTimerPlugin(
+    locator: locator,
+    localization: localization,
+    tickEvery: null,
+  );
 
   /// Guarda [timers] antes de arrancar, como si vinieran de antes de un
   /// reinicio.
-  Future<void> start({List<KitchenTimer> timers = const <KitchenTimer>[], bool withAudio = true}) async {
+  Future<void> start({
+    List<KitchenTimer> timers = const <KitchenTimer>[],
+    bool withAudio = true,
+  }) async {
     for (final KitchenTimer timer in timers) {
       await repository.saveTimer(timer);
     }
@@ -73,7 +83,8 @@ class Harness {
     tick();
   }
 
-  KitchenTimerDependencies get dependencies => locator.get<KitchenTimerDependencies>();
+  KitchenTimerDependencies get dependencies =>
+      locator.get<KitchenTimerDependencies>();
 
   void tick() => dependencies.service.tick();
 
@@ -105,7 +116,11 @@ class Harness {
     final GoRouter router = GoRouter(
       initialLocation: location,
       routes: <RouteBase>[
-        GoRoute(path: '/', builder: (BuildContext context, GoRouterState state) => const Scaffold(body: Text('inicio'))),
+        GoRoute(
+          path: '/',
+          builder: (BuildContext context, GoRouterState state) =>
+              const Scaffold(body: Text('inicio')),
+        ),
         ...plugin.routes,
       ],
     );

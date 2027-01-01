@@ -49,7 +49,6 @@ class NewTimerScreen extends StatelessWidget {
   static const double sideGap = AppSpacing.s600;
   static const double minSideGap = AppSpacing.s200;
 
-
   Future<void> _start(BuildContext context) async {
     if (await context.read<NewTimerCubit>().start()) {
       onClose();
@@ -87,11 +86,15 @@ class NewTimerScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final KitchenTranslations$kitchen$newScreen$es screenStrings = kitchenStrings.kitchen.newScreen;
+    final KitchenTranslations$kitchen$newScreen$es screenStrings =
+        kitchenStrings.kitchen.newScreen;
     final AppThemeColors theme = AppThemeColors.of(context);
-    final TextStyle unitStyle = AppTypography.label.copyWith(color: theme.textSecondary);
+    final TextStyle unitStyle = AppTypography.label.copyWith(
+      color: theme.textSecondary,
+    );
     final String editHint = kitchenStrings.kitchen.editSaved.editHint;
-    final KitchenTranslations$kitchen$allSaved$es allStrings = kitchenStrings.kitchen.allSaved;
+    final KitchenTranslations$kitchen$allSaved$es allStrings =
+        kitchenStrings.kitchen.allSaved;
     return BlocBuilder<NewTimerCubit, NewTimerState>(
       builder: (BuildContext context, NewTimerState state) {
         final NewTimerCubit cubit = context.read<NewTimerCubit>();
@@ -109,15 +112,26 @@ class NewTimerScreen extends StatelessWidget {
                   action: AppButton(
                     label: screenStrings.start,
                     icon: AppIcons.play,
-                    onPressed: state.canStart ? () => unawaited(_start(context)) : null,
+                    onPressed: state.canStart
+                        ? () => unawaited(_start(context))
+                        : null,
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.s1000, AppSpacing.s200, AppSpacing.s800, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s1000,
+                    AppSpacing.s200,
+                    AppSpacing.s800,
+                    0,
+                  ),
                   child: LayoutBuilder(
                     builder: (BuildContext context, BoxConstraints constraints) {
-                      final double spare = constraints.maxWidth - KitchenDurationWheels.width;
-                      final double side = math.min(sideWidth, spare - minSideGap);
+                      final double spare =
+                          constraints.maxWidth - KitchenDurationWheels.width;
+                      final double side = math.min(
+                        sideWidth,
+                        spare - minSideGap,
+                      );
                       return Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: <Widget>[
@@ -135,17 +149,24 @@ class NewTimerScreen extends StatelessWidget {
                           SizedBox(
                             width: side,
                             child: Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.s100),
+                              padding: const EdgeInsets.only(
+                                top: AppSpacing.s100,
+                              ),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: <Widget>[
                                   AppSettingsField(
                                     label: screenStrings.name,
-                                    value: state.name.isEmpty ? screenStrings.noName : state.name,
+                                    value: state.name.isEmpty
+                                        ? screenStrings.noName
+                                        : state.name,
                                     onTap: () => unawaited(_editName(context)),
                                   ),
                                   const SizedBox(height: AppSpacing.s500),
-                                  Text(screenStrings.savedTimes, style: unitStyle),
+                                  Text(
+                                    screenStrings.savedTimes,
+                                    style: unitStyle,
+                                  ),
                                   const SizedBox(height: AppSpacing.s200),
                                   SizedBox(
                                     width: side,
@@ -156,21 +177,31 @@ class NewTimerScreen extends StatelessWidget {
                                       runSpacing: AppSpacing.s400,
                                       more: KitchenShowAllChip(
                                         label: allStrings.more,
-                                        semanticLabel: allStrings.moreSemantic(n: state.savedTimes.length),
+                                        semanticLabel: allStrings.moreSemantic(
+                                          n: state.savedTimes.length,
+                                        ),
                                         onTap: () => unawaited(_showAll(cubit)),
                                       ),
                                       children: <Widget>[
-                                        for (final SavedTime time in state.savedTimes)
+                                        for (final SavedTime time
+                                            in state.savedTimes)
                                           KitchenSavedChip(
                                             label: time.name,
-                                            duration: KitchenFormat.duration(time.duration),
-                                            selected: state.isSelected(time),
-                                            semanticLabel: screenStrings.savedSemantic(
-                                              name: time.name,
-                                              duration: KitchenFormat.duration(time.duration),
+                                            duration: KitchenFormat.duration(
+                                              time.duration,
                                             ),
+                                            selected: state.isSelected(time),
+                                            semanticLabel: screenStrings
+                                                .savedSemantic(
+                                                  name: time.name,
+                                                  duration:
+                                                      KitchenFormat.duration(
+                                                        time.duration,
+                                                      ),
+                                                ),
                                             onTap: () => cubit.choose(time),
-                                            onLongPress: () => onEditSaved(time.id),
+                                            onLongPress: () =>
+                                                onEditSaved(time.id),
                                             longPressHint: editHint,
                                           ),
                                       ],

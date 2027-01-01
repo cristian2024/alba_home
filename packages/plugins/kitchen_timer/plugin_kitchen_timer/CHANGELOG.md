@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.3 - 2027-01-01
+
+### Añadido
+
+- La hora a la que terminó un temporizador sigue el formato elegido (`time_format`). Las duraciones no cambian.
+
+### Corregido
+
+- «terminó a la 1:30» en lugar de «a las 1:30».
+
 ## 0.2.2 - 2026-12-31
 
 ### Cambiado

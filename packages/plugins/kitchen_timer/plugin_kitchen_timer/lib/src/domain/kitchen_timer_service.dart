@@ -14,7 +14,11 @@ import 'use_cases/sync_timer_schedule.dart';
 /// Lo que hay en la cocina en un instante: los temporizadores, los tiempos
 /// guardados y la hora con la que se calculan las cuentas atrás.
 class KitchenSnapshot extends Equatable {
-  const KitchenSnapshot({required this.now, this.timers = const <KitchenTimer>[], this.savedTimes = const <SavedTime>[]});
+  const KitchenSnapshot({
+    required this.now,
+    this.timers = const <KitchenTimer>[],
+    this.savedTimes = const <SavedTime>[],
+  });
 
   /// En UTC.
   final DateTime now;
@@ -29,17 +33,26 @@ class KitchenSnapshot extends Equatable {
   List<KitchenTimer> get finished => _withStatus(KitchenTimerStatus.finished);
 
   /// Los que están en marcha o en pausa.
-  List<KitchenTimer> get active =>
-      timers.where((KitchenTimer timer) => timer.status(now) != KitchenTimerStatus.finished).toList();
+  List<KitchenTimer> get active => timers
+      .where(
+        (KitchenTimer timer) =>
+            timer.status(now) != KitchenTimerStatus.finished,
+      )
+      .toList();
 
-  List<KitchenTimer> _withStatus(KitchenTimerStatus status) =>
-      timers.where((KitchenTimer timer) => timer.status(now) == status).toList();
+  List<KitchenTimer> _withStatus(KitchenTimerStatus status) => timers
+      .where((KitchenTimer timer) => timer.status(now) == status)
+      .toList();
 
-  KitchenSnapshot copyWith({DateTime? now, List<KitchenTimer>? timers, List<SavedTime>? savedTimes}) => KitchenSnapshot(
-        now: now ?? this.now,
-        timers: timers ?? this.timers,
-        savedTimes: savedTimes ?? this.savedTimes,
-      );
+  KitchenSnapshot copyWith({
+    DateTime? now,
+    List<KitchenTimer>? timers,
+    List<SavedTime>? savedTimes,
+  }) => KitchenSnapshot(
+    now: now ?? this.now,
+    timers: timers ?? this.timers,
+    savedTimes: savedTimes ?? this.savedTimes,
+  );
 
   @override
   List<Object?> get props => <Object?>[now, timers, savedTimes];
@@ -66,20 +79,22 @@ class KitchenTimerService implements ActiveTimersQuery {
     required Clock clock,
     required EventBus events,
     AudioPlayback? fallbackPlayer,
-  })  : _repository = repository,
-        _scheduler = scheduler,
-        _clock = clock,
-        _events = events,
-        _fallbackPlayer = fallbackPlayer,
-        _current = KitchenSnapshot(now: clock.nowUtc());
+  }) : _repository = repository,
+       _scheduler = scheduler,
+       _clock = clock,
+       _events = events,
+       _fallbackPlayer = fallbackPlayer,
+       _current = KitchenSnapshot(now: clock.nowUtc());
 
   final KitchenTimerRepository _repository;
   final AlarmScheduler _scheduler;
   final Clock _clock;
   final EventBus _events;
   final AudioPlayback? _fallbackPlayer;
-  final StreamController<KitchenSnapshot> _changes = StreamController<KitchenSnapshot>.broadcast();
-  final List<StreamSubscription<Object?>> _subscriptions = <StreamSubscription<Object?>>[];
+  final StreamController<KitchenSnapshot> _changes =
+      StreamController<KitchenSnapshot>.broadcast();
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
 
   /// Los terminados ya anunciados, por id y hora de fin: «+1 min» lo vuelve
   /// a anunciar al terminar otra vez.
@@ -107,8 +122,16 @@ class KitchenTimerService implements ActiveTimersQuery {
     );
     _announced.addAll(_current.finished.map(_keyOf));
     _subscriptions
-      ..add(_repository.watchTimers().listen((List<KitchenTimer> timers) => _update(timers: timers)))
-      ..add(_repository.watchSavedTimes().listen((List<SavedTime> saved) => _update(savedTimes: saved)))
+      ..add(
+        _repository.watchTimers().listen(
+          (List<KitchenTimer> timers) => _update(timers: timers),
+        ),
+      )
+      ..add(
+        _repository.watchSavedTimes().listen(
+          (List<SavedTime> saved) => _update(savedTimes: saved),
+        ),
+      )
       ..add(_scheduler.watchRinging().listen(_onRinging));
   }
 
@@ -117,7 +140,8 @@ class KitchenTimerService implements ActiveTimersQuery {
 
   void _onRinging(List<ScheduledAlarm> ringing) {
     final Set<String> ringingIds = <String>{
-      for (final ScheduledAlarm alarm in ringing) ?KitchenScheduleIds.timerIdOf(alarm.id),
+      for (final ScheduledAlarm alarm in ringing)
+        ?KitchenScheduleIds.timerIdOf(alarm.id),
     };
     for (final String id in _ringingIds.difference(ringingIds)) {
       unawaited(_removeIfStillFinished(id));
@@ -133,13 +157,18 @@ class KitchenTimerService implements ActiveTimersQuery {
 
   Future<void> _removeIfStillFinished(String id) async {
     final KitchenTimer? timer = await _repository.getTimer(id);
-    if (timer != null && timer.status(_clock.nowUtc()) == KitchenTimerStatus.finished) {
+    if (timer != null &&
+        timer.status(_clock.nowUtc()) == KitchenTimerStatus.finished) {
       await _repository.deleteTimer(id);
     }
   }
 
   void _update({List<KitchenTimer>? timers, List<SavedTime>? savedTimes}) {
-    final KitchenSnapshot next = _current.copyWith(now: _clock.nowUtc(), timers: timers, savedTimes: savedTimes);
+    final KitchenSnapshot next = _current.copyWith(
+      now: _clock.nowUtc(),
+      timers: timers,
+      savedTimes: savedTimes,
+    );
     final List<KitchenTimer> finished = next.finished;
     for (final KitchenTimer timer in finished) {
       _announce(timer);
@@ -156,13 +185,20 @@ class KitchenTimerService implements ActiveTimersQuery {
     }
   }
 
-  static String _keyOf(KitchenTimer timer) => '${timer.id}@${timer.endsAt?.toIso8601String()}';
+  static String _keyOf(KitchenTimer timer) =>
+      '${timer.id}@${timer.endsAt?.toIso8601String()}';
 
   void _announce(KitchenTimer timer) {
     if (!_announced.add(_keyOf(timer))) {
       return;
     }
-    _events.publish(TimerFinished(timerId: timer.id, name: timer.name, finishedAt: timer.endsAt!));
+    _events.publish(
+      TimerFinished(
+        timerId: timer.id,
+        name: timer.name,
+        finishedAt: timer.endsAt!,
+      ),
+    );
     unawaited(_ringFallback());
   }
 
@@ -170,7 +206,9 @@ class KitchenTimerService implements ActiveTimersQuery {
   /// su hora.
   Future<void> _ringFallback() async {
     final AudioPlayback? player = _fallbackPlayer;
-    if (player == null || _fallbackRinging || (await _scheduler.permissions()).canRing) {
+    if (player == null ||
+        _fallbackRinging ||
+        (await _scheduler.permissions()).canRing) {
       return;
     }
     _fallbackRinging = true;
@@ -192,7 +230,8 @@ class KitchenTimerService implements ActiveTimersQuery {
 
   @override
   Stream<List<ActiveTimer>> watchActiveTimers() {
-    final List<StreamSubscription<Object?>> subscriptions = <StreamSubscription<Object?>>[];
+    final List<StreamSubscription<Object?>> subscriptions =
+        <StreamSubscription<Object?>>[];
     List<ActiveTimer>? last;
     late final StreamController<List<ActiveTimer>> controller;
     void emit(KitchenSnapshot snapshot) {
@@ -206,7 +245,9 @@ class KitchenTimerService implements ActiveTimersQuery {
     controller = StreamController<List<ActiveTimer>>(
       onListen: () {
         emit(_current);
-        subscriptions.add(_changes.stream.listen(emit, onDone: controller.close));
+        subscriptions.add(
+          _changes.stream.listen(emit, onDone: controller.close),
+        );
       },
       // No devuelve el futuro de cancel(): `first` lo esperaría y, con el
       // reloj simulado de testWidgets, no se completa.
@@ -220,15 +261,17 @@ class KitchenTimerService implements ActiveTimersQuery {
   }
 
   static bool _sameTimers(List<ActiveTimer>? a, List<ActiveTimer> b) =>
-      a != null && a.length == b.length && Iterable<int>.generate(a.length).every((int i) => a[i] == b[i]);
+      a != null &&
+      a.length == b.length &&
+      Iterable<int>.generate(a.length).every((int i) => a[i] == b[i]);
 
   static ActiveTimer _toActive(KitchenTimer timer) => ActiveTimer(
-        timerId: timer.id,
-        name: timer.name,
-        duration: timer.duration,
-        endsAt: timer.endsAt,
-        pausedRemaining: timer.pausedRemaining,
-      );
+    timerId: timer.id,
+    name: timer.name,
+    duration: timer.duration,
+    endsAt: timer.endsAt,
+    pausedRemaining: timer.pausedRemaining,
+  );
 
   /// Sin esperar a las cancelaciones: con el reloj simulado de testWidgets no
   /// terminan.
