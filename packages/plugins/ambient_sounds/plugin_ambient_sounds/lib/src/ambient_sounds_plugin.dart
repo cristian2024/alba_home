@@ -11,6 +11,7 @@ import 'package:design_system/design_system.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:time_format/time_format.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import 'ambient_sounds_dependencies.dart';
@@ -53,6 +54,7 @@ class AmbientSoundsPlugin extends HomePlugin
   final Duration? _tickEvery;
   final StreamController<void> _languageChanges =
       StreamController<void>.broadcast();
+  StreamSubscription<TimeFormatter>? _timeFormatSubscription;
   Timer? _tickTimer;
 
   AmbientSoundsDependencies get _dependencies =>
@@ -71,7 +73,7 @@ class AmbientSoundsPlugin extends HomePlugin
   IconData get icon => AppIcons.waves.iconData;
 
   @override
-  String get version => '0.1.1';
+  String get version => '0.1.2';
 
   @override
   String get entryRoute => AmbientSoundsRoutes.base;
@@ -125,6 +127,9 @@ class AmbientSoundsPlugin extends HomePlugin
               dependencies.service.dispose(),
         );
         _localization.languageCode.addListener(_onLanguageChanged);
+        _timeFormatSubscription = TimeFormatCoordinator.instance.changes.listen(
+          (TimeFormatter formatter) => _onLanguageChanged(),
+        );
         final Duration? every = _tickEvery;
         if (every != null) {
           _tickTimer = Timer.periodic(
@@ -213,6 +218,8 @@ class AmbientSoundsPlugin extends HomePlugin
     _tickTimer?.cancel();
     _tickTimer = null;
     _localization.languageCode.removeListener(_onLanguageChanged);
+    unawaited(_timeFormatSubscription?.cancel());
+    _timeFormatSubscription = null;
     if (_locator.hasScope(pluginId)) {
       await _locator.dropScope(pluginId);
     }

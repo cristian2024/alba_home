@@ -17,6 +17,7 @@ import 'package:plugin_ambient_sounds/src/presentation/common/ambient_sounds_cub
 import 'package:plugin_ambient_sounds/src/presentation/common/sound_look.dart';
 import 'package:plugin_ambient_sounds/src/presentation/common/sounds_ambient.dart';
 import 'package:plugin_ambient_sounds/src/presentation/common/sounds_format.dart';
+import 'package:time_format/testing.dart';
 
 import 'helpers/harness.dart';
 
@@ -293,8 +294,8 @@ void main() {
 
   group('SoundsFormat', () {
     test('la hora local sin cero delante', () {
-      expect(SoundsFormat.time(local(23, 45), bogota), '23:45');
-      expect(SoundsFormat.time(local(6, 5), bogota), '6:05');
+      expect(SoundsFormat.clock(local(23, 45), bogota), 'las 23:45');
+      expect(SoundsFormat.clock(local(6, 5), bogota), 'las 6:05');
     });
 
     test('lo que falta, redondeado al minuto hacia arriba', () {
@@ -444,7 +445,7 @@ void main() {
       expect(plugin.nameKey, 'sounds.name');
       expect(plugin.descriptionKey, 'sounds.description');
       expect(plugin.icon, AppIcons.waves.iconData);
-      expect(plugin.version, '0.1.1');
+      expect(plugin.version, '0.1.2');
       expect(plugin.entryRoute, AmbientSoundsRoutes.base);
       expect(await plugin.isAvailable(), isTrue);
       expect(harness.localization.translate('sounds.name'), 'Sonidos');
@@ -550,6 +551,13 @@ void main() {
 
     expect(cubit.state.session, const SoundSession.stopped());
     await harness.dispose();
+  });
+
+  test('con 12 horas, las frases dicen «la 1:30 p. m.»', () {
+    final DateTime lunch = bogota.localToUtc(2026, 11, 18, 13, 30);
+    expect(SoundsFormat.clock(lunch, bogota), 'las 13:30');
+    useHours12();
+    expect(SoundsFormat.clock(lunch, bogota), 'la 1:30\u00A0p. m.');
   });
 }
 

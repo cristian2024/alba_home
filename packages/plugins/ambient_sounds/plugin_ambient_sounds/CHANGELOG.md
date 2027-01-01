@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.2 - 2027-01-01
+
+### Añadido
+
+- La hora del apagado automático sigue el formato elegido (`time_format`).
+
+### Corregido
+
+- «Apagar a la 1:30» en lugar de «a las 1:30».
+
 ## 0.1.1 - 2026-12-31
 
 ### Cambiado

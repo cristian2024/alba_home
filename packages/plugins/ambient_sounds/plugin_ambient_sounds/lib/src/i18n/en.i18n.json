@@ -56,6 +56,10 @@
       "fireplace": { "name": "Fireplace", "detail": "Crackling logs" },
       "storm": { "name": "Storm", "detail": "Distant thunder" },
       "crickets": { "name": "Crickets", "detail": "Summer night" }
+    },
+    "clockTime": {
+      "oneOClock": "{time}",
+      "anyOther": "{time}"
     }
   }
 }
