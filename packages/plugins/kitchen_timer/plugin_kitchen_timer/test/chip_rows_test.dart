@@ -12,14 +12,14 @@ class _Chip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GestureDetector(
-        onTap: () => taps.add(label),
-        child: Semantics(
-          button: true,
-          excludeSemantics: true,
-          label: label,
-          child: SizedBox(width: width, height: 40, child: Text(label)),
-        ),
-      );
+    onTap: () => taps.add(label),
+    child: Semantics(
+      button: true,
+      excludeSemantics: true,
+      label: label,
+      child: SizedBox(width: width, height: 40, child: Text(label)),
+    ),
+  );
 }
 
 void main() {
@@ -44,32 +44,51 @@ void main() {
       spacing: spacing,
       runSpacing: runSpacing,
       more: moreChip == null ? null : _Chip(moreChip.$1, moreChip.$2, taps),
-      children: <Widget>[for (final (String, double) chip in chips) _Chip(chip.$1, chip.$2, taps)],
+      children: <Widget>[
+        for (final (String, double) chip in chips)
+          _Chip(chip.$1, chip.$2, taps),
+      ],
     );
     await tester.pumpWidget(
       Directionality(
         textDirection: TextDirection.ltr,
         child: Align(
           alignment: Alignment.topLeft,
-          child: width == null ? UnconstrainedBox(child: rows) : SizedBox(width: width, child: rows),
+          child: width == null
+              ? UnconstrainedBox(child: rows)
+              : SizedBox(width: width, child: rows),
         ),
       ),
     );
   }
 
-  testWidgets('empareja anchas con estrechas y deja arriba la fila del más reciente', (WidgetTester tester) async {
-    await pumpRows(tester, <(String, double)>[('pasta', 100), ('huevo', 180), ('arroz', 100), ('té', 60)], width: 280);
+  testWidgets(
+    'empareja anchas con estrechas y deja arriba la fila del más reciente',
+    (WidgetTester tester) async {
+      await pumpRows(tester, <(String, double)>[
+        ('pasta', 100),
+        ('huevo', 180),
+        ('arroz', 100),
+        ('té', 60),
+      ], width: 280);
 
-    expect(tester.getTopLeft(find.text('pasta')), const Offset(35, 0));
-    expect(tester.getTopLeft(find.text('arroz')), const Offset(145, 0));
-    expect(tester.getTopLeft(find.text('huevo')), const Offset(15, 45));
-    expect(tester.getTopLeft(find.text('té')), const Offset(205, 45));
-    expect(tester.getSize(find.byType(KitchenChipRows)), const Size(280, 85));
-  });
+      expect(tester.getTopLeft(find.text('pasta')), const Offset(35, 0));
+      expect(tester.getTopLeft(find.text('arroz')), const Offset(145, 0));
+      expect(tester.getTopLeft(find.text('huevo')), const Offset(15, 45));
+      expect(tester.getTopLeft(find.text('té')), const Offset(205, 45));
+      expect(tester.getSize(find.byType(KitchenChipRows)), const Size(280, 85));
+    },
+  );
 
-  testWidgets('si no caben en las filas, quedan fuera las últimas', (WidgetTester tester) async {
+  testWidgets('si no caben en las filas, quedan fuera las últimas', (
+    WidgetTester tester,
+  ) async {
     final SemanticsHandle semantics = tester.ensureSemantics();
-    await pumpRows(tester, <(String, double)>[('a', 200), ('b', 200), ('c', 200)]);
+    await pumpRows(tester, <(String, double)>[
+      ('a', 200),
+      ('b', 200),
+      ('c', 200),
+    ]);
 
     expect(find.bySemanticsLabel('c'), findsNothing);
     expect(find.bySemanticsLabel('a'), findsOneWidget);
@@ -82,19 +101,33 @@ void main() {
   group('«Ver todos»', () {
     testWidgets('no sale si caben todas', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
-      await pumpRows(tester, <(String, double)>[('a', 100), ('b', 100)], more: ('todos', 60));
+      await pumpRows(
+        tester,
+        <(String, double)>[('a', 100), ('b', 100)],
+        more: ('todos', 60),
+      );
 
       expect(find.bySemanticsLabel('todos'), findsNothing);
-      await tester.tapAt(tester.getTopLeft(find.text('todos')) + const Offset(5, 5));
+      await tester.tapAt(
+        tester.getTopLeft(find.text('todos')) + const Offset(5, 5),
+      );
       expect(taps, isEmpty);
       semantics.dispose();
     });
 
-    testWidgets('si alguna queda fuera, va al final de la última fila', (WidgetTester tester) async {
+    testWidgets('si alguna queda fuera, va al final de la última fila', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpRows(
         tester,
-        <(String, double)>[('a', 100), ('b', 100), ('c', 100), ('d', 100), ('e', 100)],
+        <(String, double)>[
+          ('a', 100),
+          ('b', 100),
+          ('c', 100),
+          ('d', 100),
+          ('e', 100),
+        ],
         more: ('todos', 60),
       );
 
@@ -108,11 +141,19 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('si no cabe junto a las fichas, deja fuera una más', (WidgetTester tester) async {
+    testWidgets('si no cabe junto a las fichas, deja fuera una más', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpRows(
         tester,
-        <(String, double)>[('a', 140), ('b', 140), ('c', 140), ('d', 140), ('e', 140)],
+        <(String, double)>[
+          ('a', 140),
+          ('b', 140),
+          ('c', 140),
+          ('d', 140),
+          ('e', 140),
+        ],
         more: ('todos', 60),
       );
 
@@ -122,7 +163,9 @@ void main() {
       semantics.dispose();
     });
 
-    testWidgets('si la última fila está llena, abre otra para él', (WidgetTester tester) async {
+    testWidgets('si la última fila está llena, abre otra para él', (
+      WidgetTester tester,
+    ) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
       await pumpRows(
         tester,
@@ -139,7 +182,11 @@ void main() {
 
     testWidgets('aparece al añadirlo después', (WidgetTester tester) async {
       final SemanticsHandle semantics = tester.ensureSemantics();
-      final List<(String, double)> chips = <(String, double)>[('a', 200), ('b', 200), ('c', 200)];
+      final List<(String, double)> chips = <(String, double)>[
+        ('a', 200),
+        ('b', 200),
+        ('c', 200),
+      ];
       await pumpRows(tester, chips);
       expect(find.bySemanticsLabel('todos'), findsNothing);
 
@@ -149,26 +196,54 @@ void main() {
     });
   });
 
-  testWidgets('sin ancho fijo mide la fila más ancha', (WidgetTester tester) async {
-    await pumpRows(tester, <(String, double)>[('a', 50), ('b', 70), ('c', 30)], width: null, perRow: 1, maxRows: 3);
+  testWidgets('sin ancho fijo mide la fila más ancha', (
+    WidgetTester tester,
+  ) async {
+    await pumpRows(
+      tester,
+      <(String, double)>[('a', 50), ('b', 70), ('c', 30)],
+      width: null,
+      perRow: 1,
+      maxRows: 3,
+    );
 
     expect(tester.getSize(find.byType(KitchenChipRows)), const Size(70, 130));
   });
 
-  testWidgets('se recoloca al cambiar sus medidas', (WidgetTester tester) async {
+  testWidgets('se recoloca al cambiar sus medidas', (
+    WidgetTester tester,
+  ) async {
     await pumpRows(tester, <(String, double)>[('a', 100), ('b', 100)]);
     expect(tester.getTopLeft(find.text('b')).dy, 0);
 
-    await pumpRows(tester, <(String, double)>[('a', 100), ('b', 100)], perRow: 1);
+    await pumpRows(tester, <(String, double)>[
+      ('a', 100),
+      ('b', 100),
+    ], perRow: 1);
     expect(tester.getTopLeft(find.text('b')).dy, 45);
 
-    await pumpRows(tester, <(String, double)>[('a', 100), ('b', 100)], perRow: 1, maxRows: 1);
+    await pumpRows(
+      tester,
+      <(String, double)>[('a', 100), ('b', 100)],
+      perRow: 1,
+      maxRows: 1,
+    );
     expect(find.text('b').hitTestable(), findsNothing);
 
-    await pumpRows(tester, <(String, double)>[('a', 100), ('b', 100)], spacing: 20, runSpacing: 8);
+    await pumpRows(
+      tester,
+      <(String, double)>[('a', 100), ('b', 100)],
+      spacing: 20,
+      runSpacing: 8,
+    );
     expect(tester.getTopLeft(find.text('b')), const Offset(160, 0));
 
-    await pumpRows(tester, <(String, double)>[('a', 100), ('b', 100)], perRow: 1, runSpacing: 8);
+    await pumpRows(
+      tester,
+      <(String, double)>[('a', 100), ('b', 100)],
+      perRow: 1,
+      runSpacing: 8,
+    );
     expect(tester.getTopLeft(find.text('b')).dy, 48);
   });
 }

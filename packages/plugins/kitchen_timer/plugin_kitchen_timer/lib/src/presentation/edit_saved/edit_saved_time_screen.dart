@@ -15,7 +15,11 @@ import 'edit_saved_time_cubit.dart';
 /// guardado. Como 05.3, con las ruedas y el nombre, pero guarda en lugar de
 /// empezar y, donde iban las fichas, deja borrarlo.
 class EditSavedTimeScreen extends StatelessWidget {
-  const EditSavedTimeScreen({super.key, required this.onClose, required this.onEditName});
+  const EditSavedTimeScreen({
+    super.key,
+    required this.onClose,
+    required this.onEditName,
+  });
 
   final VoidCallback onClose;
 
@@ -44,8 +48,10 @@ class EditSavedTimeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final KitchenTranslations$kitchen$editSaved$es editStrings = kitchenStrings.kitchen.editSaved;
-    final KitchenTranslations$kitchen$newScreen$es newStrings = kitchenStrings.kitchen.newScreen;
+    final KitchenTranslations$kitchen$editSaved$es editStrings =
+        kitchenStrings.kitchen.editSaved;
+    final KitchenTranslations$kitchen$newScreen$es newStrings =
+        kitchenStrings.kitchen.newScreen;
     return BlocBuilder<EditSavedTimeCubit, EditSavedTimeState>(
       builder: (BuildContext context, EditSavedTimeState state) {
         final EditSavedTimeCubit cubit = context.read<EditSavedTimeCubit>();
@@ -63,55 +69,79 @@ class EditSavedTimeScreen extends StatelessWidget {
                   action: AppButton(
                     label: editStrings.save,
                     icon: AppIcons.check,
-                    onPressed: state.canSave ? () => unawaited(_save(context)) : null,
+                    onPressed: state.canSave
+                        ? () => unawaited(_save(context))
+                        : null,
                   ),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.s1000, AppSpacing.s200, AppSpacing.s800, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.s1000,
+                    AppSpacing.s200,
+                    AppSpacing.s800,
+                    0,
+                  ),
                   child: LayoutBuilder(
-                    builder: (BuildContext context, BoxConstraints constraints) {
-                      final double spare = constraints.maxWidth - KitchenDurationWheels.width;
-                      final double side = math.min(NewTimerScreen.sideWidth, spare - NewTimerScreen.minSideGap);
-                      return Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: <Widget>[
-                          KitchenDurationWheels(
-                            minutes: state.minutes,
-                            seconds: state.seconds,
-                            onMinutesChanged: cubit.setMinutes,
-                            onSecondsChanged: cubit.setSeconds,
-                            minutesUnit: newStrings.minutes,
-                            secondsUnit: newStrings.seconds,
-                            minutesLabel: newStrings.minutesWheel,
-                            secondsLabel: newStrings.secondsWheel,
-                          ),
-                          SizedBox(width: math.min(NewTimerScreen.sideGap, spare - side)),
-                          SizedBox(
-                            width: side,
-                            child: Padding(
-                              padding: const EdgeInsets.only(top: AppSpacing.s100),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: <Widget>[
-                                  AppSettingsField(
-                                    label: newStrings.name,
-                                    value: state.name,
-                                    onTap: () => unawaited(_editName(context)),
-                                  ),
-                                  const SizedBox(height: AppSpacing.s500),
-                                  AppButton(
-                                    label: editStrings.delete,
-                                    icon: AppIcons.trash,
-                                    variant: AppButtonVariant.secondary,
-                                    onPressed: state.missing ? null : () => unawaited(_delete(context)),
-                                  ),
-                                ],
+                    builder:
+                        (BuildContext context, BoxConstraints constraints) {
+                          final double spare =
+                              constraints.maxWidth -
+                              KitchenDurationWheels.width;
+                          final double side = math.min(
+                            NewTimerScreen.sideWidth,
+                            spare - NewTimerScreen.minSideGap,
+                          );
+                          return Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: <Widget>[
+                              KitchenDurationWheels(
+                                minutes: state.minutes,
+                                seconds: state.seconds,
+                                onMinutesChanged: cubit.setMinutes,
+                                onSecondsChanged: cubit.setSeconds,
+                                minutesUnit: newStrings.minutes,
+                                secondsUnit: newStrings.seconds,
+                                minutesLabel: newStrings.minutesWheel,
+                                secondsLabel: newStrings.secondsWheel,
                               ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                              SizedBox(
+                                width: math.min(
+                                  NewTimerScreen.sideGap,
+                                  spare - side,
+                                ),
+                              ),
+                              SizedBox(
+                                width: side,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppSpacing.s100,
+                                  ),
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: <Widget>[
+                                      AppSettingsField(
+                                        label: newStrings.name,
+                                        value: state.name,
+                                        onTap: () =>
+                                            unawaited(_editName(context)),
+                                      ),
+                                      const SizedBox(height: AppSpacing.s500),
+                                      AppButton(
+                                        label: editStrings.delete,
+                                        icon: AppIcons.trash,
+                                        variant: AppButtonVariant.secondary,
+                                        onPressed: state.missing
+                                            ? null
+                                            : () => unawaited(_delete(context)),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          );
+                        },
                   ),
                 ),
               ],

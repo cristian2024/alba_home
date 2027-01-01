@@ -40,7 +40,8 @@ class KitchenScreen extends StatelessWidget {
   final Future<String?> Function() onShowAllSaved;
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<KitchenCubit, KitchenViewState>(
+  Widget build(BuildContext context) =>
+      BlocBuilder<KitchenCubit, KitchenViewState>(
         builder: (BuildContext context, KitchenViewState state) {
           final List<KitchenTimer> cards = state.cards;
           final Widget body;
@@ -54,7 +55,11 @@ class KitchenScreen extends StatelessWidget {
               onShowAllSaved: onShowAllSaved,
             );
           } else if (cards.length == 1 && state.stopped.isEmpty) {
-            body = _SingleTimer(timer: cards.single, now: state.now, onCreate: onCreate);
+            body = _SingleTimer(
+              timer: cards.single,
+              now: state.now,
+              onCreate: onCreate,
+            );
           } else {
             body = _TimerCards(state: state, cards: cards, onCreate: onCreate);
           }
@@ -105,7 +110,11 @@ class _EmptyKitchen extends StatelessWidget {
       children: <Widget>[
         KitchenHeader(
           title: strings.title,
-          action: AppButton(label: strings.otherTime, icon: AppIcons.plus, onPressed: onCreate),
+          action: AppButton(
+            label: strings.otherTime,
+            icon: AppIcons.plus,
+            onPressed: onCreate,
+          ),
         ),
         const Flexible(child: SizedBox(height: emptyGap)),
         Text(
@@ -137,7 +146,10 @@ class _EmptyKitchen extends StatelessWidget {
                 KitchenSavedChip(
                   label: time.name,
                   duration: KitchenFormat.duration(time.duration),
-                  semanticLabel: strings.savedSemantic(name: time.name, duration: KitchenFormat.duration(time.duration)),
+                  semanticLabel: strings.savedSemantic(
+                    name: time.name,
+                    duration: KitchenFormat.duration(time.duration),
+                  ),
                   onTap: () => cubit.start(time),
                   onLongPress: () => onEditSaved(time.id),
                   longPressHint: strings.editSaved.editHint,
@@ -153,7 +165,11 @@ class _EmptyKitchen extends StatelessWidget {
 
 /// 05.2b: un solo temporizador, con la cuenta atrás de 160.
 class _SingleTimer extends StatelessWidget {
-  const _SingleTimer({required this.timer, required this.now, required this.onCreate});
+  const _SingleTimer({
+    required this.timer,
+    required this.now,
+    required this.onCreate,
+  });
 
   /// Ancho de la barra de progreso de Penpot.
   static const double trackWidth = 571;
@@ -198,7 +214,11 @@ class _SingleTimer extends StatelessWidget {
           semanticLabel: KitchenFormat.spoken(remaining),
         ),
         const Flexible(child: SizedBox(height: AppSpacing.s600)),
-        KitchenProgressTrack(progress: timer.progress(now), active: !paused, width: trackWidth),
+        KitchenProgressTrack(
+          progress: timer.progress(now),
+          active: !paused,
+          width: trackWidth,
+        ),
         const Flexible(child: SizedBox(height: buttonsGap)),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -213,9 +233,12 @@ class _SingleTimer extends StatelessWidget {
             const SizedBox(width: AppSpacing.s400),
             AppIconButton(
               icon: paused ? AppIcons.play : AppIcons.pause,
-              semanticLabel: paused ? cardStrings.resume(name: name) : cardStrings.pause(name: name),
+              semanticLabel: paused
+                  ? cardStrings.resume(name: name)
+                  : cardStrings.pause(name: name),
               variant: AppButtonVariant.primary,
-              onPressed: () => paused ? cubit.resume(timer.id) : cubit.pause(timer.id),
+              onPressed: () =>
+                  paused ? cubit.resume(timer.id) : cubit.pause(timer.id),
             ),
             const SizedBox(width: stopGap),
             AppIconButton(
@@ -234,7 +257,11 @@ class _SingleTimer extends StatelessWidget {
 
 /// 05.2: varias tarjetas. Hasta tres caben centradas; con más, se desliza.
 class _TimerCards extends StatelessWidget {
-  const _TimerCards({required this.state, required this.cards, required this.onCreate});
+  const _TimerCards({
+    required this.state,
+    required this.cards,
+    required this.onCreate,
+  });
 
   static const int fitting = 3;
 
@@ -246,29 +273,51 @@ class _TimerCards extends StatelessWidget {
   Widget build(BuildContext context) {
     final KitchenTranslations$kitchen$es strings = kitchenStrings.kitchen;
     final List<KitchenTimer> active = state.snapshot.active;
-    final int paused = active.where((KitchenTimer timer) => timer.isPaused).length;
+    final int paused = active
+        .where((KitchenTimer timer) => timer.isPaused)
+        .length;
     final List<Widget> tiles = <Widget>[
-      for (final KitchenTimer timer in cards) KitchenTimerCard(key: ValueKey<String>(timer.id), timer: timer, state: state),
+      for (final KitchenTimer timer in cards)
+        KitchenTimerCard(
+          key: ValueKey<String>(timer.id),
+          timer: timer,
+          state: state,
+        ),
     ];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: <Widget>[
         KitchenHeader(
           title: strings.title,
-          subtitle: KitchenFormat.summary(running: active.length - paused, paused: paused),
-          action: AppButton(label: strings.newTimer, icon: AppIcons.plus, onPressed: onCreate),
+          subtitle: KitchenFormat.summary(
+            running: active.length - paused,
+            paused: paused,
+          ),
+          action: AppButton(
+            label: strings.newTimer,
+            icon: AppIcons.plus,
+            onPressed: onCreate,
+          ),
         ),
         const SizedBox(height: AppSpacing.s500),
         SizedBox(
           height: AppTimerCard.height,
           child: cards.length <= fitting
-              ? Row(mainAxisAlignment: MainAxisAlignment.center, spacing: AppSpacing.s400, children: tiles)
+              ? Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  spacing: AppSpacing.s400,
+                  children: tiles,
+                )
               : ListView.separated(
                   scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.s800),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.s800,
+                  ),
                   itemCount: tiles.length,
-                  separatorBuilder: (BuildContext context, int index) => const SizedBox(width: AppSpacing.s400),
-                  itemBuilder: (BuildContext context, int index) => tiles[index],
+                  separatorBuilder: (BuildContext context, int index) =>
+                      const SizedBox(width: AppSpacing.s400),
+                  itemBuilder: (BuildContext context, int index) =>
+                      tiles[index],
                 ),
         ),
       ],

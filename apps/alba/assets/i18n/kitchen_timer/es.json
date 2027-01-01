@@ -98,7 +98,7 @@
     },
     "finished": {
       "title": "{name} {ready}",
-      "message": "Temporizador de {duration} · terminó a las {time}",
+      "message": "Temporizador de {duration} · terminó a {time}",
       "addMinute": "Añadir 1 min",
       "stop": "Detener",
       "addMinuteSemantic": "Añadir 1 minuto a {name}",
@@ -133,6 +133,10 @@
       "moreSemantic": "Ver los {n} tiempos guardados",
       "hintStart": "Toca uno para empezar a contar; mantén pulsado para editarlo.",
       "hintChoose": "Toca uno para elegirlo; mantén pulsado para editarlo."
+    },
+    "clockTime": {
+      "oneOClock": "la {time}",
+      "anyOther": "las {time}"
     }
   }
 }

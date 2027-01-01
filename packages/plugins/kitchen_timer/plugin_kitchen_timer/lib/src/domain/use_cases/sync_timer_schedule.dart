@@ -6,7 +6,8 @@ import '../kitchen_sound.dart';
 
 /// Textos de la notificación del sistema para [timer] (título, cuerpo y botón
 /// que lo detiene), ya traducidos. Los pone la capa de presentación.
-typedef KitchenNotificationTexts = ({String title, String? body, String? stop}) Function(KitchenTimer timer);
+typedef KitchenNotificationTexts =
+    ({String title, String? body, String? stop}) Function(KitchenTimer timer);
 
 /// Ids con los que los temporizadores se programan en el `AlarmScheduler`
 /// que comparten con la alarma: llevan un prefijo propio para no tocar nunca
@@ -17,8 +18,9 @@ abstract final class KitchenScheduleIds {
   static String of(String timerId) => '$prefix$timerId';
 
   /// El id del temporizador de [scheduledId], o `null` si no es de la cocina.
-  static String? timerIdOf(String scheduledId) =>
-      scheduledId.startsWith(prefix) ? scheduledId.substring(prefix.length) : null;
+  static String? timerIdOf(String scheduledId) => scheduledId.startsWith(prefix)
+      ? scheduledId.substring(prefix.length)
+      : null;
 }
 
 /// Pone lo programado en Android de acuerdo con lo guardado: cada temporizador
@@ -34,10 +36,10 @@ class SyncTimerSchedule {
     required AlarmScheduler scheduler,
     required Clock clock,
     required KitchenNotificationTexts texts,
-  })  : _repository = repository,
-        _scheduler = scheduler,
-        _clock = clock,
-        _texts = texts;
+  }) : _repository = repository,
+       _scheduler = scheduler,
+       _clock = clock,
+       _texts = texts;
 
   final KitchenTimerRepository _repository;
   final AlarmScheduler _scheduler;
@@ -47,7 +49,8 @@ class SyncTimerSchedule {
   Future<void> call() async {
     final DateTime now = _clock.nowUtc();
     final Map<String, KitchenTimer> timers = <String, KitchenTimer>{
-      for (final KitchenTimer timer in await _repository.getTimers()) timer.id: timer,
+      for (final KitchenTimer timer in await _repository.getTimers())
+        timer.id: timer,
     };
     for (final KitchenTimer timer in timers.values) {
       final DateTime? endsAt = timer.endsAt;
@@ -71,7 +74,8 @@ class SyncTimerSchedule {
         await _scheduler.cancel(scheduled.id);
       }
     }
-    for (final ScheduledAlarm ringing in await _scheduler.watchRinging().first) {
+    for (final ScheduledAlarm ringing
+        in await _scheduler.watchRinging().first) {
       final String? timerId = KitchenScheduleIds.timerIdOf(ringing.id);
       if (timerId != null && !timers.containsKey(timerId)) {
         await _scheduler.stop(ringing.id);

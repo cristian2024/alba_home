@@ -19,6 +19,7 @@ import 'package:plugin_kitchen_timer/src/presentation/common/kitchen_ambient.dar
 import 'package:plugin_kitchen_timer/src/presentation/common/kitchen_format.dart';
 import 'package:plugin_kitchen_timer/src/presentation/kitchen/kitchen_cubit.dart';
 import 'package:plugin_kitchen_timer/src/presentation/new_timer/new_timer_cubit.dart';
+import 'package:time_format/testing.dart';
 
 import 'helpers/harness.dart';
 
@@ -958,7 +959,7 @@ void main() {
       expect(harness.plugin.id, 'kitchen_timer');
       expect(harness.plugin.nameKey, 'kitchen.name');
       expect(harness.plugin.descriptionKey, 'kitchen.description');
-      expect(harness.plugin.version, '0.2.2');
+      expect(harness.plugin.version, '0.2.3');
       expect(harness.plugin.entryRoute, KitchenRoutes.base);
       expect(harness.plugin.icon, isNotNull);
       expect(await harness.plugin.isAvailable(), isTrue);
@@ -1240,5 +1241,12 @@ void main() {
         'Horno',
       ]);
     });
+  });
+
+  test('con 12 horas, las frases dicen «la 1:30 p. m.»', () {
+    final DateTime lunch = bogota.localToUtc(2026, 11, 18, 13, 30);
+    expect(KitchenFormat.clock(lunch, bogota), 'las 13:30');
+    useHours12();
+    expect(KitchenFormat.clock(lunch, bogota), 'la 1:30\u00A0p. m.');
   });
 }

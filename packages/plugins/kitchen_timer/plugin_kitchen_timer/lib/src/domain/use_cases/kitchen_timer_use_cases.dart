@@ -17,17 +17,32 @@ class StartTimer {
   final Clock _clock;
   final SyncTimerSchedule _sync;
 
-  Future<KitchenTimer> call({required String name, required Duration duration}) async {
+  Future<KitchenTimer> call({
+    required String name,
+    required Duration duration,
+  }) async {
     final DateTime now = _clock.nowUtc();
     final String trimmed = name.trim();
-    final KitchenTimer timer = KitchenTimer.start(id: _ids.newId(), name: trimmed, duration: duration, now: now);
+    final KitchenTimer timer = KitchenTimer.start(
+      id: _ids.newId(),
+      name: trimmed,
+      duration: duration,
+      now: now,
+    );
     await _repository.saveTimer(timer);
     if (trimmed.isNotEmpty) {
       final List<SavedTime> saved = await _repository.getSavedTimes();
-      final SavedTime? existing = saved.where((SavedTime time) => time.isNamed(trimmed)).firstOrNull;
+      final SavedTime? existing = saved
+          .where((SavedTime time) => time.isNamed(trimmed))
+          .firstOrNull;
       await _repository.saveSavedTime(
         existing?.usedFor(duration, now) ??
-            SavedTime(id: _ids.newId(), name: trimmed, duration: duration, lastUsedAt: now),
+            SavedTime(
+              id: _ids.newId(),
+              name: trimmed,
+              duration: duration,
+              lastUsedAt: now,
+            ),
       );
     }
     await _sync();
@@ -41,7 +56,8 @@ class StartSavedTime {
 
   final StartTimer _start;
 
-  Future<KitchenTimer> call(SavedTime time) => _start(name: time.name, duration: time.duration);
+  Future<KitchenTimer> call(SavedTime time) =>
+      _start(name: time.name, duration: time.duration);
 }
 
 /// Pone los tiempos guardados la primera vez, si no hay ninguno: los de 05.1
@@ -86,9 +102,15 @@ class EditSavedTime {
 
   final KitchenTimerRepository _repository;
 
-  Future<bool> call(String id, {required String name, required Duration duration}) async {
+  Future<bool> call(
+    String id, {
+    required String name,
+    required Duration duration,
+  }) async {
     final List<SavedTime> saved = await _repository.getSavedTimes();
-    final SavedTime? time = saved.where((SavedTime time) => time.id == id).firstOrNull;
+    final SavedTime? time = saved
+        .where((SavedTime time) => time.id == id)
+        .firstOrNull;
     if (time == null) {
       return false;
     }
@@ -97,7 +119,9 @@ class EditSavedTime {
         await _repository.deleteSavedTime(other.id);
       }
     }
-    await _repository.saveSavedTime(time.edited(name: name, duration: duration));
+    await _repository.saveSavedTime(
+      time.edited(name: name, duration: duration),
+    );
     return true;
   }
 }
@@ -121,7 +145,10 @@ class _UpdateTimer {
   final Clock _clock;
   final SyncTimerSchedule _sync;
 
-  Future<KitchenTimer?> call(String id, KitchenTimer Function(KitchenTimer timer, DateTime now) change) async {
+  Future<KitchenTimer?> call(
+    String id,
+    KitchenTimer Function(KitchenTimer timer, DateTime now) change,
+  ) async {
     final KitchenTimer? timer = await _repository.getTimer(id);
     if (timer == null) {
       return null;
@@ -135,34 +162,47 @@ class _UpdateTimer {
 
 /// Pausa el temporizador [id]: deja de contar y deja de estar programado.
 class PauseTimer {
-  PauseTimer(KitchenTimerRepository repository, Clock clock, SyncTimerSchedule sync)
-      : _update = _UpdateTimer(repository, clock, sync);
+  PauseTimer(
+    KitchenTimerRepository repository,
+    Clock clock,
+    SyncTimerSchedule sync,
+  ) : _update = _UpdateTimer(repository, clock, sync);
 
   final _UpdateTimer _update;
 
-  Future<KitchenTimer?> call(String id) => _update(id, (KitchenTimer timer, DateTime now) => timer.pause(now));
+  Future<KitchenTimer?> call(String id) =>
+      _update(id, (KitchenTimer timer, DateTime now) => timer.pause(now));
 }
 
 /// Sigue con el temporizador [id] desde lo que le quedaba.
 class ResumeTimer {
-  ResumeTimer(KitchenTimerRepository repository, Clock clock, SyncTimerSchedule sync)
-      : _update = _UpdateTimer(repository, clock, sync);
+  ResumeTimer(
+    KitchenTimerRepository repository,
+    Clock clock,
+    SyncTimerSchedule sync,
+  ) : _update = _UpdateTimer(repository, clock, sync);
 
   final _UpdateTimer _update;
 
-  Future<KitchenTimer?> call(String id) => _update(id, (KitchenTimer timer, DateTime now) => timer.resume(now));
+  Future<KitchenTimer?> call(String id) =>
+      _update(id, (KitchenTimer timer, DateTime now) => timer.resume(now));
 }
 
 /// «+1 min» al temporizador [id]. Si estaba terminado y sonando, vuelve a
 /// contar un minuto y deja de sonar (programar el mismo id lo sustituye).
 class AddMinute {
-  AddMinute(KitchenTimerRepository repository, Clock clock, SyncTimerSchedule sync)
-      : _update = _UpdateTimer(repository, clock, sync);
+  AddMinute(
+    KitchenTimerRepository repository,
+    Clock clock,
+    SyncTimerSchedule sync,
+  ) : _update = _UpdateTimer(repository, clock, sync);
 
   final _UpdateTimer _update;
 
-  Future<KitchenTimer?> call(String id) =>
-      _update(id, (KitchenTimer timer, DateTime now) => timer.add(kitchenExtraTime, now));
+  Future<KitchenTimer?> call(String id) => _update(
+    id,
+    (KitchenTimer timer, DateTime now) => timer.add(kitchenExtraTime, now),
+  );
 }
 
 /// Quita el temporizador [id] (detenido, o terminado y dado por visto): lo

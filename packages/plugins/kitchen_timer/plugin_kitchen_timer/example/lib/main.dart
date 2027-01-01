@@ -29,7 +29,12 @@ Future<void> main() async {
 /// Un temporizador de un escenario: le quedan [remaining] de [duration]; en
 /// pausa si [paused].
 class ExampleTimer {
-  const ExampleTimer(this.name, this.duration, this.remaining, {this.paused = false});
+  const ExampleTimer(
+    this.name,
+    this.duration,
+    this.remaining, {
+    this.paused = false,
+  });
 
   final String name;
   final Duration duration;
@@ -49,18 +54,39 @@ class ExampleScenario {
     ExampleScenario(
       label: '05.2 · tres',
       timers: <ExampleTimer>[
-        ExampleTimer('Pasta', Duration(minutes: 10), Duration(minutes: 8, seconds: 24)),
-        ExampleTimer('Arroz', Duration(minutes: 18), Duration(minutes: 14, seconds: 52)),
-        ExampleTimer('Huevos', Duration(minutes: 7), Duration(minutes: 3, seconds: 10), paused: true),
+        ExampleTimer(
+          'Pasta',
+          Duration(minutes: 10),
+          Duration(minutes: 8, seconds: 24),
+        ),
+        ExampleTimer(
+          'Arroz',
+          Duration(minutes: 18),
+          Duration(minutes: 14, seconds: 52),
+        ),
+        ExampleTimer(
+          'Huevos',
+          Duration(minutes: 7),
+          Duration(minutes: 3, seconds: 10),
+          paused: true,
+        ),
       ],
     ),
     ExampleScenario(
       label: '05.2b · uno',
-      timers: <ExampleTimer>[ExampleTimer('Pasta', Duration(minutes: 10), Duration(minutes: 8, seconds: 24))],
+      timers: <ExampleTimer>[
+        ExampleTimer(
+          'Pasta',
+          Duration(minutes: 10),
+          Duration(minutes: 8, seconds: 24),
+        ),
+      ],
     ),
     ExampleScenario(
       label: '05.5 · en 5 s',
-      timers: <ExampleTimer>[ExampleTimer('Pasta', Duration(minutes: 10), Duration(seconds: 5))],
+      timers: <ExampleTimer>[
+        ExampleTimer('Pasta', Duration(minutes: 10), Duration(seconds: 5)),
+      ],
     ),
     ExampleScenario(
       label: '05.6 · dos en 5 s',
@@ -74,17 +100,25 @@ class ExampleScenario {
 
 /// Todo lo que el ejemplo pone en memoria.
 class ExampleWorld {
-  ExampleWorld({Clock clock = const SystemClock(), Duration? tickEvery = const Duration(seconds: 1)})
-      : _clock = clock,
-        _tickEvery = tickEvery;
+  ExampleWorld({
+    Clock clock = const SystemClock(),
+    Duration? tickEvery = const Duration(seconds: 1),
+  }) : _clock = clock,
+       _tickEvery = tickEvery;
 
   final Clock _clock;
   final Duration? _tickEvery;
   final ServiceLocator locator = ServiceLocator.instance;
-  final InMemoryKitchenTimerRepository repository = InMemoryKitchenTimerRepository();
-  late final InMemoryAlarmScheduler scheduler = InMemoryAlarmScheduler(clock: _clock);
+  final InMemoryKitchenTimerRepository repository =
+      InMemoryKitchenTimerRepository();
+  late final InMemoryAlarmScheduler scheduler = InMemoryAlarmScheduler(
+    clock: _clock,
+  );
   final InMemoryAudioPlayback player = InMemoryAudioPlayback();
-  late final KitchenTimerPlugin plugin = KitchenTimerPlugin(locator: locator, tickEvery: _tickEvery);
+  late final KitchenTimerPlugin plugin = KitchenTimerPlugin(
+    locator: locator,
+    tickEvery: _tickEvery,
+  );
   int _nextId = 1;
 
   Future<void> start() async {
@@ -105,7 +139,9 @@ class ExampleWorld {
     for (int index = 0; index < scenario.timers.length; index++) {
       final ExampleTimer timer = scenario.timers[index];
       final String id = 'ejemplo-${_nextId++}';
-      final DateTime createdAt = now.subtract(timer.duration - timer.remaining).add(Duration(milliseconds: index));
+      final DateTime createdAt = now
+          .subtract(timer.duration - timer.remaining)
+          .add(Duration(milliseconds: index));
       await repository.saveTimer(
         timer.paused
             ? KitchenTimer.paused(
@@ -144,7 +180,11 @@ class KitchenTimerExampleApp extends StatefulWidget {
 class _KitchenTimerExampleAppState extends State<KitchenTimerExampleApp> {
   late final GoRouter _router = GoRouter(
     routes: <RouteBase>[
-      GoRoute(path: '/', builder: (BuildContext context, GoRouterState state) => _Controls(world: widget.world)),
+      GoRoute(
+        path: '/',
+        builder: (BuildContext context, GoRouterState state) =>
+            _Controls(world: widget.world),
+      ),
       ...widget.world.plugin.routes,
     ],
   );
@@ -157,14 +197,14 @@ class _KitchenTimerExampleAppState extends State<KitchenTimerExampleApp> {
 
   @override
   Widget build(BuildContext context) => MaterialApp.router(
-        title: 'Cocina',
-        debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
-        darkTheme: AppTheme.dark,
-        localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
-        supportedLocales: LocalizationCoordinator.supportedLocales,
-        routerConfig: _router,
-      );
+    title: 'Cocina',
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light,
+    darkTheme: AppTheme.dark,
+    localizationsDelegates: LocalizationCoordinator.localizationsDelegates,
+    supportedLocales: LocalizationCoordinator.supportedLocales,
+    routerConfig: _router,
+  );
 }
 
 /// Inicio del ejemplo: una fila de situaciones, los bloques que saldrían en
@@ -179,7 +219,8 @@ class _Controls extends StatefulWidget {
 }
 
 class _ControlsState extends State<_Controls> {
-  final List<StreamSubscription<Object?>> _subscriptions = <StreamSubscription<Object?>>[];
+  final List<StreamSubscription<Object?>> _subscriptions =
+      <StreamSubscription<Object?>>[];
   List<AmbientAlert> _alerts = const <AmbientAlert>[];
   List<AmbientStatus> _statuses = const <AmbientStatus>[];
 
@@ -189,8 +230,17 @@ class _ControlsState extends State<_Controls> {
   void initState() {
     super.initState();
     _subscriptions
-      ..add(_plugin.watchAlerts().listen((List<AmbientAlert> alerts) => setState(() => _alerts = alerts)))
-      ..add(_plugin.watchStatuses().listen((List<AmbientStatus> statuses) => setState(() => _statuses = statuses)));
+      ..add(
+        _plugin.watchAlerts().listen(
+          (List<AmbientAlert> alerts) => setState(() => _alerts = alerts),
+        ),
+      )
+      ..add(
+        _plugin.watchStatuses().listen(
+          (List<AmbientStatus> statuses) =>
+              setState(() => _statuses = statuses),
+        ),
+      );
   }
 
   @override
@@ -203,7 +253,10 @@ class _ControlsState extends State<_Controls> {
 
   @override
   Widget build(BuildContext context) {
-    final AmbientResolution resolution = AmbientAlertResolver.resolve(alerts: _alerts, statuses: _statuses);
+    final AmbientResolution resolution = AmbientAlertResolver.resolve(
+      alerts: _alerts,
+      statuses: _statuses,
+    );
     final AmbientAlert? fullScreen = resolution.fullScreen;
     return Scaffold(
       body: SafeArea(
@@ -233,7 +286,9 @@ class _ControlsState extends State<_Controls> {
                     AppButton(
                       label: 'Ver el aviso',
                       icon: AppIcons.bellRing,
-                      onPressed: () => context.push(fullScreen.route ?? KitchenRoutes.finished),
+                      onPressed: () => context.push(
+                        fullScreen.route ?? KitchenRoutes.finished,
+                      ),
                     ),
                 ],
               ),
@@ -245,7 +300,9 @@ class _ControlsState extends State<_Controls> {
                     SizedBox(
                       width: 140,
                       child: AppStatusBlock(
-                        icon: AppIcons.byCodepoint(status.icon.codePoint) ?? AppIcons.info,
+                        icon:
+                            AppIcons.byCodepoint(status.icon.codePoint) ??
+                            AppIcons.info,
                         value: status.label,
                         label: status.detail ?? '',
                         tone: AppTone.surface,

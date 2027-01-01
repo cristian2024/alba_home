@@ -17,7 +17,8 @@ class KitchenTimerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final KitchenTranslations$kitchen$card$es cardStrings = kitchenStrings.kitchen.card;
+    final KitchenTranslations$kitchen$card$es cardStrings =
+        kitchenStrings.kitchen.card;
     final KitchenCubit cubit = context.read<KitchenCubit>();
     final String name = KitchenFormat.name(timer.name);
     final StoppedTimer? stopped = state.stoppedOf(timer.id);
@@ -61,7 +62,9 @@ class KitchenTimerCard extends StatelessWidget {
       },
       onStop: () => cubit.stop(timer.id),
       onUndo: () => cubit.undo(timer.id),
-      undoCountdown: stopped == null ? null : cardStrings.undoCountdown(seconds: cubit.undoSecondsLeft(stopped)),
+      undoCountdown: stopped == null
+          ? null
+          : cardStrings.undoCountdown(seconds: cubit.undoSecondsLeft(stopped)),
     );
   }
 }
@@ -69,7 +72,12 @@ class KitchenTimerCard extends StatelessWidget {
 /// Barra de progreso de 8 de la vista de un temporizador (05.2b), como la de
 /// la tarjeta: ámbar en marcha, gris en pausa.
 class KitchenProgressTrack extends StatelessWidget {
-  const KitchenProgressTrack({super.key, required this.progress, required this.active, required this.width});
+  const KitchenProgressTrack({
+    super.key,
+    required this.progress,
+    required this.active,
+    required this.width,
+  });
 
   final double progress;
   final bool active;

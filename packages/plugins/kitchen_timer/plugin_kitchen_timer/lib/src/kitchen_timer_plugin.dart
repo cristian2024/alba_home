@@ -13,6 +13,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kitchen_timer_contract/kitchen_timer_contract.dart';
 import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
+import 'package:time_format/time_format.dart';
 import 'package:wall_clock/wall_clock.dart';
 
 import 'domain/kitchen_timer_service.dart';
@@ -68,6 +69,7 @@ class KitchenTimerPlugin extends HomePlugin
   final Duration? _tickEvery;
   final StreamController<void> _languageChanges =
       StreamController<void>.broadcast();
+  StreamSubscription<TimeFormatter>? _timeFormatSubscription;
   Timer? _ticker;
 
   KitchenTimerDependencies get _dependencies =>
@@ -86,7 +88,7 @@ class KitchenTimerPlugin extends HomePlugin
   IconData get icon => AppIcons.timer.iconData;
 
   @override
-  String get version => '0.2.2';
+  String get version => '0.2.3';
 
   @override
   String get entryRoute => KitchenRoutes.base;
@@ -182,6 +184,9 @@ class KitchenTimerPlugin extends HomePlugin
           )
           ..registerSingleton<ActiveTimersQuery>(service);
         _localization.languageCode.addListener(_onLanguageChanged);
+        _timeFormatSubscription = TimeFormatCoordinator.instance.changes.listen(
+          (TimeFormatter formatter) => _onLanguageChanged(),
+        );
         final Duration? every = _tickEvery;
         if (every != null) {
           _ticker = Timer.periodic(every, (Timer timer) => service.tick());
@@ -382,6 +387,8 @@ class KitchenTimerPlugin extends HomePlugin
     _ticker?.cancel();
     _ticker = null;
     _localization.languageCode.removeListener(_onLanguageChanged);
+    unawaited(_timeFormatSubscription?.cancel());
+    _timeFormatSubscription = null;
     if (_locator.hasScope(pluginId)) {
       await _locator.dropScope(pluginId);
     }

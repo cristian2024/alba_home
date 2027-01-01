@@ -133,6 +133,10 @@
       "moreSemantic": "See all {n} saved times",
       "hintStart": "Tap one to start counting; hold to edit it.",
       "hintChoose": "Tap one to choose it; hold to edit it."
+    },
+    "clockTime": {
+      "oneOClock": "{time}",
+      "anyOther": "{time}"
     }
   }
 }

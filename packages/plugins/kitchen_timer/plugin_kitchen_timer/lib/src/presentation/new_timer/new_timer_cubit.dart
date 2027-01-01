@@ -32,14 +32,20 @@ class NewTimerState extends Equatable {
   bool get canStart => duration > Duration.zero;
 
   /// Si la ficha de [time] es lo elegido ahora: mismo nombre y mismo tiempo.
-  bool isSelected(SavedTime time) => time.isNamed(name) && time.duration == duration;
+  bool isSelected(SavedTime time) =>
+      time.isNamed(name) && time.duration == duration;
 
-  NewTimerState copyWith({int? minutes, int? seconds, String? name, List<SavedTime>? savedTimes}) => NewTimerState(
-        minutes: minutes ?? this.minutes,
-        seconds: seconds ?? this.seconds,
-        name: name ?? this.name,
-        savedTimes: savedTimes ?? this.savedTimes,
-      );
+  NewTimerState copyWith({
+    int? minutes,
+    int? seconds,
+    String? name,
+    List<SavedTime>? savedTimes,
+  }) => NewTimerState(
+    minutes: minutes ?? this.minutes,
+    seconds: seconds ?? this.seconds,
+    name: name ?? this.name,
+    savedTimes: savedTimes ?? this.savedTimes,
+  );
 
   @override
   List<Object?> get props => <Object?>[minutes, seconds, name, savedTimes];
@@ -48,8 +54,11 @@ class NewTimerState extends Equatable {
 /// «Nuevo temporizador»: ruedas, nombre y tiempos guardados. Empieza con el
 /// tiempo guardado más reciente ya elegido, como en 05.3.
 class NewTimerCubit extends Cubit<NewTimerState> {
-  NewTimerCubit(this._dependencies) : super(_initial(_dependencies.service.current.savedTimes)) {
-    _subscription = _dependencies.service.changes.listen((KitchenSnapshot snapshot) {
+  NewTimerCubit(this._dependencies)
+    : super(_initial(_dependencies.service.current.savedTimes)) {
+    _subscription = _dependencies.service.changes.listen((
+      KitchenSnapshot snapshot,
+    ) {
       if (snapshot.savedTimes != state.savedTimes) {
         emit(state.copyWith(savedTimes: snapshot.savedTimes));
       }
@@ -76,20 +85,22 @@ class NewTimerCubit extends Cubit<NewTimerState> {
     );
   }
 
-  void setMinutes(int minutes) => emit(state.copyWith(minutes: minutes.clamp(0, maxMinutes)));
+  void setMinutes(int minutes) =>
+      emit(state.copyWith(minutes: minutes.clamp(0, maxMinutes)));
 
-  void setSeconds(int seconds) => emit(state.copyWith(seconds: seconds.clamp(0, 59)));
+  void setSeconds(int seconds) =>
+      emit(state.copyWith(seconds: seconds.clamp(0, 59)));
 
   void setName(String name) => emit(state.copyWith(name: name.trim()));
 
   /// Pone en las ruedas y en el nombre el tiempo guardado [time].
   void choose(SavedTime time) => emit(
-        state.copyWith(
-          minutes: time.duration.inMinutes.clamp(0, maxMinutes),
-          seconds: time.duration.inSeconds % 60,
-          name: time.name,
-        ),
-      );
+    state.copyWith(
+      minutes: time.duration.inMinutes.clamp(0, maxMinutes),
+      seconds: time.duration.inSeconds % 60,
+      name: time.name,
+    ),
+  );
 
   /// Empieza el temporizador. Devuelve `false` si está a cero.
   Future<bool> start() async {
