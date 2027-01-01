@@ -5,7 +5,7 @@
     "date": "{weekday}, {month} {day}",
     "weekdays": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
     "months": ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
-    "timeSemantic": "It's {time}, {date}. Hold the time to open settings.",
+    "timeSemantic": "{now}, {date}. Hold the time to open settings.",
     "settings": {
       "holding": "Keep holding to open settings",
       "hint": "Hold the time to open settings"
@@ -23,9 +23,18 @@
       "startMinutes": "Start minutes",
       "endHours": "End hours",
       "endMinutes": "End minutes",
+      "shortNote": "Dims 30 min before and returns in 15 min",
       "note": "The screen fades to black and amber over the 30 min before and comes back over 15 min at dawn.",
       "sameTime": "Night can't start and end at the same time.",
       "summary": "{start} to {end}"
+    },
+    "clockTime": {
+      "oneOClock": "{time}",
+      "anyOther": "{time}"
+    },
+    "now": {
+      "oneOClock": "It's {time}",
+      "anyOther": "It's {time}"
     }
   }
 }

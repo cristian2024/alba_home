@@ -12,9 +12,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:photo_frame_contract/photo_frame_contract.dart';
 import 'package:plugin_clock/plugin_clock.dart';
+import 'package:plugin_clock/src/presentation/clock/clock_cubit.dart';
 import 'package:settings_contract/settings_contract.dart';
 import 'package:settings_contract/testing.dart';
-import 'package:plugin_clock/src/presentation/clock/clock_cubit.dart';
+import 'package:time_format/testing.dart';
+import 'package:time_format/time_format.dart';
 
 import 'helpers/harness.dart';
 
@@ -667,7 +669,7 @@ void main() {
       expect(harness.plugin.nameKey, 'clock.name');
       expect(harness.plugin.descriptionKey, 'clock.description');
       expect(harness.plugin.icon, AppIcons.sun.iconData);
-      expect(harness.plugin.version, '0.1.6');
+      expect(harness.plugin.version, '0.1.7');
       expect(harness.plugin.entryRoute, ClockRoutes.base);
       expect(await harness.plugin.isAvailable(), isTrue);
       expect(harness.plugin.routes, hasLength(2));
@@ -726,6 +728,78 @@ void main() {
       await periodic.initialize();
       await periodic.dispose();
       await periodic.dispose();
+    });
+  });
+
+  group('con 12 horas', () {
+    testWidgets('«a. m.» va tras la fecha y, en los bloques, junto al icono', (
+      WidgetTester tester,
+    ) async {
+      useHours12();
+      final Harness harness = Harness();
+      addTearDown(harness.dispose);
+      await harness.start();
+      await harness.pump(tester, ClockRoutes.base);
+      harness.ambient.resolution = AmbientResolution(
+        statuses: <AmbientStatus>[
+          AmbientStatus(
+            id: 'alarm.next',
+            sourceId: 'alarm',
+            icon: AppIcons.alarm.iconData,
+            label: '12:45\u00A0p. m.',
+            detail: 'Próxima alarma',
+            semanticLabel: 'Próxima alarma',
+            priority: 11,
+          ),
+        ],
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('7:41'), findsOneWidget);
+      expect(find.text('miércoles, 18 de noviembre · a. m.'), findsOneWidget);
+      expect(find.text('12:45'), findsOneWidget);
+      expect(find.text('p. m.'), findsOneWidget);
+      expect(
+        find.bySemanticsLabel(RegExp('^Son las 7:41\u00A0a. m.')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('el horario de noche se elige con «a. m. / p. m.»', (
+      WidgetTester tester,
+    ) async {
+      useHours12();
+      final Harness harness = Harness();
+      addTearDown(harness.dispose);
+      await harness.start();
+      await harness.pump(tester, ClockRoutes.nightSchedule);
+      expect(find.byType(AppSegmentedControl), findsNWidgets(2));
+      final int start = (await harness.repository.get()).start.hour;
+
+      await tester.tap(find.text('a. m.').first);
+      await tester.pumpAndSettle();
+      expect(
+        (await harness.repository.get()).start.hour,
+        TimeFormatter.otherHalf(start),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    test('al cambiar, Ajustes recibe el horario escrito de nuevo', () async {
+      final Harness harness = Harness();
+      addTearDown(harness.dispose);
+      await harness.start();
+      await pumpEventQueue();
+      final List<String> summaries = <String>[];
+      final StreamSubscription<SettingsSummary> subscription = harness.plugin
+          .watchSettingsSummary()
+          .listen((SettingsSummary summary) => summaries.add(summary.text));
+      await pumpEventQueue();
+      useHours12();
+      await pumpEventQueue();
+      expect(summaries, hasLength(2));
+      expect(summaries.last, contains('p. m.'));
+      await subscription.cancel();
     });
   });
 }

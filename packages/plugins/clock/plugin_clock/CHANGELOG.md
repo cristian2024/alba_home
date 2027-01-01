@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.7 - 2027-01-01
+
+### Añadido
+
+- Las horas siguen el formato elegido (`time_format`): con 12 horas, «p. m.» va al final de la fecha y, en los bloques, junto al icono. El horario de noche se elige con «a. m. / p. m.» y su nota pasa a la cabecera.
+
+### Corregido
+
+- El lector dice «Es la 1:30» en lugar de «Son las 1:30».
+
 ## 0.1.6 - 2026-12-31
 
 ### Añadido
