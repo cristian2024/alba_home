@@ -9,6 +9,7 @@ import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 import 'package:plugin_language/plugin_language.dart';
 import 'package:plugin_photo_frame/plugin_photo_frame.dart';
 import 'package:plugin_settings/plugin_settings.dart';
+import 'package:plugin_time_format/plugin_time_format.dart';
 
 /// Paquetes cuyos textos inyecta la app, con el nombre con que se registran
 /// en `LocalizationCoordinator`. La app define todos sus textos en
@@ -28,4 +29,5 @@ const List<String> injectedTranslationPackages = <String>[
   LanguagePlugin.pluginId,
   PhotoFramePlugin.pluginId,
   SettingsPlugin.pluginId,
+  TimeFormatPlugin.pluginId,
 ];

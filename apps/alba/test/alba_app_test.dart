@@ -2,14 +2,14 @@ import 'package:agenda_domain/agenda_domain.dart';
 import 'package:agenda_domain/testing.dart';
 import 'package:alarm_domain/alarm_domain.dart';
 import 'package:alarm_domain/testing.dart';
-import 'package:ambient_sounds_domain/ambient_sounds_domain.dart';
-import 'package:ambient_sounds_domain/testing.dart';
 import 'package:alba/src/alba_app.dart';
 import 'package:alba/src/alba_bootstrap.dart';
 import 'package:alba/src/alba_composition.dart';
-import 'package:alba/src/i18n/injected_translations.dart';
 import 'package:alba/src/ambient/ambient_host.dart';
+import 'package:alba/src/i18n/injected_translations.dart';
 import 'package:alba/src/navigation/mode_pager.dart';
+import 'package:ambient_sounds_domain/ambient_sounds_domain.dart';
+import 'package:ambient_sounds_domain/testing.dart';
 import 'package:battery_guard_domain/battery_guard_domain.dart';
 import 'package:battery_guard_domain/testing.dart';
 import 'package:clock_domain/clock_domain.dart';
@@ -22,11 +22,11 @@ import 'package:core_battery/core_battery.dart';
 import 'package:core_battery/testing.dart';
 import 'package:core_contracts/core_contracts.dart';
 import 'package:core_contracts/testing.dart';
-import 'package:core_photo_source/core_photo_source.dart';
-import 'package:core_photo_source/testing.dart';
 import 'package:core_di/core_di.dart';
 import 'package:core_display/core_display.dart';
 import 'package:core_display/testing.dart';
+import 'package:core_photo_source/core_photo_source.dart';
+import 'package:core_photo_source/testing.dart';
 import 'package:core_ui/core_ui.dart';
 import 'package:core_utils/core_utils.dart';
 import 'package:design_system/design_system.dart';
@@ -40,6 +40,9 @@ import 'package:kitchen_timer_domain/kitchen_timer_domain.dart';
 import 'package:kitchen_timer_domain/testing.dart';
 import 'package:language_domain/language_domain.dart';
 import 'package:language_domain/testing.dart';
+import 'package:photo_frame_contract/photo_frame_contract.dart';
+import 'package:photo_frame_domain/photo_frame_domain.dart';
+import 'package:photo_frame_domain/testing.dart';
 import 'package:plugin_agenda/plugin_agenda.dart';
 import 'package:plugin_alarm/plugin_alarm.dart';
 import 'package:plugin_ambient_sounds/plugin_ambient_sounds.dart';
@@ -47,13 +50,14 @@ import 'package:plugin_appliance_mode/plugin_appliance_mode.dart';
 import 'package:plugin_battery_guard/plugin_battery_guard.dart';
 import 'package:plugin_clock/plugin_clock.dart';
 import 'package:plugin_huawei_guide/plugin_huawei_guide.dart';
-import 'package:photo_frame_contract/photo_frame_contract.dart';
-import 'package:photo_frame_domain/photo_frame_domain.dart';
-import 'package:photo_frame_domain/testing.dart';
 import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 import 'package:plugin_language/plugin_language.dart';
 import 'package:plugin_photo_frame/plugin_photo_frame.dart';
 import 'package:plugin_settings/plugin_settings.dart';
+import 'package:plugin_time_format/plugin_time_format.dart';
+import 'package:time_format/time_format.dart';
+import 'package:time_format_domain/testing.dart';
+import 'package:time_format_domain/time_format_domain.dart';
 
 import 'helpers/app_translations.dart';
 import 'helpers/marked_asset_bundle.dart';
@@ -89,6 +93,8 @@ class _InMemoryAdapters implements DependencyModule {
   final InMemoryDisplayControl display = InMemoryDisplayControl();
   final InMemoryLanguagePreferenceRepository language =
       InMemoryLanguagePreferenceRepository();
+  final InMemoryTimeFormatRepository timeFormat =
+      InMemoryTimeFormatRepository();
   final InMemoryHuaweiGuideRepository huaweiGuide =
       InMemoryHuaweiGuideRepository();
   final InMemoryAppLaunchSettings appLaunch = InMemoryAppLaunchSettings();
@@ -110,6 +116,7 @@ class _InMemoryAdapters implements DependencyModule {
     ..registerSingleton<PhotoSource>(photos)
     ..registerSingleton<DisplayControl>(display)
     ..registerSingleton<LanguagePreferenceRepository>(language)
+    ..registerSingleton<TimeFormatRepository>(timeFormat)
     ..registerSingleton<HuaweiGuideRepository>(huaweiGuide)
     ..registerSingleton<AppLaunchSettings>(appLaunch)
     ..registerSingleton<PhotoFrameRepository>(InMemoryPhotoFrameRepository());
@@ -205,6 +212,12 @@ HomePlugin _language(
   LocalizationCoordinator localization,
 ) => LanguagePlugin(locator: locator, localization: localization);
 
+/// El formato de hora de verdad.
+HomePlugin _timeFormat(
+  ServiceLocator locator,
+  LocalizationCoordinator localization,
+) => TimeFormatPlugin(locator: locator, localization: localization);
+
 /// La guía de Huawei de verdad.
 HomePlugin _huaweiGuide(
   ServiceLocator locator,
@@ -297,6 +310,7 @@ void main() {
       plugins: <AlbaPluginFactory>[
         _applianceMode,
         _language,
+        _timeFormat,
         _photoFrame,
         _clock,
         _alarm,
@@ -339,6 +353,7 @@ void main() {
     expect(environment.plugins.map((HomePlugin plugin) => plugin.id), <String>[
       ApplianceModePlugin.pluginId,
       LanguagePlugin.pluginId,
+      TimeFormatPlugin.pluginId,
       PhotoFramePlugin.pluginId,
       ClockPlugin.pluginId,
       AlarmPlugin.pluginId,
@@ -373,7 +388,7 @@ void main() {
   });
 
   testWidgets(
-    'mantener la hora abre Ajustes, con las siete secciones y su resumen',
+    'mantener la hora abre Ajustes, con las ocho secciones y su resumen',
     (WidgetTester tester) async {
       final Alarm work = Alarm(
         id: 'work',
@@ -410,6 +425,7 @@ void main() {
       expect(summary('Avisos de batería'), 'Baja al 20 %, alta al 80 %');
       expect(summary('Fotos'), 'La carpeta está vacía');
       expect(summary('Idioma'), 'Español');
+      expect(summary('Formato de hora'), '24 horas');
       await adapters.repository.deleteAlarm(work.id);
 
       await tester.tap(find.text('Alarmas'));
@@ -563,6 +579,59 @@ void main() {
       environment.localization.setLanguage('es');
     },
   );
+
+  testWidgets('elegir 12 horas cambia Ajustes y el reloj al momento', (
+    WidgetTester tester,
+  ) async {
+    addTearDown(
+      () => TimeFormatCoordinator.instance.formatter = TimeFormatter.hours24,
+    );
+    await start(tester, hour: 18, minute: 30);
+    expect(find.text('18:30'), findsOneWidget);
+    final TestGesture gesture = await tester.startGesture(
+      tester.getCenter(find.byType(AppClockTime)),
+    );
+    await tester.pump();
+    await tester.pump(TestGestures.holdClock);
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(TestGestures.transition);
+
+    await tester.scrollUntilVisible(
+      find.text('Formato de hora'),
+      AppSizes.controlLarge,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(find.text('Formato de hora'));
+    await tester.pump();
+    await tester.pump(TestGestures.transition);
+    await tester.tap(find.text('12 horas'));
+    await tester.pump();
+    await tester.pump(TestGestures.transition);
+    expect(await adapters.timeFormat.get(), TimeFormat.hours12);
+    expect(find.text('18:30', skipOffstage: false), findsOneWidget);
+
+    await tester.tap(find.bySemanticsLabel('Volver').first);
+    await tester.pump();
+    await tester.pump(TestGestures.transition);
+    expect(
+      tester
+          .widget<AppSettingsRow>(
+            find.widgetWithText(AppSettingsRow, 'Formato de hora'),
+          )
+          .subtitle,
+      '12 horas',
+    );
+    expect(
+      tester
+          .widget<AppSettingsRow>(
+            find.widgetWithText(AppSettingsRow, 'Horario de noche'),
+          )
+          .subtitle,
+      contains('p. m.'),
+    );
+    expect(find.text('6:30', skipOffstage: false), findsOneWidget);
+  });
 
   testWidgets(
     'el modo aparato oculta las barras y, enchufado, no deja apagar la pantalla',

@@ -31,7 +31,9 @@ import 'package:plugin_kitchen_timer/plugin_kitchen_timer.dart';
 import 'package:plugin_language/plugin_language.dart';
 import 'package:plugin_photo_frame/plugin_photo_frame.dart';
 import 'package:plugin_settings/plugin_settings.dart';
+import 'package:plugin_time_format/plugin_time_format.dart';
 import 'package:storage_isar/storage_isar.dart';
+import 'package:time_format_shared_preferences/time_format_shared_preferences.dart';
 
 import 'ambient/ambient_host.dart';
 import 'navigation/mode_pager.dart';
@@ -67,6 +69,7 @@ List<DependencyModule> albaAdapters() => const <DependencyModule>[
   PhotoSourceLocalFolderModule(),
   PhotoFrameSharedPreferences(),
   LanguageSharedPreferences(),
+  TimeFormatSharedPreferences(),
   HuaweiGuideSharedPreferences(),
   HuaweiGuideAndroidModule(),
 ];
@@ -76,11 +79,12 @@ List<DependencyModule> albaAdapters() => const <DependencyModule>[
 /// batería después de la alarma, que registra la próxima alarma
 /// (`NextAlarmQuery`). La agenda va después del reloj, que registra el horario
 /// de noche (`NightHoursQuery`). El modo aparato va primero, para ocultar las
-/// barras cuanto antes, y el idioma después, para poner el elegido antes de que
-/// el resto pinte nada. El inicio es el reloj ([albaModes]).
+/// barras cuanto antes, y el idioma y el formato de hora después, para poner los
+/// elegidos antes de que el resto pinte nada. El inicio es el reloj ([albaModes]).
 const List<AlbaPluginFactory> albaPlugins = <AlbaPluginFactory>[
   _applianceMode,
   _language,
+  _timeFormat,
   _photoFrame,
   _clock,
   _alarm,
@@ -121,6 +125,10 @@ const List<SettingsLink> albaSettingsLinks = <SettingsLink>[
   ),
   SettingsLink(section: SettingsSection.photos, route: PhotoFrameRoutes.base),
   SettingsLink(section: SettingsSection.language, route: LanguageRoutes.base),
+  SettingsLink(
+    section: SettingsSection.timeFormat,
+    route: TimeFormatRoutes.base,
+  ),
 ];
 
 /// Mantener la hora abre Ajustes. Lo pendiente de la agenda va delante de la
@@ -195,6 +203,11 @@ HomePlugin _language(
   ServiceLocator locator,
   LocalizationCoordinator localization,
 ) => LanguagePlugin(locator: locator, localization: localization);
+
+HomePlugin _timeFormat(
+  ServiceLocator locator,
+  LocalizationCoordinator localization,
+) => TimeFormatPlugin(locator: locator, localization: localization);
 
 HomePlugin _huaweiGuide(
   ServiceLocator locator,

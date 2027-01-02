@@ -1,10 +1,10 @@
 # Alba · bitácora de desarrollo (fases 3 a 5 y 7)
 
-Última actualización: 2026-12-31 (app 0.13.0 con la agenda).
+Última actualización: 2027-01-01 (app 0.14.0 con el formato de hora).
 
 ## Fase actual
 
-**Fases 3 y 4 cerradas. Fase 5 (app y modo aparato) entera en `main`**, y la **fase 7 (agenda)**, programada, en `apps/alba` 0.13.0+14, que es la instalada en el Mate 20 Lite. Para cerrar la 5 faltan la llave de firma, revisar el cargador y el visto bueno del usuario tras una semana de uso (ver «Pendientes»).
+**Fases 3 y 4 cerradas. Fase 5 (app y modo aparato) entera en `main`**, y la **fase 7 (agenda)**, programada. `apps/alba` va por la 0.14.0+15, que es la instalada en el Mate 20 Lite, firmada con la llave definitiva. Para cerrar la 5 faltan revisar el cargador y el visto bueno del usuario tras una semana de uso (ver «Pendientes»).
 
 ### Fase 3 (visto bueno el 2026-11-22)
 
@@ -108,6 +108,15 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 - **Probado** (2026-12-31): los cinco tests de integración, en un emulador y en el Mate 20 Lite. Falta usarla a mano en el aparato: escribir con el teclado en horizontal, de noche y con la app cerrada.
 - **PRs:** `design_system` #93, `clock_contract` #94, prioridades #95 a #98, Ajustes #99, reloj #100 y agenda #101.
 
+### Formato de hora (2027-01-01, PRs por paquete)
+
+- Programado con el diseño 11.x: `time_format` 0.1.0 (`packages/shared`, cómo se escribe una hora), la funcionalidad `packages/plugins/time_format/` (dominio, adaptador y plugin) y `apps/alba` 0.14.0+15.
+- **Global, como los textos:** solo `plugin_time_format` cambia `TimeFormatCoordinator`; los demás plugins lo leen en su clase `*Format` y se refrescan con `changes`. Se descartó un contrato en DI: todas las pantallas escriben horas, y obligaría a pasarlo a cada una.
+- Las frases llevan el artículo dentro de la hora («a {time}» con «la 1:30» o «las 6:30»).
+- Diferencia con Penpot: en la agenda, el botón junto al selector dice «Borrar» (el lector sigue diciendo «Borrar recordatorio»).
+- Al eliminar una alarma, la fila queda 5 s con «Deshacer», como en la agenda (pedido el 2027-01-01; sin dibujar en Penpot).
+- Instalado y probado en el Mate 20 Lite el 2027-01-01 (0.14.0+15, encima de la 0.13.0 sin perder datos): ajuste, reloj, lista, edición y «Deshacer» con 12 horas. Sin probar allí: que suene una alarma, la agenda y el modo noche con 12 horas.
+
 ### design_system (paso 4)
 
 - `packages/design_system` 0.1.0, solo Flutter. Tokens generados por `tool/generate_tokens.dart` desde `tokens.json` y los iconos de `spec.json`; un test falla si lo versionado no coincide con el JSON.
@@ -130,6 +139,8 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 - Repos creados en GitHub (públicos y vacíos) y conectados como `origin`. No se ha hecho ningún commit ni push:
   - `cristian2024/flutter_shared` → `/Users/daniel/Documents/projects/flutter_shared` (rama `main`)
   - `cristian2024/alba_home` → `/Users/daniel/Documents/projects/phone_work` (rama `main`; la carpeta no se renombra)
+
+- **Firma definitiva (2027-01-01):** el usuario creó su llave y `android/key.properties`, los dos fuera de git. La 0.13.0 del Mate 20 Lite va firmada con ella; hubo que desinstalar Alba y volver a poner a mano alarmas, tiempos de cocina y ajustes. Las siguientes versiones se instalan encima sin perder datos. Sin la llave y su contraseña no se puede actualizar.
 
 ## Decisiones
 
@@ -159,7 +170,6 @@ Cuatro paquetes en `packages/core/` (añadido `packages/core/*` al workspace), D
 
 Para cerrar la fase 5:
 
-- **Llave de firma y `android/key.properties`** (los crea el usuario). Sin ellos, la release va firmada con la llave de depuración. Pasar a la definitiva obliga a desinstalar Alba, así que se pierden las alarmas y los ajustes: mejor antes de la semana de uso.
 - **Cargador de la mesa de noche:** comprobar que la batería sube con la pantalla encendida (ver el apagado del 2026-12-21).
 - **Probar a mano la agenda** en el Mate 20 Lite: escribir con el teclado en horizontal, un aviso de noche y otro con Alba cerrada.
 - **Visto bueno del usuario** tras una semana de uso.
